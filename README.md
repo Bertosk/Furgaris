@@ -20,7 +20,7 @@ Furgaris is the tool I built to fix that.
 
 **Connecting cases.** When the same IP address, domain, email or file appears in more than one case, Furgaris shows you. The Indicator Pivot and the Entity Canvas help you see how cases relate.
 
-**OSINT tools in one place.** A launcher for more than 160 open-source intelligence tools, plus an OPSEC checklist for investigating safely.
+**OSINT tools in one place.** A launcher for more than 150 open-source intelligence tools, plus an OPSEC checklist for investigating safely.
 
 **Reports.** Case reports, a sealed export that can be checked independently with a standalone verifier (to be published here), and a structured expert report.
 

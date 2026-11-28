@@ -6,6 +6,46 @@ This file is the only changelog. It is not part of the application file that is 
 
 Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older entries keep the names used at the time.
 
+## v5.20.4 — OSINT links cleaned up; safer case files
+
+*28 November 2026*
+
+**OSINT search**
+
+- **Removed:** Tools that need an account, send you to a sign-in page, or no longer work: IBM X-Force, CheckUsernames, GitLab, Reddit (user pages), LinkedIn, Dehashed, EmailRep, SherlockEye, Whoxy and MXToolbox (email), GhostProject, WhatsApp, Bitbucket, OCCRP Aleph, WalletExplorer, OXT, Arkham, No More Ransom, CAPE Sandbox, MISP, TGStat and Tranco.
+- **Changed:** IntelX moved from Username to IP Address, Domain and Crypto (Email already had it), where its search is useful.
+- **Added:** Hunter's similar-companies lookup under Domain.
+- **Fixed:** Links that opened the wrong page now open the search result: IPInfo, GitHub, YouTube, Hunter.io (email verification), GLEIF, Dun & Bradstreet, CNPJ, 411.com and Whitepages. HaveIBeenPwned opens its landing page, because a direct search link showed an error.
+- **Fixed:** Mastodon handles such as `@user@server` open the profile instead of a `%40` address, and people searches on 411.com and Whitepages get the name in the hyphenated form those sites expect.
+
+**Case files**
+
+- **Fixed:** Opening a case file now asks first when the cases on screen are stored only in this browser. Previous cases no longer stay hidden in the database, where they used to come back on the next start and end up in the open file and in exports. A file's contents are stored all at once or not at all.
+- **Fixed:** Open File and Import JSON check the file. A file that is not a Furgaris case file is refused, damaged entries are skipped and counted, and the import says how many cases were added, already existed or could not be read.
+- **Fixed:** Saves to the open file run one at a time, and deleting a case no longer saves the file halfway through the change.
+- **Fixed:** Sealed Export failed every time in the desktop app, which has no browser passphrase prompt. The passphrase is now asked in the app's own dialog.
+- **Added:** After a sealed export, the app shows its SHA-256 fingerprint with a Copy button. Keep it outside this computer: a seal proves a file is unchanged only when compared with a fingerprint stored elsewhere.
+
+**Reports and links**
+
+- **Fixed:** In the desktop app, the PDF export, case report and expert report windows now open. The case report's text was also black on a near-black background.
+- **Fixed:** Launching a search reported "Popup blocked" even when the tabs opened, and a query containing the word "javascript:" was refused.
+
+**Web tools**
+
+- **Changed:** The URL Watchlist no longer checks URLs when Furgaris starts unless you turn that on. Each check sends the watched URLs to two third-party proxies, which should not happen just because the app opened.
+- **Fixed:** The Website Analyzer reports a lookup that failed as "unavailable" instead of as a finding such as "no archive history". A proxy reply with no page is no longer read as an empty page, which caused false changes in the Watchlist.
+- **Fixed:** The Script Analyzer's Raw URL source works for sites other than GitHub, GitLab and Bitbucket, through the same proxies.
+
+**AI and desktop**
+
+- **Changed:** When the AI model declines a request, it is retried on Anthropic's fallback model. If that declines too, the app says so plainly.
+- **Changed:** AI Reports accepts a local model only at `localhost` or `127.0.0.1`, the only local addresses the security policy allows and the only ones where "on-device only" is true.
+- **Changed (desktop app):** Capture asks which screen to use when there is more than one.
+- **Changed:** Notifications show one at a time, so an older one no longer hides a newer one early.
+
+**Why:** A launcher is only useful if its links open a result. Most of the removed tools now need an account, which an investigator may not want tied to a search.
+
 ## v5.20.3 — Support links finalised
 
 *4 October 2026*
