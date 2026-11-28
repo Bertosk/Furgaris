@@ -6,6 +6,30 @@ This file is the only changelog. It is not part of the application file that is 
 
 Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older entries keep the names used at the time.
 
+## v5.20.5 — Agent and Intel Search on their own pages; code review fixes
+
+*28 November 2026*
+
+**AI tools**
+
+- **Changed:** "Agent - Intel Search" is now two pages in the AI group: **Agent** (the automated research run on one target, with its OSINT pivot links) and **Intel Search** (the risk and threat intelligence report for a business or an individual). The AI group lists Agent, Intel Search, Prompt Builder, AI Reports and Website Analyzer.
+- **Changed:** The Agent's section heading is now "Research by target type", so it is not confused with the Intel Search page.
+
+**Fixes**
+
+- **Fixed:** Indicator Pivot occurrence cards show each case's status and priority badges again, in the same colours as the Cases table.
+- **Fixed:** Adding a task in a new category failed in the desktop app, which has no browser text prompt. The category name is now typed in a field that appears next to the category list.
+- **Fixed:** A value containing a double quote (for example a threat-actor name) was cut off in some note and expert-report fields, and saving the form stored the shortened value. These fields now keep the full text.
+- **Fixed:** The Script Analyzer's indicator table stopped when a script contained a URL with a character outside Latin-1, such as "ñ". The VirusTotal link for such a URL now opens the right page.
+- **Security:** Every value the Script Analyzer takes from the script under analysis is escaped before it is shown, the same way as the rest of the app. The script may be hostile; the security policy already blocked injected code, and now nothing is inserted as markup either.
+- **Fixed:** Clearing the API key left the Script Analyzer showing "AI ready". Saving or clearing the key now updates every screen that shows it.
+- **Fixed:** Opening the OSINT Tools tab now re-measures the sidebar groups, which could not be measured while the tab was hidden at start-up.
+- **Fixed:** The case report data records the real Furgaris version instead of "5.x".
+- **Changed:** "Open all" in the Agent's pivot links opens tabs the same checked way as the rest of the app, and asks before opening many of them in your language.
+- **Changed:** 35 messages that appeared in English whatever the language setting are now translated into Catalan and Spanish.
+
+**Why:** A tool meant for investigators has to behave the same in every language and every view, and its code has to be easy for someone else to check. Most fixes came from a full review of the source, including problems carried over from the time the app was a single file.
+
 ## v5.20.4 — OSINT links cleaned up; safer case files
 
 *28 November 2026*

@@ -1,7 +1,7 @@
 {
   "name": "browsersentinel",
   "productName": "Furgaris",
-  "version": "5.20.4",
+  "version": "5.20.5",
   "description": "Furgaris - OSINT Investigation and Case Management",
   "author": "Albert Planas",
   "main": "main.js",
