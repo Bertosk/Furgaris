@@ -27,6 +27,7 @@ Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older
 - **Fixed:** The case report data records the real Furgaris version instead of "5.x".
 - **Changed:** "Open all" in the Agent's pivot links opens tabs the same checked way as the rest of the app, and asks before opening many of them in your language.
 - **Changed:** 35 messages that appeared in English whatever the language setting are now translated into Catalan and Spanish.
+- **Changed (desktop app):** Electron updated from 44.2.0 to 44.11.6: the same major version, with nine releases of Chromium security and stability fixes. Installers built from this version include it.
 
 **Why:** A tool meant for investigators has to behave the same in every language and every view, and its code has to be easy for someone else to check. Most fixes came from a full review of the source, including problems carried over from the time the app was a single file.
 
