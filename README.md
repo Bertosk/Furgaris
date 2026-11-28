@@ -22,7 +22,7 @@ Furgaris is the tool I built to fix that.
 
 **OSINT tools in one place.** A launcher for more than 150 open-source intelligence tools, plus an OPSEC checklist for investigating safely.
 
-**Reports.** Case reports, a sealed export that can be checked independently with a standalone verifier (to be published here), and a structured expert report.
+**Reports.** Case reports, a sealed export with a SHA-256 fingerprint to record outside your computer, so any later change to the file can be detected, and a structured expert report.
 
 **Optional AI.** AI features use your own Anthropic API key. AI Reports can also run on a local model (Ollama or LM Studio), so nothing leaves your machine. AI Reports cite the case facts they rely on. Anything AI writes is a draft for you to check, never a finding.
 
