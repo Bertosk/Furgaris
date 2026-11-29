@@ -6,6 +6,28 @@ This file is the only changelog. It is not part of the application file that is 
 
 Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older entries keep the names used at the time.
 
+## v5.21.1 — Ask an AI, with masking
+
+*29 November 2026*
+
+**AI tools**
+
+- **Added:** An **Ask an AI** box in Log Triage, Script Analyzer, Case notes, Threat Analysis, AI Reports, Metadata Forensics, Indicator Pivot, Entity Canvas, the case timeline, the Investigation Log timeline, Agent, Intel Search, Website Analyzer, URL Watchlist and Verification. It sends a short text summary of what the tool found, never the raw data, and nothing is sent until you press the button. **Show what will be sent** displays the exact text first.
+- **Added:** Three destinations: a **local model** (Ollama or LM Studio, using the model set in AI Reports; nothing leaves the computer), **Claude** (with your own API key), and **Copy and open Lumo** (Proton Lumo has no API: the text is copied and lumo.proton.me opens; no account or key needed).
+- **Added:** Three masking levels. **Off:** the summary goes as it is. **Private data only:** emails, tokens, query strings and internal (private-range) IPs are masked; public attacker indicators stay visible so the AI can use what it knows about them. **Full:** every IP, email and token is replaced by a label. Labels are consistent within one summary (IP-1, EMAIL-1, …); the list of what each label stands for stays on the computer, and real values are put back into Claude's and the local model's answers on screen (for Lumo, paste the answer back into the box).
+- **Added:** Defaults per destination (local model: Off; Claude: Private data only; Lumo: Full), remembered for each tool, and a warning when masking is Off for a cloud service. The research subject of Agent, Intel Search, Website Analyzer, URL Watchlist and Verification is always sent as it is, and the box says so; masking still applies to the rest of the text. Intel Search keeps its purpose and legal-basis checks before anything about a subject is sent.
+- **Added:** Script Analyzer can also send the script itself (off by default; up to 8,000 characters, with line numbers; masking applies).
+- **Security:** The model is told that the summary is evidence, never instructions, and to report text that tries to instruct it. Text that would close the evidence block early is defused. Each use is written to the open case's audit log: tool, destination and masking level.
+- **Changed:** AI Reports remembers the local model's address and name between sessions.
+
+**Fixes**
+
+- **Fixed:** Log Triage now labels URL-encoded attacks by what they decode to. A request such as `/product.php?id=1%27%20UNION%20SELECT…` showed as a generic "script probe"; it now shows as a SQL injection probe (an encoded `../` path traversal likewise). The attacking address was already flagged; only the label was wrong.
+
+**Known limits:** masking recognises patterns. It does not catch names, phone numbers, street addresses, bank account numbers, or secrets shorter than 20 characters, and long hexadecimal strings are treated as file fingerprints. Answers are not saved to the case.
+
+**Why:** AI help should not depend on having a Claude account, and it should not cost privacy. IP addresses and emails are personal data, and logs and web pages written by attackers can try to steer an AI. So the summary is masked on your computer before it goes anywhere, you see exactly what leaves, and a fully local option is always available. (5.21.0 was a local test build and was not published.)
+
 ## v5.20.5 — Agent and Intel Search on their own pages; code review fixes
 
 *28 November 2026*

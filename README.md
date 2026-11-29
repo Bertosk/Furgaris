@@ -24,7 +24,7 @@ Furgaris is the tool I built to fix that.
 
 **Reports.** Case reports, a sealed export with a SHA-256 fingerprint to record outside your computer, so any later change to the file can be detected, and a structured expert report.
 
-**Optional AI.** AI features use your own Anthropic API key. AI Reports can also run on a local model (Ollama or LM Studio), so nothing leaves your machine. AI Reports cite the case facts they rely on. Anything AI writes is a draft for you to check, never a finding.
+**Optional AI.** AI features use your own Anthropic API key. AI Reports can also run on a local model (Ollama or LM Studio), so nothing leaves your machine. AI Reports cite the case facts they rely on. Most tools also have an **Ask an AI** box that sends a short summary of their results to a local model, to Claude, or to Proton Lumo (copied and opened in your browser, no account needed). Before anything leaves your computer you choose how much is masked: nothing, private data only (emails, tokens, query strings, internal IPs), or every IP, email and token; the real values stay on your computer. Anything AI writes is a draft for you to check, never a finding.
 
 ## What it isn't
 
