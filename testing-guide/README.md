@@ -2,7 +2,7 @@
 
 *Updated 6 December 2026*
 
-Follow the six test sessions below in order, type exactly the inputs given, and report anything that differs from "What should happen". It takes about 45 minutes, and each session can be done on its own.
+Follow the seven test sessions below in order, type exactly the inputs given, and report anything that differs from "What should happen". It takes about an hour, and each session can be done on its own.
 
 ## Before you start
 
@@ -12,6 +12,7 @@ Follow the six test sessions below in order, type exactly the inputs given, and 
 - **What the web copy is:** a trial version. It keeps your test cases in this browser only. It has no Security settings, no encryption, no network route and no file saving, and it cannot read other websites. The desktop app has all of these; see the next section.
 - **First screen:** a **Privacy & Security** notice opens. Read it and click **I Understand**.
 - **Language:** test in English first. Session 6 covers Català and Español.
+- **Demo cases:** Session 7 uses a file of 10 fictional cases, so the dashboard, the links between cases and the AI tools have something to show.
 
 > **The URL Watchlist needs the desktop app.** In the web copy it can only show "Reading web pages needs the Furgaris desktop app". The same goes for the Website Analyzer's page reading and Script Analyzer raw URLs. To test them, install the desktop app (Windows) as described in the next section.
 
@@ -123,6 +124,29 @@ These three checks should end in a clear message, not a crash or a blank screen.
 3. Reload the page.
     - The language and theme you chose are kept, and your test case is still there.
 
+### Session 7 — Demo cases: dashboard, links and AI (15 min)
+
+Use a private (incognito) window for this session, so the figures below are not mixed with your own test cases from Session 1. The demo file holds 10 fictional cases (OSINT-0101 to OSINT-0110): phishing, invoice fraud, ransomware, a data leak, an investment scam and more. Several share indicators, as real cases do. Every name, company, number and address in it is invented, so it is safe to send to an AI.
+
+1. Right-click this link and choose **Save link as…**: [furgaris-demo-cases.json](https://bertosk.github.io/Furgaris/testing-guide/furgaris-demo-cases.json).
+    - A file of about 300 KB is saved.
+2. Open **Cases**, click **Import JSON** and choose the file.
+    - A message says **Imported 10 new case(s)**, with 0 skipped. The ten cases appear in the list, each tagged **demo**.
+3. Look at the tiles above the list and the figures below it.
+    - **Total Cases** 10, **Still open** 7, **Unassigned** 1, **Awaiting review** 1. **Net loss recorded** €242K, **Loss prevented** €72K, **Substantiated** 33%. The weekly charts show bars for the past weeks.
+    - **Past due**, **Quiet 14d+** and the weekly figures depend on the day you import the file, so they may differ.
+4. Click **Has linked cases**.
+    - Nine cases remain. OSINT-0109 (the due-diligence check) is the only case with no links.
+5. Open **OSINT-0105** (Operation Garbí).
+    - **Linked cases** shows OSINT-0102 (4 shared), OSINT-0101 (3 shared), OSINT-0103 and OSINT-0107 (1 shared each).
+6. Open **Indicator Pivot**, type `203.0.113.45` and click **Pivot**.
+    - 3 cases: OSINT-0102, OSINT-0101 and OSINT-0105, with first-seen and last-seen dates and the indicators they share.
+7. Open any demo case and click **Log**.
+    - **Hash chain intact**, and **Not signed**. Imported cases are not signed until the desktop app adds an entry: that is expected.
+8. Open **OSINT-0103** (the ransomware case), click **⬡ Threat Analysis**, then **Ask an AI**. Choose **Copy and open Lumo** (no account or key needed) or **Claude** (needs your own key in **API Key**). Click **Show what will be sent** first.
+    - The preview starts with "Case OSINT-0103 — Ransomware at Clíniques Dentals Maresme (LockFjord)". Send it: the answer should discuss this case, its indicators and its links to OSINT-0104 and OSINT-0106. Report an error, an empty answer or an answer about something else.
+9. When you have finished, you can delete the demo cases with the bin button on each row.
+
 ## Desktop app tests (Windows, 20 min)
 
 Install the desktop app first, as in "Get the desktop app" above. Use made-up data here too.
@@ -134,7 +158,7 @@ Install the desktop app first, as in "Get the desktop app" above. Use made-up da
     - Either **OK**, or **ERROR** with a plain reason such as "The site refused automated reading (HTTP 403)". Both are correct results; a crash, a blank entry or "Proxy failed" is not.
 4. **Website Analyzer:** analyze `https://example.com`.
     - **Fetch method** says the page was fetched by Furgaris on the Direct route, with a SHA-256 hash.
-5. Repeat Sessions 1 to 3 in the desktop app if you have time. Report desktop results with **Desktop app** in the "Browser and system" line.
+5. Repeat Sessions 1 to 3 and 7 in the desktop app if you have time. Report desktop results with **Desktop app** in the "Browser and system" line.
 
 ## Expected messages and known issues
 
@@ -147,6 +171,7 @@ Do not report these: they are expected in the web copy, or already known and bei
 | Website Analyzer, when the page could not be read | Trust signals such as "No author attribution" and an AI score | Known issue: these are guesses from a page that was never read. Being fixed. |
 | Top bar (wide screens) | A **Security** button that does nothing | Known issue: it belongs to the desktop app and should be hidden here. Being fixed. |
 | Cases page, in Català | "El Aquest navegador no pot escriure fitxers…" | Known typo. Being fixed. |
+| Cases search box | Typing an indicator such as an IP finds a case only if the indicator also appears in its text (notes, description) | Known issue: the search does not look in Entities. Use **Indicator Pivot** instead. Being fixed. |
 | CLI Toolbox, in Català or Español | Tool cards in English | Known limit of 5.22. |
 | Any link or report that opens a new tab | Nothing opens | Your browser blocked a pop-up: allow pop-ups for bertosk.github.io. |
 
