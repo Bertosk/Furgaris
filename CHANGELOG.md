@@ -6,6 +6,25 @@ This file is the only changelog. It is not part of the application file that is 
 
 Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older entries keep the names used at the time.
 
+## v5.22.1 — CLI Toolbox commands corrected
+
+*6 December 2026*
+
+**CLI Toolbox**
+
+- **Fixed:** Setting up pipx failed on Windows: right after pipx is installed, `pipx ensurepath` is not found. The beginner's guide now gives `py -m pip install --user pipx`, then `py -m pipx ensurepath` on Windows, `brew install pipx` on Mac and `sudo apt install pipx` on Linux.
+- **Fixed:** SpiderFoot, Recon-ng and theHarvester could not be installed with the commands shown: they are not on PyPI, or only as an empty placeholder. These three, Photon and Blackbird are now downloaded with `git clone` and run with `uv`, which sets up their Python libraries in an environment of their own. Blackbird points to its new repository.
+- **Fixed:** PhoneInfoga is installed from its release download (Windows, Linux) or with Homebrew (Mac); its card says the project is no longer maintained. Amass uses its version 5 commands (passive is the default; `-active` for active checks). ExifTool shows the right installer for each system (winget, Homebrew, apt).
+- **Fixed:** Maigret's card says it checks more than 10,000 sites (the top 500 unless you add `-a`); h8mail's `-bc` option and Holehe's last release (2022) are described correctly.
+- **Changed:** A tool that needs several commands shows them as numbered steps, and a tool whose commands differ by system shows one line each for Windows, Mac and Linux. The beginner's guide (EN/CA/ES) matches and explains what to do when `pipx` or `uv` is not recognized. User guide section 9.9 is updated.
+- **Changed:** The example in the Username field is `johndoe`.
+
+**Release files**
+
+- **Changed:** The installer is named `Furgaris-<version>-Setup.exe`, without a space, so the name on the release page matches the one in `SHA256SUMS.txt`.
+
+**Known limits:** Each tool card's description and tip are in English in all three languages.
+
 ## v5.22.0 — Encrypted cases, evidence that holds up, a network route of your own
 
 *6 December 2026*

@@ -30,7 +30,7 @@ Furgaris is built and maintained by one person alongside a full-time job, so ple
 The Windows installer is not code-signed yet, so Windows SmartScreen warns when you run it. Each release lists the SHA-256 of every file in `SHA256SUMS.txt`. Before installing, compare in PowerShell:
 
 ```powershell
-Get-FileHash ".\Furgaris-<version> Setup.exe"
+Get-FileHash ".\Furgaris-<version>-Setup.exe"
 ```
 
 Install only if the hash matches the one in `SHA256SUMS.txt` on the release page. **Check for updates** in the app shows the same sums.
