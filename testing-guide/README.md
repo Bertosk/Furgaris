@@ -1,12 +1,12 @@
-# Furgaris 5.22.3 — Tester's guide
+# Furgaris 5.22.4 — Tester's guide
 
-*Updated 6 December 2026*
+*Updated 7 December 2026*
 
 Follow the seven test sessions below in order, type exactly the inputs given, and report anything that differs from "What should happen". It takes about an hour, and each session can be done on its own.
 
 ## Before you start
 
-- **The link:** [bertosk.github.io/Furgaris/Furgaris.html](https://bertosk.github.io/Furgaris/Furgaris.html) opens Furgaris 5.22.3 in your web browser. Check that the top-left corner says **Furgaris v5.22.3**.
+- **The link:** [bertosk.github.io/Furgaris/Furgaris.html](https://bertosk.github.io/Furgaris/Furgaris.html) opens Furgaris 5.22.4 in your web browser. Check that the top-left corner says **Furgaris v5.22.4**. If it shows an older version, reload the page with Ctrl+F5.
 - **Browser:** a current Chrome, Edge or Firefox on a computer. Phones and tablets are not part of this test.
 - **Made-up data only.** Use the test inputs in this guide or invent your own. Never enter real names, cases, addresses or anything confidential: the web copy does not encrypt what you type.
 - **What the web copy is:** a trial version. It keeps your test cases in this browser only. It has no Security settings, no encryption, no network route and no file saving, and it cannot read other websites. The desktop app has all of these; see the next section.
@@ -20,11 +20,11 @@ Follow the seven test sessions below in order, type exactly the inputs given, an
 
 The desktop app is Furgaris built with Electron: the same tools, plus page reading, encryption and the Security settings. Everything is downloaded from the Furgaris repository on GitHub.
 
-1. Open the [Furgaris releases page](https://github.com/Bertosk/Furgaris/releases) and find **Furgaris 5.22.3** (marked **Latest**).
-2. Under **Assets**, click `Furgaris-5.22.3-Setup.exe` (149 MB) and `SHA256SUMS.txt` to download them.
-3. Check the download. Open PowerShell in your Downloads folder and run `Get-FileHash .\Furgaris-5.22.3-Setup.exe`.
-    - The hash must be `39D53FA1619B9AF912E6AB9168A75F2F3E3559230C13A52882D336C7A0511847` (PowerShell shows it in capitals; `SHA256SUMS.txt` has it in lower case). If it differs, do not run the file: report it.
-4. Double-click `Furgaris-5.22.3-Setup.exe`. The installer is not code-signed, so Windows may show "Windows protected your PC": click **More info**, then **Run anyway**.
+1. Open the [Furgaris releases page](https://github.com/Bertosk/Furgaris/releases) and find **Furgaris 5.22.4** (marked **Latest**).
+2. Under **Assets**, click `Furgaris-5.22.4-Setup.exe` (149 MB) and `SHA256SUMS.txt` to download them.
+3. Check the download. Open PowerShell in your Downloads folder and run `Get-FileHash .\Furgaris-5.22.4-Setup.exe`.
+    - The hash must be `B6276283AFAB830CF8D00F1F5D443AE5A6299A082D591E73019E49E6C439CA65` (PowerShell shows it in capitals; `SHA256SUMS.txt` has it in lower case). If it differs, do not run the file: report it.
+4. Double-click `Furgaris-5.22.4-Setup.exe`. The installer is not code-signed, so Windows may show "Windows protected your PC": click **More info**, then **Run anyway**.
     - Furgaris installs for your Windows user only and opens. Later, start it from the Start menu: **Furgaris**.
 5. Follow the first screens and click **I Understand** on the privacy notice.
     - The top bar has a **Security** button with a route badge, **Direct** by default.
@@ -106,14 +106,16 @@ Open **OSINT Tools**, then the tool named in each step. The expected results are
 
 ### Session 5 — What the web copy cannot do (5 min)
 
-These three checks should end in a clear message, not a crash or a blank screen. The messages are listed under "Expected messages and known issues".
+These checks should end in a clear message, not a crash or a blank screen. The messages are listed under "Expected messages and known issues".
 
 1. **Website Analyzer:** type `https://example.com` and click **Analyze Website**.
-    - Results appear after a few seconds. **Fetch method** says *Could not fetch page: Reading web pages needs the Furgaris desktop app*, with a download link. The archive.org lookup still shows a snapshot.
+    - Results appear after a few seconds. **Fetch method** says *Could not fetch page: Reading web pages needs the Furgaris desktop app*, with a download link. The score shows **—** with "No score: the page was not read", and the signals say 23 of them need the page and were not checked. The archive.org lookup still shows a snapshot.
 2. **URL Watchlist:** type `https://example.com` and click **Add**.
     - The entry shows **ERROR** with the same "needs the desktop app" message.
 3. **Script Analyzer:** choose **Raw URL**, type `https://example.org/s.sh` and confirm the fetch.
     - A message says the fetch failed because reading web pages needs the desktop app.
+4. Look at the top bar, to the right of **API Key**.
+    - There is no **Security** button: it exists only in the desktop app.
 
 ### Session 6 — Languages, theme and reload (5 min)
 
@@ -141,11 +143,13 @@ Use a private (incognito) window for this session, so the figures below are not 
     - **Linked cases** shows OSINT-0102 (4 shared), OSINT-0101 (3 shared), OSINT-0103 and OSINT-0107 (1 shared each).
 6. Open **Indicator Pivot**, type `203.0.113.45` and click **Pivot**.
     - 3 cases: OSINT-0102, OSINT-0101 and OSINT-0105, with first-seen and last-seen dates and the indicators they share.
-7. Open any demo case and click **Log**.
+7. Open **Cases** and type `203.0.113.45` in the search box above the list.
+    - The same 3 cases are listed: the search also looks in each case's Entities.
+8. Open any demo case and click **Log**.
     - **Hash chain intact**, and **Not signed**. Imported cases are not signed until the desktop app adds an entry: that is expected.
-8. Open **OSINT-0103** (the ransomware case), click **⬡ Threat Analysis**, then **Ask an AI**. Choose **Copy and open Lumo** (no account or key needed) or **Claude** (needs your own key in **API Key**). Click **Show what will be sent** first.
+9. Open **OSINT-0103** (the ransomware case), click **⬡ Threat Analysis**, then **Ask an AI**. Choose **Copy and open Lumo** (no account or key needed) or **Claude** (needs your own key in **API Key**). Click **Show what will be sent** first.
     - The preview starts with "Case OSINT-0103 — Ransomware at Clíniques Dentals Maresme (LockFjord)". Send it: the answer should discuss this case, its indicators and its links to OSINT-0104 and OSINT-0106. Report an error, an empty answer or an answer about something else.
-9. When you have finished, you can delete the demo cases with the bin button on each row.
+10. When you have finished, you can delete the demo cases with the bin button on each row.
 
 ## Desktop app tests (Windows, 20 min)
 
@@ -168,10 +172,6 @@ Do not report these: they are expected in the web copy, or already known and bei
 | --- | --- | --- |
 | URL Watchlist, Website Analyzer page, Script Analyzer raw URL | "Reading web pages needs the Furgaris desktop app…" with a download link | Expected: a web browser does not let a page read other sites. |
 | Website Analyzer | "URLScan lookup unavailable" | Expected in the web copy: urlscan.io does not answer pages opened in a browser. |
-| Website Analyzer, when the page could not be read | Trust signals such as "No author attribution" and an AI score | Known issue: these are guesses from a page that was never read. Being fixed. |
-| Top bar (wide screens) | A **Security** button that does nothing | Known issue: it belongs to the desktop app and should be hidden here. Being fixed. |
-| Cases page, in Català | "El Aquest navegador no pot escriure fitxers…" | Known typo. Being fixed. |
-| Cases search box | Typing an indicator such as an IP finds a case only if the indicator also appears in its text (notes, description) | Known issue: the search does not look in Entities. Use **Indicator Pivot** instead. Being fixed. |
 | CLI Toolbox, in Català or Español | Tool cards in English | Known limit of 5.22. |
 | Any link or report that opens a new tab | Nothing opens | Your browser blocked a pop-up: allow pop-ups for bertosk.github.io. |
 
