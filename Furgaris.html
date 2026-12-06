@@ -73,8 +73,8 @@
   -->
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'none';
-             script-src 'self' 'sha256-aZJwap4bFt+Z7vd3dibw4BexekofOn3WHoFYJseHQ3M=';
-             style-src 'self' 'sha256-8oGwOidQTqLTSvc3pqWpRpVb+gb0W2TtUlLOOWW6S/Y=' 'sha256-Eg9SyffT0t6eJTTRzU9QjHEGqwUaz/2Jc/zxzA/akPU=' 'sha256-tep0IYiTPvuTfmBEhlL4xKcVV3LGQnoTT9NIKzrhYDg=';
+             script-src 'self' 'sha256-cLZE9g0xNpXjjLTp/bXi9ZcCMvTDzj+RpaNaacb1qTI=';
+             style-src 'self' 'sha256-8oGwOidQTqLTSvc3pqWpRpVb+gb0W2TtUlLOOWW6S/Y=' 'sha256-X58rIUL32NrDBAago1WIn1+K+W2OXvzmP16LExNevws=' 'sha256-tep0IYiTPvuTfmBEhlL4xKcVV3LGQnoTT9NIKzrhYDg=';
              font-src data:;
              img-src 'self' data: blob: https://urlscan.io;
              connect-src https://api.anthropic.com
@@ -339,6 +339,11 @@
     .abt-lang{display:none}.abt-lang.abt-active{display:block}
     /* Until boot/paint-data.js turns it into el.style.display='none' (audit #17). */
     [data-start-hidden]{display:none!important}
+    /* The hidden attribute always hides. Without this, any class that sets
+       display (.tab, .btn, .vault-check, the flex utilities…) showed the
+       element anyway: the Security button and "Remember on this computer"
+       in the browser copy, Ask AI's Stop and Save buttons when idle. */
+    [hidden]{display:none!important}
 
     @media(max-width:768px){
       .tab span{display:none}
@@ -6334,7 +6339,7 @@
   }).observe(document.documentElement, { childList: true, subtree: true });
 
   // src/app/version.js
-  var BS_VERSION = "5.22.3";
+  var BS_VERSION = "5.22.4";
   function setup() {
     document.title = "Furgaris // Albert Planas v" + BS_VERSION;
     {
@@ -6510,6 +6515,7 @@
     fs_state_noapi_tt: "This browser cannot write to a file directly. Export a copy regularly instead — click to export now.",
     fs_status_noapi: "{browser} cannot write files directly — use Export JSON to keep a copy",
     fs_noapi_thisbrowser: "This browser",
+    fs_noapi_named: "{name}",
     fs_noapi_explain: "{browser} cannot save directly to a file.\n\nOnly Chromium-based browsers — Chrome, Edge, Brave, Vivaldi — and the desktop application support writing to a file as you work. Here, your cases live in this browser’s storage and are lost if you clear browsing data.\n\nExport a copy now instead?",
     fs_btn_saveas: "Save As…",
     fs_btn_saveas_tt: "Choose a different file to save these cases to",
@@ -8135,6 +8141,10 @@
     wa_summary_high: "Multiple strong indicators suggest this site’s content was generated or substantially assisted by AI. Treat all claims with caution and verify independently.",
     wa_summary_mid: "Some indicators of AI-assisted content. The site may use AI for writing or was built with an AI website builder.",
     wa_summary_low: "Few AI signals detected. Content may be human-written, or the site is well-constructed enough to avoid automated detection. Manual review recommended.",
+    // No page read: content signals not checked, no score
+    wa_verdict_none: "— No score: the page was not read",
+    wa_summary_none: "The page could not be read, so its content, structure and trust signals were not checked and there is no AI score. The domain lookups below still apply.",
+    wa_signals_unchecked: "{n} signals need the page and were not checked.",
     // Fetch status badge text (3 variants — inline in template literals)
     wa_fetch_failed: "✗ Could not fetch page",
     // Progress labels (7 setProgress call sites + initial HTML text)
@@ -9151,9 +9161,10 @@
     fs_btn_export: "Exporta JSON",
     fs_state_noapi: "el navegador no pot desar fitxers",
     fs_state_noapi_tt: "Aquest navegador no pot escriure directament en un fitxer. Exporta’n una còpia amb regularitat — fes clic per exportar ara.",
-    fs_status_noapi: "El {browser} no pot escriure fitxers directament — fes servir Exporta JSON per guardar-ne una còpia",
+    fs_status_noapi: "{browser} no pot escriure fitxers directament — fes servir Exporta JSON per guardar-ne una còpia",
     fs_noapi_thisbrowser: "Aquest navegador",
-    fs_noapi_explain: "El {browser} no pot desar directament en un fitxer.\n\nNomés els navegadors basats en Chromium — Chrome, Edge, Brave, Vivaldi — i l’aplicació d’escriptori permeten escriure en un fitxer mentre treballes. Aquí els casos viuen a l’emmagatzematge del navegador i es perden si n’esborres les dades.\n\nVols exportar-ne una còpia ara?",
+    fs_noapi_named: "El {name}",
+    fs_noapi_explain: "{browser} no pot desar directament en un fitxer.\n\nNomés els navegadors basats en Chromium — Chrome, Edge, Brave, Vivaldi — i l’aplicació d’escriptori permeten escriure en un fitxer mentre treballes. Aquí els casos viuen a l’emmagatzematge del navegador i es perden si n’esborres les dades.\n\nVols exportar-ne una còpia ara?",
     fs_btn_saveas: "Anomena i desa…",
     fs_btn_saveas_tt: "Tria un altre fitxer on desar aquests casos",
     fs_picker_busy: "Ja hi ha un selector de fitxers obert — tanca’l abans de tornar-ho a provar.",
@@ -10637,6 +10648,9 @@
     wa_summary_high: "Múltiples indicadors forts suggereixen que el contingut d’aquest lloc va ser generat o assistit substancialment per IA. Tracta totes les afirmacions amb cautela i verifica’n la independència.",
     wa_summary_mid: "Alguns indicadors de contingut assistit per IA. El lloc pot utilitzar IA per a redactar o pot haver-se construït amb un creador de llocs web amb IA.",
     wa_summary_low: "Pocs senyals d’IA detectats. El contingut pot ser escrit per humans, o el lloc està prou ben construït per evitar la detecció automatitzada. Es recomana revisió manual.",
+    wa_verdict_none: "— Sense puntuació: no s’ha llegit la pàgina",
+    wa_summary_none: "No s’ha pogut llegir la pàgina, de manera que no se n’han comprovat el contingut, l’estructura ni els senyals de confiança, i no hi ha puntuació d’IA. Les consultes de domini de més avall continuen sent vàlides.",
+    wa_signals_unchecked: "{n} senyals necessiten la pàgina i no s’han comprovat.",
     wa_fetch_failed: "✗ No s’ha pogut obtenir la pàgina",
     wa_prog_init: "Inicialitzant...",
     wa_prog_fetch: "Obtenint la pàgina...",
@@ -11525,6 +11539,7 @@
     fs_state_noapi_tt: "Este navegador no puede escribir directamente en un archivo. Exporta una copia con regularidad — haz clic para exportar ahora.",
     fs_status_noapi: "{browser} no puede escribir archivos directamente — usa Exportar JSON para guardar una copia",
     fs_noapi_thisbrowser: "Este navegador",
+    fs_noapi_named: "{name}",
     fs_noapi_explain: "{browser} no puede guardar directamente en un archivo.\n\nSolo los navegadores basados en Chromium — Chrome, Edge, Brave, Vivaldi — y la aplicación de escritorio permiten escribir en un archivo mientras trabajas. Aquí los casos viven en el almacenamiento del navegador y se pierden si borras sus datos.\n\n¿Quieres exportar una copia ahora?",
     fs_btn_saveas: "Guardar como…",
     fs_btn_saveas_tt: "Elige otro archivo donde guardar estos casos",
@@ -13009,6 +13024,9 @@
     wa_summary_high: "Múltiples indicadores fuertes sugieren que el contenido de este sitio fue generado o asistido sustancialmente por IA. Trata todas las afirmaciones con cautela y verifícalas de forma independiente.",
     wa_summary_mid: "Algunos indicadores de contenido asistido por IA. El sitio puede usar IA para redactar o haberse construido con un creador de sitios web con IA.",
     wa_summary_low: "Pocas señales de IA detectadas. El contenido puede estar escrito por humanos, o el sitio está lo bastante bien construido para evitar la detección automatizada. Se recomienda revisión manual.",
+    wa_verdict_none: "— Sin puntuación: no se leyó la página",
+    wa_summary_none: "No se pudo leer la página, así que no se comprobaron su contenido, su estructura ni las señales de confianza, y no hay puntuación de IA. Las consultas de dominio de abajo siguen siendo válidas.",
+    wa_signals_unchecked: "{n} señales necesitan la página y no se comprobaron.",
     wa_fetch_failed: "✗ No se ha podido obtener la página",
     wa_prog_init: "Inicializando...",
     wa_prog_fetch: "Obteniendo la página...",
@@ -28746,6 +28764,7 @@ Respond ONLY with valid JSON (no markdown, no preamble):
         id: "generic-keyword-domain",
         cat: "trust",
         weight: 2,
+        urlOnly: true,
         label: "Generic keyword-stuffed domain name",
         desc: "Domain name follows a keyword-rich SEO pattern (e.g. best-X-for-Y.com, top10X.com)",
         test: (_, _t, url) => {
@@ -29044,8 +29063,14 @@ Respond ONLY with valid JSON (no markdown, no preamble):
       const DEFINITIVE = /* @__PURE__ */ new Set(["gen-tag", "ai-disclaimer", "schema-ai", "durable-ai", "10web-ai", "bookmark-ai"]);
       const AI_SCORE_DENOM = 13;
       let matchedWeight = 0, definitiveHit = false;
-      const hitSignals = [], missSignals = [];
+      const hitSignals = [], missSignals = [], uncheckedSignals = [];
+      const pageRead = !!fetchedDoc;
       for (const sig of AI_SIGNALS) {
+        if (!pageRead && !sig.urlOnly) {
+          uncheckedSignals.push(sig);
+          log.push(`[SIG?] ${sig.label} — not checked, page not read`);
+          continue;
+        }
         let hit = false;
         try {
           hit = sig.test(fetchedDoc || document.createElement("html"), fetchedText, targetUrl);
@@ -29061,9 +29086,15 @@ Respond ONLY with valid JSON (no markdown, no preamble):
           log.push(`[SIG-] ${sig.label}`);
         }
       }
-      let aiScore = Math.min(100, Math.round(matchedWeight / AI_SCORE_DENOM * 100));
-      if (definitiveHit) aiScore = Math.max(aiScore, 85);
-      log.push(`[SCORE] matched weight ${matchedWeight}${definitiveHit ? " + definitive signal" : ""} → ${aiScore}/100`);
+      let aiScore = null;
+      if (pageRead) {
+        aiScore = Math.min(100, Math.round(matchedWeight / AI_SCORE_DENOM * 100));
+        if (definitiveHit) aiScore = Math.max(aiScore, 85);
+        log.push(`[SCORE] matched weight ${matchedWeight}${definitiveHit ? " + definitive signal" : ""} → ${aiScore}/100`);
+      } else {
+        log.push(`[SCORE] not computed — page not read (${uncheckedSignals.length} signals need it)`);
+      }
+      const scoreLabel = aiScore === null ? "not computed (page not read)" : aiScore + "/100";
       setProgress(42, t("wa_prog_wayback"));
       const wb = await checkWayback(domain);
       const wayback = wb.ok ? wb.snapshot : null;
@@ -29086,14 +29117,21 @@ Respond ONLY with valid JSON (no markdown, no preamble):
       const pageTitle = fetchedDoc ? fetchedDoc.querySelector("title")?.textContent?.trim() || "" : "";
       const metaDesc = fetchedDoc ? fetchedDoc.querySelector('meta[name="description"]')?.content?.trim() || "" : "";
       setProgress(95, t("wa_prog_render"));
-      const scoreColor = aiScore >= 70 ? "#e63946" : aiScore >= 40 ? "#ff8c00" : "#2d9b5e";
-      const verdictText = aiScore >= 70 ? t("wa_verdict_high") : aiScore >= 40 ? t("wa_verdict_mid") : t("wa_verdict_low");
-      const summaryText2 = aiScore >= 70 ? t("wa_summary_high") : aiScore >= 40 ? t("wa_summary_mid") : t("wa_summary_low");
-      animateScore($("wa-aiScoreNum"), aiScore, scoreColor);
+      const scoreColor = aiScore === null ? "var(--text-dim)" : aiScore >= 70 ? "#e63946" : aiScore >= 40 ? "#ff8c00" : "#2d9b5e";
+      const verdictText = aiScore === null ? t("wa_verdict_none") : aiScore >= 70 ? t("wa_verdict_high") : aiScore >= 40 ? t("wa_verdict_mid") : t("wa_verdict_low");
+      const summaryText2 = aiScore === null ? t("wa_summary_none") : aiScore >= 70 ? t("wa_summary_high") : aiScore >= 40 ? t("wa_summary_mid") : t("wa_summary_low");
+      const scoreEl = $("wa-aiScoreNum");
+      if (aiScore === null) {
+        clearInterval(scoreEl._scoreTimer);
+        scoreEl.textContent = "—";
+        scoreEl.style.color = scoreColor;
+      } else {
+        animateScore(scoreEl, aiScore, scoreColor);
+      }
       $("wa-aiVerdict").textContent = verdictText;
       $("wa-aiVerdict").style.color = scoreColor;
       $("wa-aiSummary").textContent = summaryText2;
-      $("wa-aiScoreBar").style.width = aiScore + "%";
+      $("wa-aiScoreBar").style.width = (aiScore || 0) + "%";
       $("wa-aiScoreBar").style.background = scoreColor;
       const fetchBadge = fetchMethod === "app" ? `<span class="wa-fetch wa-green">${escAttr(t("wa_fetch_app").replace("{via}", fetched.via))}</span>` : `<span class="wa-fetch wa-red">${escAttr(t("wa_fetch_failed") + (lastFetchError ? ": " + lastFetchError : ""))}</span>`;
       const ageDays = firstCert ? Math.floor((Date.now() - firstCert) / 864e5) : null;
@@ -29101,7 +29139,7 @@ Respond ONLY with valid JSON (no markdown, no preamble):
       $("wa-domainMeta").innerHTML = `<div class="wa-meta-domain">${escAttr(domain)}</div>` + (firstCert ? `<div data-color="${ageColor}">Cert age: ${ageDays}d</div>` : ct.ok ? '<div class="wa-dim">No cert history</div>' : '<div class="wa-dim">Cert lookup unavailable</div>') + (wayback?.timestamp ? `<div>Archive: ${escAttr(String(wayback.timestamp).replace(/^(\d{4})(\d{2})(\d{2}).*$/, "$1-$2-$3"))}</div>` : wb.ok ? '<div class="wa-red">No archive</div>' : '<div class="wa-dim">Archive lookup unavailable</div>') + `<div class="wa-meta-fetch">${fetchBadge}</div>`;
       let sigHtml = "";
       if (hitSignals.length === 0) {
-        sigHtml = `<div class="wa-sig-none">No AI signals triggered${!fetchedDoc ? " (page not fetched — install results may be incomplete)" : ""}</div>`;
+        sigHtml = pageRead ? '<div class="wa-sig-none">No AI signals triggered</div>' : "";
       } else {
         const bycat = {};
         hitSignals.forEach((s) => {
@@ -29115,6 +29153,9 @@ Respond ONLY with valid JSON (no markdown, no preamble):
             sigHtml += sigRow(s, cm2.color);
           });
         });
+      }
+      if (uncheckedSignals.length) {
+        sigHtml += `<div class="wa-sig-none">${escAttr(t("wa_signals_unchecked").replace("{n}", uncheckedSignals.length))}</div>`;
       }
       sigHtml += `<div class="wa-missed-hd">
         ${t("wa_signals_missed").replace("{n}", missSignals.length)}
@@ -29264,7 +29305,8 @@ Respond ONLY with valid JSON (no markdown, no preamble):
         `Page fetched: ${fetchMethod === "app" ? "yes (by Furgaris, route: " + fetched.via + ")" : "no — findings below rest on lookups only"}`,
         pageTitle ? "Page title: " + pageTitle.slice(0, 200) : null,
         metaDesc ? "Meta description: " + metaDesc.slice(0, 300) : null,
-        `AI-generated-site score: ${aiScore}/100 — ${verdictText}`,
+        `AI-generated-site score: ${scoreLabel} — ${verdictText}`,
+        ...uncheckedSignals.length ? [`Signals not checked because the page was not read: ${uncheckedSignals.length}`] : [],
         "",
         "## Signals triggered (" + hitSignals.length + ")",
         ...hitSignals.length ? hitSignals.map((sg) => `- [${sg.cat}] ${sg.label} (weight ${sg.weight}): ${sg.desc}`) : ["- none"],
@@ -29298,7 +29340,7 @@ Respond ONLY with valid JSON (no markdown, no preamble):
           `Target: ${targetUrl}`,
           `Fetch method: ${fetchMethod === "app" ? "Furgaris (" + fetched.via + ")" : fetchMethod || "failed"}`,
           ...fetched && fetched.sha256 ? [`Fetch record: HTTP ${fetched.status} · ${fetched.finalUrl} · ${fetched.fetchedAt} · SHA-256 ${fetched.sha256}`] : [],
-          `AI Score: ${aiScore}/100 — ${verdictText}`,
+          `AI Score: ${scoreLabel} — ${verdictText}`,
           `Summary: ${summaryText2}`,
           "",
           "## AI Signals Triggered (" + hitSignals.length + ")",
@@ -29316,11 +29358,11 @@ Respond ONLY with valid JSON (no markdown, no preamble):
           ...log
         ].filter(Boolean).join("\n");
         if (!Array.isArray(full.notes)) full.notes = [];
-        full.notes.push({ id: newId(), title: `Website Analyzer: ${domain} (${aiScore}/100)`, content: noteContent, createdAt: (/* @__PURE__ */ new Date()).toISOString() });
+        full.notes.push({ id: newId(), title: `Website Analyzer: ${domain} (${aiScore === null ? "no score" : aiScore + "/100"})`, content: noteContent, createdAt: (/* @__PURE__ */ new Date()).toISOString() });
         full.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
         cm.saveCase(full);
         if (cm.syncIndex) cm.syncIndex(activeCaseId);
-        cm.appendLog(activeCaseId, "ANALYSIS", `Website Analyzer: ${domain} — AI Score ${aiScore}/100 — ${hitSignals.length} signals`);
+        cm.appendLog(activeCaseId, "ANALYSIS", `Website Analyzer: ${domain} — AI Score ${scoreLabel} — ${hitSignals.length} signals`);
         toast(t("wa_toast_saved_case"));
       };
     }
@@ -31913,10 +31955,15 @@ Respond ONLY with valid JSON (no markdown, no preamble):
       const msg = t("fs_noapi_explain").replace("{browser}", this._browserName());
       if (confirm(msg)) this.exportJSON();
     },
+    // The subject of fs_status_noapi / fs_noapi_explain, which start with it.
+    // A browser's name takes its article from fs_noapi_named ("El Firefox" in
+    // Catalan); the generic phrase has none ("Aquest navegador"). The article
+    // used to be in the sentence, which gave "El Aquest navegador".
     _browserName() {
       const ua = navigator.userAgent;
-      if (/Firefox\//.test(ua)) return "Firefox";
-      if (/Safari\//.test(ua) && !/Chrome|Chromium|Edg/.test(ua)) return "Safari";
+      const named = (n) => t("fs_noapi_named").replace("{name}", n);
+      if (/Firefox\//.test(ua)) return named("Firefox");
+      if (/Safari\//.test(ua) && !/Chrome|Chromium|Edg/.test(ua)) return named("Safari");
       return t("fs_noapi_thisbrowser");
     },
     // Display name of the open file, or '' when none is open.
@@ -34517,7 +34564,12 @@ This will replace ${total} checklist item(s)` + (done > 0 ? ` (${done} already c
         parts.push(noteText(n));
       });
       (full.evidence || []).forEach((e) => parts.push(e.name));
-      (full.actorAttributes || []).forEach((a) => parts.push(a.value));
+      (full.actorAttributes || []).forEach((a) => {
+        if (a) {
+          parts.push(a.valueDisplay);
+          parts.push(a.valueNorm);
+        }
+      });
     }
     return parts.filter(Boolean).join(" ").toLowerCase().indexOf(q) !== -1;
   }

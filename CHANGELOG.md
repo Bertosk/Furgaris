@@ -6,6 +6,27 @@ This file is the only changelog. It is not part of the application file that is 
 
 Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older entries keep the names used at the time.
 
+## v5.22.4 — Fixes from the tester's guide
+
+*7 December 2026*
+
+**Interface**
+
+- **Fixed:** An element marked hidden could still show when its style set a display (buttons, tabs, check rows). In a copy opened in a web browser this showed the desktop-only **Security** button, which did nothing, and the **Remember on this computer** option in the API key dialog. In every copy, Ask AI showed its **Stop** and **Save as note** buttons while nothing was running.
+- **Fixed:** Catalan: the Cases page said "El Aquest navegador no pot escriure fitxers…". It now reads "Aquest navegador no pot…", or "El Firefox no pot…" when it names the browser.
+
+**Cases**
+
+- **Fixed:** The search box above the case list never searched indicators (Entities): typing an IP, a domain or a phone number found a case only if the value also appeared in its text. It now finds them as entered and in normalised form (for example "+44 7700 900461" and "447700900461").
+
+**Website Analyzer**
+
+- **Fixed:** When the page could not be read, the analysis still tested every signal against an empty page, so signals such as "No author attribution" and "No favicon" fired and the report gave an AI score for a page nobody had read. Now only the signal that works from the address alone is tested; the others are listed as not checked, and there is no score ("No score: the page was not read"). Saved notes and the Ask AI summary say the same.
+
+**Testing**
+
+- **Added:** `tools/demo-cases.mjs` writes ten fictional demo cases for testers (Cases → Import JSON), with indicators shared between cases and intact audit logs. The tester's guide on GitHub Pages uses them in Session 7.
+
 ## v5.22.3 — Public proxies removed; clear reasons when a page cannot be read
 
 *6 December 2026*
