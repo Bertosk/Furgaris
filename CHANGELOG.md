@@ -6,9 +6,9 @@ This file is the only changelog. It is not part of the application file that is 
 
 Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older entries keep the names used at the time.
 
-## Unreleased — fixes since v5.22.1
+## v5.22.2 — Security fixes: page fetcher, backups, verifier
 
-*6 December 2026. In the files on this repository; the installer gets them with the next release.*
+*6 December 2026*
 
 **Security**
 
