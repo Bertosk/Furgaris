@@ -6,6 +6,25 @@ This file is the only changelog. It is not part of the application file that is 
 
 Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older entries keep the names used at the time.
 
+## v5.22.3 — Public proxies removed; clear reasons when a page cannot be read
+
+*6 December 2026*
+
+**Network**
+
+- **Removed:** The "public CORS proxies" route (allorigins.win, corsproxy.io). corsproxy.io began answering every request with HTTP 401 ("a valid API key is required") and allorigins was often down, so the Watchlist failed with "Proxy failed" on that route; both also saw every address checked and the analyst's IP, and could alter what came back. Both are gone from the page's Content-Security-Policy as well.
+- **Changed:** A network profile still saved as public proxies is kept as it is and is never turned into Direct: its owner chose not to show their address. Until Direct, Tor (SOCKS5) or an HTTP proxy is chosen, no page is read (no request and no DNS query), and the Security dialog, the route badge and each tool say so. Timestamp requests and isolated link windows connect directly, as they did with that profile, and the isolated window still warns every time.
+- **Changed:** In a copy opened in a web browser, reading pages (Watchlist, the Website Analyzer page, Script Analyzer raw URLs) says it needs the desktop app, with the download link, instead of failing through the proxies. The Website Analyzer lookups and the Script Analyzer's GitHub, GitLab and Bitbucket files still work there.
+
+**URL Watchlist**
+
+- **Fixed:** An answer that is not the page was hashed as if it were: a block or "checking your browser" page (HTTP 401, 403, 429, 503), a missing page (404, 410) or a server error was reported as a change and became the new baseline. It is now an error with a plain reason (for example "The site refused automated reading (HTTP 403)… try the Tor route in Security"), the saved version and its hash are kept, and the next good answer clears the error without reporting a change.
+- **Fixed:** Adding a URL whose first check failed said "baseline captured"; it now gives the reason. "Check All Now" says how many URLs could not be checked instead of "no changes".
+
+**Website Analyzer**
+
+- **Changed:** When the page cannot be read, the badge and the signal log give the reason (no route chosen, needs the desktop app, the site's own error). The favicon hash is read only by the desktop app.
+
 ## v5.22.2 — Security fixes: page fetcher, backups, verifier
 
 *6 December 2026*

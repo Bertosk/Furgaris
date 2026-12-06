@@ -62,8 +62,6 @@
            api.anthropic.com                  AI features
            Docker Hub, raw.githubusercontent.com, gitlab.com, bitbucket.org
                                               Script Analyzer sources
-           api.allorigins.win, corsproxy.io   CORS proxies (Watchlist, Website
-                                              Analyzer, Script Analyzer raw URLs)
            archive.org, urlscan.io, crt.sh    Website Analyzer lookups
            localhost / 127.0.0.1, any port    a local AI model (Ollama,
                                               LM Studio); AI Reports refuses
@@ -75,14 +73,13 @@
   -->
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'none';
-             script-src 'self' 'sha256-Kc7uQMyqLG/PAbkPY0PYjsPpjBl+AhSAoChpmiun87w=';
-             style-src 'self' 'sha256-8oGwOidQTqLTSvc3pqWpRpVb+gb0W2TtUlLOOWW6S/Y=' 'sha256-fRN/mfbB26fSCpr69+rvjzTpg4mwNhngyBTITAqPR90=' 'sha256-tep0IYiTPvuTfmBEhlL4xKcVV3LGQnoTT9NIKzrhYDg=';
+             script-src 'self' 'sha256-aZJwap4bFt+Z7vd3dibw4BexekofOn3WHoFYJseHQ3M=';
+             style-src 'self' 'sha256-8oGwOidQTqLTSvc3pqWpRpVb+gb0W2TtUlLOOWW6S/Y=' 'sha256-Eg9SyffT0t6eJTTRzU9QjHEGqwUaz/2Jc/zxzA/akPU=' 'sha256-tep0IYiTPvuTfmBEhlL4xKcVV3LGQnoTT9NIKzrhYDg=';
              font-src data:;
              img-src 'self' data: blob: https://urlscan.io;
              connect-src https://api.anthropic.com
                          https://auth.docker.io https://registry-1.docker.io
                          https://raw.githubusercontent.com https://gitlab.com https://bitbucket.org
-                         https://corsproxy.io https://api.allorigins.win
                          https://archive.org https://urlscan.io https://crt.sh
                          http://localhost:* http://127.0.0.1:* https://localhost:* https://127.0.0.1:*;
              manifest-src 'self';
@@ -2070,6 +2067,7 @@
 .vault-form { display: flex; flex-direction: column; gap: 8px; }
 .vault-err { min-height: 16px; font-size: 11.5px; color: var(--danger); }
 .vault-ok { font-size: 11.5px; color: var(--ok); }
+.vault-warn { color: var(--warn); }
 .vault-link { background: none; border: none; padding: 0; color: var(--accent); cursor: pointer; font-size: 11.5px; text-align: left; }
 .vault-link:hover { text-decoration: underline; }
 .vault-mono { font-family: var(--font-mono); }
@@ -2688,7 +2686,7 @@
 
       <div class="privacy-notice-box privacy-warn-box">
         <p class="fs-13 mb-8 t-warn"><strong>⚠ Some tools contact other services</strong></p>
-        <p class="fs-12 t-dim lh-16">Searches open OSINT sites in your browser; in the desktop app, Security can open links in an isolated window instead, or only copy them. URL Watchlist, Website Analyzer and Script Analyzer read pages through the network route set in Security (direct, Tor or a proxy); the public proxies allorigins.win and corsproxy.io are used only if you choose them, or in a copy opened in a web browser. Website Analyzer also asks archive.org, urlscan.io and crt.sh about the domain; Script Analyzer reads from GitHub, GitLab, Bitbucket and Docker Hub. Sealed exports and case closures send a SHA-256 hash, never case data, to a timestamp authority (FreeTSA unless you change it in Security). "Check for updates" in Security asks GitHub only when you click it. These services see what you look up — use Tor or a VPN for sensitive work.</p>
+        <p class="fs-12 t-dim lh-16">Searches open OSINT sites in your browser; in the desktop app, Security can open links in an isolated window instead, or only copy them. URL Watchlist, Website Analyzer and Script Analyzer read pages through the network route set in Security (direct, Tor or a proxy), in the desktop app only; a copy opened in a web browser does not read pages. Website Analyzer also asks archive.org, urlscan.io and crt.sh about the domain; Script Analyzer reads from GitHub, GitLab, Bitbucket and Docker Hub. Sealed exports and case closures send a SHA-256 hash, never case data, to a timestamp authority (FreeTSA unless you change it in Security). "Check for updates" in Security asks GitHub only when you click it. These services see what you look up — use Tor or a VPN for sensitive work.</p>
       </div>
 
       <div class="privacy-notice-box privacy-warn-box">
@@ -4345,7 +4343,7 @@
       </div>
       <div class="banner bn-warn">
         <i class="fas fa-exclamation-triangle"></i>
-        <div><strong data-i18n="wl_banner_opsec_hd">OPSEC:</strong> <span data-i18n="wl_banner_opsec">Each check fetches the URL along the network route set in Security (a browser copy uses the public CORS proxies), making a real network request. On the Direct route the site sees your IP, or your VPN’s. Choose Tor or a proxy before checking URLs tied to active investigations.</span></div>
+        <div><strong data-i18n="wl_banner_opsec_hd">OPSEC:</strong> <span data-i18n="wl_banner_opsec">Each check fetches the URL along the network route set in Security, making a real network request. On the Direct route the site sees your IP, or your VPN’s. Choose Tor or a proxy before checking URLs tied to active investigations.</span></div>
       </div>
 
       <!-- Add URL card -->
@@ -4692,7 +4690,7 @@
         <div>
           <strong class="t-danger" data-i18n="wa_opsec_hd">OPSEC Notice</strong>
           <div class="fs-12 mt-4 lh-17 t-text" data-i18n="wa_opsec_body">
-            The page and the lookups (archive.org, urlscan.io, crt.sh) are fetched along the network route set in Security: directly (the site sees your IP, or your VPN’s), through Tor or a proxy, or through the public CORS proxies (allorigins.win, corsproxy.io), which see the URL and your IP. A browser copy always uses the public proxies. The lookup services see the domain either way. For hostile or suspicious sites, choose Tor or a VPN first.
+            The page and the lookups (archive.org, urlscan.io, crt.sh) are fetched along the network route set in Security: directly (the site sees your IP, or your VPN’s), or through Tor or a proxy. The lookup services see the domain either way. For hostile or suspicious sites, choose Tor or a VPN first.
           </div>
         </div>
       </div>
@@ -6336,7 +6334,7 @@
   }).observe(document.documentElement, { childList: true, subtree: true });
 
   // src/app/version.js
-  var BS_VERSION = "5.22.2";
+  var BS_VERSION = "5.22.3";
   function setup() {
     document.title = "Furgaris // Albert Planas v" + BS_VERSION;
     {
@@ -6577,7 +6575,7 @@
     sec_net_direct: "Direct: Furgaris fetches the page itself. The site sees this computer's address (or your VPN's).",
     sec_net_socks5: "Tor or another SOCKS5 proxy (Tor service 127.0.0.1:9050, Tor Browser 127.0.0.1:9150). The site sees the proxy's exit address; names are resolved by the proxy.",
     sec_net_http: "HTTP proxy (for example a company proxy). The site sees the proxy's address.",
-    sec_net_public: "Public CORS proxies (allorigins.win, corsproxy.io), as in earlier versions. Their operators see every address you check and your IP, and could alter what comes back.",
+    sec_net_public: "Public proxies were removed in Furgaris 5.22.3: one started asking for a paid key and the other was often down. Your saved choice is kept, so Furgaris never switches to Direct by itself: no pages are read until you choose Direct, Tor (SOCKS5) or an HTTP proxy below.",
     sec_net_proxy_label: "Proxy address (host:port)",
     sec_net_save: "Save route",
     sec_net_test: "Test the connection",
@@ -6585,7 +6583,7 @@
     sec_net_test_result: "check.torproject.org sees {ip} · Tor exit: {tor} · route: {via}",
     sec_net_tor_yes: "yes",
     sec_net_tor_no: "no",
-    sec_net_test_public: "Public proxies are used by the page itself; this test checks the app's own routes.",
+    sec_net_test_public: "No route is chosen yet (public proxies were removed). Choose Direct, Tor (SOCKS5) or an HTTP proxy, save, then test.",
     sec_fb_title: "Case file backups",
     sec_fb_intro: "While an encrypted case file (.bsdata) is open, a copy of it is kept at its first save and then at most every 10 minutes: the last 10 of each file. They stay encrypted with the file's passphrase; open one with Open File. Unencrypted files are not copied.",
     sec_fb_count: "{n} backup(s) of {m} file(s).",
@@ -6597,11 +6595,11 @@
     sec_links_browser: "Your default browser (as before).",
     sec_links_isolated: "An isolated window inside Furgaris: no cookies or accounts, no downloads, cleared when you close it, on the network route above.",
     sec_links_copy: "Nothing opens: the link is copied, to paste where you choose.",
-    sec_links_isolated_note: "With public proxies as the route, the isolated window connects directly from your own address (the public proxies relay single page requests only), and Furgaris warns you each time.",
+    sec_links_isolated_note: "The isolated window uses the network route above. While no route is chosen (public proxies were removed), it connects directly from your own address, and Furgaris warns you each time.",
     sec_links_saved: "Link setting saved.",
     sec_links_failed: "The link setting could not be saved.",
     links_notice_copied: "Link copied. Paste it where you choose.",
-    links_notice_direct: "The isolated window connects directly from your own address, not through the public proxies. To route it, choose Tor (SOCKS5) or an HTTP proxy in Security.",
+    links_notice_direct: "The isolated window connects directly from your own address, because no network route is chosen (public proxies were removed). To route it, choose Tor (SOCKS5) or an HTTP proxy in Security.",
     links_notice_download: "Downloads are blocked in the isolated window.",
     links_notice_failed: "The isolated window could not be opened.",
     gdpr_title: "Data protection (GDPR)",
@@ -6665,7 +6663,7 @@
     dp_wipe_done: "The workspace was wiped. Furgaris restarts empty.",
     ws_wiped: "This workspace was wiped on {date}.",
     upd_title: "Updates",
-    upd_intro: "This is Furgaris {v}. The check asks GitHub (api.github.com) for the newest release, only when you click, through the network route above (with public proxies it connects directly, because a proxy could change the answer). Nothing is downloaded or installed.",
+    upd_intro: "This is Furgaris {v}. The check asks GitHub (api.github.com) for the newest release, only when you click, through the network route above. Nothing is downloaded or installed.",
     upd_check: "Check for updates",
     upd_current: "Furgaris {v} is up to date (newest release: {latest}, {date}).",
     upd_newer: "Furgaris {v} is available (published {date}). You have {current}.",
@@ -6737,7 +6735,7 @@
     net_badge_direct: "Direct",
     net_badge_socks5: "Tor/SOCKS",
     net_badge_http: "HTTP proxy",
-    net_badge_public: "Public proxies",
+    net_badge_public: "Choose a route",
     net_err_bad_url: "Only http and https addresses can be fetched.",
     net_err_blocked_address: "Refused: the address points to this computer or the local network.",
     net_err_dns_error: "The site name could not be resolved.",
@@ -6748,6 +6746,8 @@
     net_err_bad_profile: "Choose a network route.",
     net_err_bad_proxy: "Enter the proxy as host:port, for example 127.0.0.1:9050.",
     net_err_bad_reply: "The test service gave an unreadable answer.",
+    net_err_public_proxies_removed: "No network route is chosen: public proxies were removed in 5.22.3. Choose Direct, Tor (SOCKS5) or an HTTP proxy in Security.",
+    net_err_needs_desktop: "Reading web pages needs the Furgaris desktop app; a web browser does not let a page read other sites. Download it from https://github.com/Bertosk/Furgaris/releases.",
     wa_fetch_app: "⚡ Fetched by Furgaris ({via})",
     sa_fetch_by_app: "fetched by Furgaris, route: {route}",
     aig_title: "{tlp} case: send to a cloud AI?",
@@ -8106,7 +8106,7 @@
     wa_deep_title: "Deep AI Analysis (Claude)",
     wa_deep_running: "Reading the page text with Claude…",
     wa_deep_nokey: "No API key configured — add one with the API Key button in the top bar to enable deep analysis.",
-    wa_opsec_body: "The page and the lookups (archive.org, urlscan.io, crt.sh) are fetched along the network route set in Security: directly (the site sees your IP, or your VPN’s), through Tor or a proxy, or through the public CORS proxies (allorigins.win, corsproxy.io), which see the URL and your IP. A browser copy always uses the public proxies. The lookup services see the domain either way. For hostile or suspicious sites, choose Tor or a VPN first.",
+    wa_opsec_body: "The page and the lookups (archive.org, urlscan.io, crt.sh) are fetched along the network route set in Security: directly (the site sees your IP, or your VPN’s), or through Tor or a proxy. The lookup services see the domain either way. For hostile or suspicious sites, choose Tor or a VPN first.",
     // Input card
     wa_input_card_title: "Target URL",
     wa_lbl_url: "Website URL",
@@ -8136,7 +8136,6 @@
     wa_summary_mid: "Some indicators of AI-assisted content. The site may use AI for writing or was built with an AI website builder.",
     wa_summary_low: "Few AI signals detected. Content may be human-written, or the site is well-constructed enough to avoid automated detection. Manual review recommended.",
     // Fetch status badge text (3 variants — inline in template literals)
-    wa_fetch_proxy: "⚡ Fetched via CORS proxy",
     wa_fetch_failed: "✗ Could not fetch page",
     // Progress labels (7 setProgress call sites + initial HTML text)
     wa_prog_init: "Initializing...",
@@ -8246,7 +8245,10 @@
     wl_page_subtitle: "Monitor URLs for content changes — check on demand, or at every start-up if you turn that on below",
     // OPSEC banner
     wl_banner_opsec_hd: "OPSEC:",
-    wl_banner_opsec: "Each check fetches the URL along the network route set in Security (a browser copy uses the public CORS proxies), making a real network request. On the Direct route the site sees your IP, or your VPN’s. Choose Tor or a proxy before checking URLs tied to active investigations.",
+    wl_banner_opsec: "Each check fetches the URL along the network route set in Security, making a real network request. On the Direct route the site sees your IP, or your VPN’s. Choose Tor or a proxy before checking URLs tied to active investigations.",
+    wl_err_refused: "The site refused automated reading (HTTP {status}). The saved version is kept. Try again later, or try the Tor route in Security.",
+    wl_err_gone: "The page was not found (HTTP {status}). The saved version is kept.",
+    wl_err_http: "The site answered HTTP {status} instead of the page. The saved version is kept.",
     wl_auto_check: "Check watched URLs automatically each time Furgaris starts. Off by default: every check fetches each URL along your network route, and on the Direct route the sites see your IP.",
     // Add URL card
     wl_card_add: "Add URL to Watch",
@@ -9215,7 +9217,7 @@
     sec_net_direct: "Directa: Furgaris obté la pàgina ell mateix. El lloc veu l’adreça d’aquest ordinador (o la de la VPN).",
     sec_net_socks5: "Tor o un altre servidor intermediari SOCKS5 (servei Tor 127.0.0.1:9050, Tor Browser 127.0.0.1:9150). El lloc veu l’adreça de sortida del servidor; els noms els resol el servidor.",
     sec_net_http: "Servidor intermediari HTTP (per exemple el de l’empresa). El lloc veu l’adreça del servidor.",
-    sec_net_public: "Servidors intermediaris CORS públics (allorigins.win, corsproxy.io), com en versions anteriors. Els seus operadors veuen totes les adreces que comproves i la teva IP, i podrien alterar el que retornen.",
+    sec_net_public: "Els servidors intermediaris públics es van eliminar a Furgaris 5.22.3: un va començar a demanar una clau de pagament i l’altre fallava sovint. Es conserva la teva elecció desada, així que Furgaris mai no passa a Directa pel seu compte: no es llegeix cap pàgina fins que triïs Directa, Tor (SOCKS5) o un servidor intermediari HTTP aquí sota.",
     sec_net_proxy_label: "Adreça del servidor intermediari (host:port)",
     sec_net_save: "Desa la ruta",
     sec_net_test: "Prova la connexió",
@@ -9223,7 +9225,7 @@
     sec_net_test_result: "check.torproject.org veu {ip} · sortida Tor: {tor} · ruta: {via}",
     sec_net_tor_yes: "sí",
     sec_net_tor_no: "no",
-    sec_net_test_public: "Els servidors públics els fa servir la mateixa pàgina; aquesta prova comprova les rutes de l’aplicació.",
+    sec_net_test_public: "Encara no hi ha cap ruta triada (els servidors intermediaris públics es van eliminar). Tria Directa, Tor (SOCKS5) o un servidor intermediari HTTP, desa i després prova.",
     sec_fb_title: "Còpies dels fitxers de casos",
     sec_fb_intro: "Mentre hi ha obert un fitxer de casos xifrat (.bsdata), se’n guarda una còpia el primer cop que es desa i després com a molt cada 10 minuts: les 10 últimes de cada fitxer. Continuen xifrades amb la contrasenya del fitxer; obriu-ne una amb Obre Fitxer. Els fitxers sense xifrar no es copien.",
     sec_fb_count: "{n} còpia(es) de {m} fitxer(s).",
@@ -9235,11 +9237,11 @@
     sec_links_browser: "El navegador predeterminat (com abans).",
     sec_links_isolated: "Una finestra aïllada dins de Furgaris: sense galetes ni comptes, sense baixades, s’esborra en tancar-la i fa servir la ruta de xarxa de dalt.",
     sec_links_copy: "No s’obre res: l’enllaç es copia, per enganxar-lo on vulgueu.",
-    sec_links_isolated_note: "Amb els servidors intermediaris públics com a ruta, la finestra aïllada es connecta directament des de la vostra adreça (els servidors públics només reenvien peticions de pàgines soltes), i Furgaris us n’avisa cada vegada.",
+    sec_links_isolated_note: "La finestra aïllada fa servir la ruta de xarxa de dalt. Mentre no hi hagi cap ruta triada (els servidors intermediaris públics es van eliminar), es connecta directament des de la vostra adreça, i Furgaris us n’avisa cada vegada.",
     sec_links_saved: "Configuració d’enllaços desada.",
     sec_links_failed: "No s’ha pogut desar la configuració d’enllaços.",
     links_notice_copied: "Enllaç copiat. Enganxeu-lo on vulgueu.",
-    links_notice_direct: "La finestra aïllada es connecta directament des de la vostra adreça, no a través dels servidors intermediaris públics. Per encaminar-la, trieu Tor (SOCKS5) o un servidor intermediari HTTP a Seguretat.",
+    links_notice_direct: "La finestra aïllada es connecta directament des de la vostra adreça, perquè no hi ha cap ruta de xarxa triada (els servidors intermediaris públics es van eliminar). Per encaminar-la, trieu Tor (SOCKS5) o un servidor intermediari HTTP a Seguretat.",
     links_notice_download: "Les baixades estan bloquejades a la finestra aïllada.",
     links_notice_failed: "No s’ha pogut obrir la finestra aïllada.",
     gdpr_title: "Protecció de dades (RGPD)",
@@ -9303,7 +9305,7 @@
     dp_wipe_done: "S’ha esborrat l’espai de treball. Furgaris es reinicia buit.",
     ws_wiped: "Aquest espai de treball es va esborrar el {date}.",
     upd_title: "Actualitzacions",
-    upd_intro: "Aquesta és la versió {v} de Furgaris. La comprovació demana a GitHub (api.github.com) la versió més recent, només quan hi fas clic, per la ruta de xarxa de dalt (amb els servidors intermediaris públics es connecta directament, perquè un intermediari podria alterar la resposta). No es baixa ni s’instal·la res.",
+    upd_intro: "Aquesta és la versió {v} de Furgaris. La comprovació demana a GitHub (api.github.com) la versió més recent, només quan hi fas clic, per la ruta de xarxa de dalt. No es baixa ni s’instal·la res.",
     upd_check: "Comprova si hi ha actualitzacions",
     upd_current: "Furgaris {v} està al dia (versió més recent: {latest}, {date}).",
     upd_newer: "Hi ha disponible Furgaris {v} (publicada el {date}). Ara tens la {current}.",
@@ -9375,7 +9377,7 @@
     net_badge_direct: "Directa",
     net_badge_socks5: "Tor/SOCKS",
     net_badge_http: "Proxy HTTP",
-    net_badge_public: "Proxies públics",
+    net_badge_public: "Tria una ruta",
     net_err_bad_url: "Només es poden obtenir adreces http i https.",
     net_err_blocked_address: "Rebutjat: l’adreça apunta a aquest ordinador o a la xarxa local.",
     net_err_dns_error: "No s’ha pogut resoldre el nom del lloc.",
@@ -9386,6 +9388,8 @@
     net_err_bad_profile: "Tria una ruta de xarxa.",
     net_err_bad_proxy: "Escriu el servidor com a host:port, per exemple 127.0.0.1:9050.",
     net_err_bad_reply: "El servei de prova ha donat una resposta il·legible.",
+    net_err_public_proxies_removed: "No hi ha cap ruta de xarxa triada: els servidors intermediaris públics es van eliminar a la 5.22.3. Tria Directa, Tor (SOCKS5) o un servidor intermediari HTTP a Seguretat.",
+    net_err_needs_desktop: "Per llegir pàgines web cal l’aplicació d’escriptori de Furgaris; un navegador web no deixa que una pàgina llegeixi altres llocs. Baixa-la des de https://github.com/Bertosk/Furgaris/releases.",
     wa_fetch_app: "⚡ Obtingut per Furgaris ({via})",
     sa_fetch_by_app: "obtingut per Furgaris, ruta: {route}",
     aig_title: "Cas {tlp}: vols enviar-ho a una IA al núvol?",
@@ -10611,7 +10615,7 @@
     wa_deep_title: "Anàlisi profunda amb IA (Claude)",
     wa_deep_running: "Llegint el text de la pàgina amb Claude…",
     wa_deep_nokey: "Cap clau API configurada — afegeix-ne una amb el botó Clau API de la barra superior per activar l’anàlisi profunda.",
-    wa_opsec_body: "La pàgina i les consultes (archive.org, urlscan.io, crt.sh) s’obtenen per la ruta de xarxa definida a Seguretat: directament (el lloc veu la teva IP, o la de la VPN), per Tor o un servidor intermediari, o pels proxies CORS públics (allorigins.win, corsproxy.io), que veuen l’URL i la teva IP. Una còpia per al navegador sempre fa servir els proxies públics. Els serveis de consulta veuen el domini igualment. Per a llocs hostils o sospitosos, tria primer Tor o una VPN.",
+    wa_opsec_body: "La pàgina i les consultes (archive.org, urlscan.io, crt.sh) s’obtenen per la ruta de xarxa definida a Seguretat: directament (el lloc veu la teva IP, o la de la VPN), o per Tor o un servidor intermediari. Els serveis de consulta veuen el domini igualment. Per a llocs hostils o sospitosos, tria primer Tor o una VPN.",
     wa_input_card_title: "URL Objectiu",
     wa_lbl_url: "URL del Lloc Web",
     wa_ph_url: "https://exemple.com",
@@ -10633,7 +10637,6 @@
     wa_summary_high: "Múltiples indicadors forts suggereixen que el contingut d’aquest lloc va ser generat o assistit substancialment per IA. Tracta totes les afirmacions amb cautela i verifica’n la independència.",
     wa_summary_mid: "Alguns indicadors de contingut assistit per IA. El lloc pot utilitzar IA per a redactar o pot haver-se construït amb un creador de llocs web amb IA.",
     wa_summary_low: "Pocs senyals d’IA detectats. El contingut pot ser escrit per humans, o el lloc està prou ben construït per evitar la detecció automatitzada. Es recomana revisió manual.",
-    wa_fetch_proxy: "⚡ Obtingut mitjançant proxy CORS",
     wa_fetch_failed: "✗ No s’ha pogut obtenir la pàgina",
     wa_prog_init: "Inicialitzant...",
     wa_prog_fetch: "Obtenint la pàgina...",
@@ -10717,7 +10720,10 @@
     wl_page_title: "Llista de Seguiment d’URL",
     wl_page_subtitle: "Monitora URL per canvis de contingut — comprova-les quan vulguis, o a cada inici si ho actives a sota",
     wl_banner_opsec_hd: "OPSEC:",
-    wl_banner_opsec: "Cada comprovació obté l’URL per la ruta de xarxa definida a Seguretat (una còpia per al navegador fa servir els proxies CORS públics), fent una sol·licitud de xarxa real. Amb la ruta Directa el lloc veu la teva IP, o la de la VPN. Tria Tor o un servidor intermediari abans de comprovar URL relacionades amb investigacions actives.",
+    wl_banner_opsec: "Cada comprovació obté l’URL per la ruta de xarxa definida a Seguretat, fent una sol·licitud de xarxa real. Amb la ruta Directa el lloc veu la teva IP, o la de la VPN. Tria Tor o un servidor intermediari abans de comprovar URL relacionades amb investigacions actives.",
+    wl_err_refused: "El lloc ha rebutjat la lectura automàtica (HTTP {status}). Es conserva la versió desada. Torna-ho a provar més tard o prova la ruta Tor a Seguretat.",
+    wl_err_gone: "No s’ha trobat la pàgina (HTTP {status}). Es conserva la versió desada.",
+    wl_err_http: "El lloc ha respost HTTP {status} en lloc de la pàgina. Es conserva la versió desada.",
     wl_auto_check: "Comprova automàticament les URL vigilades cada vegada que s’inicia Furgaris. Desactivat per defecte: cada comprovació obté cada URL per la teva ruta de xarxa, i amb la ruta Directa els llocs veuen la teva IP.",
     wl_card_add: "Afegeix URL a Seguir",
     wl_btn_check_all: "Comprova-ho Tot Ara",
@@ -11583,7 +11589,7 @@
     sec_net_direct: "Directa: Furgaris obtiene la página por sí mismo. El sitio ve la dirección de este ordenador (o la de tu VPN).",
     sec_net_socks5: "Tor u otro proxy SOCKS5 (servicio Tor 127.0.0.1:9050, Tor Browser 127.0.0.1:9150). El sitio ve la dirección de salida del proxy; los nombres los resuelve el proxy.",
     sec_net_http: "Proxy HTTP (por ejemplo el de la empresa). El sitio ve la dirección del proxy.",
-    sec_net_public: "Proxies CORS públicos (allorigins.win, corsproxy.io), como en versiones anteriores. Sus operadores ven cada dirección que compruebas y tu IP, y podrían alterar lo que devuelven.",
+    sec_net_public: "Los proxies públicos se eliminaron en Furgaris 5.22.3: uno empezó a pedir una clave de pago y el otro fallaba a menudo. Se conserva tu elección guardada, así que Furgaris nunca pasa a Directa por su cuenta: no se lee ninguna página hasta que elijas Directa, Tor (SOCKS5) o un proxy HTTP aquí abajo.",
     sec_net_proxy_label: "Dirección del proxy (host:puerto)",
     sec_net_save: "Guardar la ruta",
     sec_net_test: "Probar la conexión",
@@ -11591,7 +11597,7 @@
     sec_net_test_result: "check.torproject.org ve {ip} · salida Tor: {tor} · ruta: {via}",
     sec_net_tor_yes: "sí",
     sec_net_tor_no: "no",
-    sec_net_test_public: "Los proxies públicos los usa la propia página; esta prueba comprueba las rutas de la aplicación.",
+    sec_net_test_public: "Aún no hay ninguna ruta elegida (los proxies públicos se eliminaron). Elige Directa, Tor (SOCKS5) o un proxy HTTP, guarda y luego prueba.",
     sec_fb_title: "Copias de los archivos de casos",
     sec_fb_intro: "Mientras hay abierto un archivo de casos cifrado (.bsdata), se guarda una copia la primera vez que se guarda y después como mucho cada 10 minutos: las 10 últimas de cada archivo. Siguen cifradas con la contraseña del archivo; abra una con Abrir Archivo. Los archivos sin cifrar no se copian.",
     sec_fb_count: "{n} copia(s) de {m} archivo(s).",
@@ -11603,11 +11609,11 @@
     sec_links_browser: "El navegador predeterminado (como antes).",
     sec_links_isolated: "Una ventana aislada dentro de Furgaris: sin cookies ni cuentas, sin descargas, se borra al cerrarla y usa la ruta de red de arriba.",
     sec_links_copy: "No se abre nada: el enlace se copia, para pegarlo donde quiera.",
-    sec_links_isolated_note: "Con los proxies públicos como ruta, la ventana aislada se conecta directamente desde su propia dirección (los proxies públicos solo reenvían peticiones de páginas sueltas), y Furgaris le avisa cada vez.",
+    sec_links_isolated_note: "La ventana aislada usa la ruta de red de arriba. Mientras no haya ninguna ruta elegida (los proxies públicos se eliminaron), se conecta directamente desde su propia dirección, y Furgaris le avisa cada vez.",
     sec_links_saved: "Configuración de enlaces guardada.",
     sec_links_failed: "No se ha podido guardar la configuración de enlaces.",
     links_notice_copied: "Enlace copiado. Péguelo donde quiera.",
-    links_notice_direct: "La ventana aislada se conecta directamente desde su propia dirección, no a través de los proxies públicos. Para enrutarla, elija Tor (SOCKS5) o un proxy HTTP en Seguridad.",
+    links_notice_direct: "La ventana aislada se conecta directamente desde su propia dirección, porque no hay ninguna ruta de red elegida (los proxies públicos se eliminaron). Para enrutarla, elija Tor (SOCKS5) o un proxy HTTP en Seguridad.",
     links_notice_download: "Las descargas están bloqueadas en la ventana aislada.",
     links_notice_failed: "No se ha podido abrir la ventana aislada.",
     gdpr_title: "Protección de datos (RGPD)",
@@ -11671,7 +11677,7 @@
     dp_wipe_done: "Se ha borrado el espacio de trabajo. Furgaris se reinicia vacío.",
     ws_wiped: "Este espacio de trabajo se borró el {date}.",
     upd_title: "Actualizaciones",
-    upd_intro: "Esta es la versión {v} de Furgaris. La comprobación pide a GitHub (api.github.com) la versión más reciente, solo cuando haces clic, por la ruta de red de arriba (con los proxies públicos se conecta directamente, porque un proxy podría alterar la respuesta). No se descarga ni se instala nada.",
+    upd_intro: "Esta es la versión {v} de Furgaris. La comprobación pide a GitHub (api.github.com) la versión más reciente, solo cuando haces clic, por la ruta de red de arriba. No se descarga ni se instala nada.",
     upd_check: "Buscar actualizaciones",
     upd_current: "Furgaris {v} está al día (versión más reciente: {latest}, {date}).",
     upd_newer: "Hay disponible Furgaris {v} (publicada el {date}). Ahora tienes la {current}.",
@@ -11743,7 +11749,7 @@
     net_badge_direct: "Directa",
     net_badge_socks5: "Tor/SOCKS",
     net_badge_http: "Proxy HTTP",
-    net_badge_public: "Proxies públicos",
+    net_badge_public: "Elige una ruta",
     net_err_bad_url: "Solo se pueden obtener direcciones http y https.",
     net_err_blocked_address: "Rechazado: la dirección apunta a este ordenador o a la red local.",
     net_err_dns_error: "No se ha podido resolver el nombre del sitio.",
@@ -11754,6 +11760,8 @@
     net_err_bad_profile: "Elige una ruta de red.",
     net_err_bad_proxy: "Escribe el proxy como host:puerto, por ejemplo 127.0.0.1:9050.",
     net_err_bad_reply: "El servicio de prueba dio una respuesta ilegible.",
+    net_err_public_proxies_removed: "No hay ninguna ruta de red elegida: los proxies públicos se eliminaron en la 5.22.3. Elige Directa, Tor (SOCKS5) o un proxy HTTP en Seguridad.",
+    net_err_needs_desktop: "Para leer páginas web hace falta la aplicación de escritorio de Furgaris; un navegador web no deja que una página lea otros sitios. Descárgala desde https://github.com/Bertosk/Furgaris/releases.",
     wa_fetch_app: "⚡ Obtenido por Furgaris ({via})",
     sa_fetch_by_app: "obtenido por Furgaris, ruta: {route}",
     aig_title: "Caso {tlp}: ¿enviarlo a una IA en la nube?",
@@ -12979,7 +12987,7 @@
     wa_deep_title: "Análisis profundo con IA (Claude)",
     wa_deep_running: "Leyendo el texto de la página con Claude…",
     wa_deep_nokey: "No hay clave API configurada — añade una con el botón Clave API de la barra superior para activar el análisis profundo.",
-    wa_opsec_body: "La página y las consultas (archive.org, urlscan.io, crt.sh) se obtienen por la ruta de red definida en Seguridad: directamente (el sitio ve tu IP, o la de la VPN), por Tor o un proxy, o por los proxies CORS públicos (allorigins.win, corsproxy.io), que ven la URL y tu IP. Una copia para el navegador siempre usa los proxies públicos. Los servicios de consulta ven el dominio igualmente. Para sitios hostiles o sospechosos, elige primero Tor o una VPN.",
+    wa_opsec_body: "La página y las consultas (archive.org, urlscan.io, crt.sh) se obtienen por la ruta de red definida en Seguridad: directamente (el sitio ve tu IP, o la de la VPN), o por Tor o un proxy. Los servicios de consulta ven el dominio igualmente. Para sitios hostiles o sospechosos, elige primero Tor o una VPN.",
     wa_input_card_title: "URL Objetivo",
     wa_lbl_url: "URL del Sitio Web",
     wa_ph_url: "https://ejemplo.com",
@@ -13001,7 +13009,6 @@
     wa_summary_high: "Múltiples indicadores fuertes sugieren que el contenido de este sitio fue generado o asistido sustancialmente por IA. Trata todas las afirmaciones con cautela y verifícalas de forma independiente.",
     wa_summary_mid: "Algunos indicadores de contenido asistido por IA. El sitio puede usar IA para redactar o haberse construido con un creador de sitios web con IA.",
     wa_summary_low: "Pocas señales de IA detectadas. El contenido puede estar escrito por humanos, o el sitio está lo bastante bien construido para evitar la detección automatizada. Se recomienda revisión manual.",
-    wa_fetch_proxy: "⚡ Obtenido mediante proxy CORS",
     wa_fetch_failed: "✗ No se ha podido obtener la página",
     wa_prog_init: "Inicializando...",
     wa_prog_fetch: "Obteniendo la página...",
@@ -13085,7 +13092,10 @@
     wl_page_title: "Lista de Seguimiento de URL",
     wl_page_subtitle: "Monitorea URL en busca de cambios de contenido — compruébalas cuando quieras, o en cada inicio si lo activas abajo",
     wl_banner_opsec_hd: "OPSEC:",
-    wl_banner_opsec: "Cada comprobación obtiene la URL por la ruta de red definida en Seguridad (una copia para el navegador usa los proxies CORS públicos), realizando una solicitud de red real. Con la ruta Directa el sitio ve tu IP, o la de la VPN. Elige Tor o un proxy antes de comprobar URL relacionadas con investigaciones activas.",
+    wl_banner_opsec: "Cada comprobación obtiene la URL por la ruta de red definida en Seguridad, realizando una solicitud de red real. Con la ruta Directa el sitio ve tu IP, o la de la VPN. Elige Tor o un proxy antes de comprobar URL relacionadas con investigaciones activas.",
+    wl_err_refused: "El sitio ha rechazado la lectura automática (HTTP {status}). Se conserva la versión guardada. Vuelve a probar más tarde o prueba la ruta Tor en Seguridad.",
+    wl_err_gone: "No se ha encontrado la página (HTTP {status}). Se conserva la versión guardada.",
+    wl_err_http: "El sitio ha respondido HTTP {status} en lugar de la página. Se conserva la versión guardada.",
     wl_auto_check: "Comprobar automáticamente las URL vigiladas cada vez que se inicia Furgaris. Desactivado por defecto: cada comprobación obtiene cada URL por tu ruta de red, y con la ruta Directa los sitios ven tu IP.",
     wl_card_add: "Añadir URL para Vigilar",
     wl_btn_check_all: "Comprobar Todo Ahora",
@@ -16248,9 +16258,18 @@ CRITICAL — UNTRUSTED INPUT HANDLING: The prompt below embeds content obtained 
   function cachedNetMode() {
     return desktop() ? profile && profile.mode : "browser";
   }
+  async function pageRoute() {
+    if (!desktop()) return "browser";
+    return (await netProfile()).mode === "public-proxies" ? "removed" : "app";
+  }
   async function viaApp() {
-    const d = desktop();
-    return !!d && (await netProfile()).mode !== "public-proxies";
+    return await pageRoute() === "app";
+  }
+  function routeError(route) {
+    const code = route === "removed" ? "public-proxies-removed" : "needs-desktop";
+    const e = new Error(netErrorText(code));
+    e.code = code;
+    return e;
   }
   function netErrorText(code) {
     const key2 = "net_err_" + String(code || "").replace(/-/g, "_");
@@ -16258,9 +16277,14 @@ CRITICAL — UNTRUSTED INPUT HANDLING: The prompt below embeds content obtained 
     return s === key2 ? String(code || "error") : s;
   }
   async function fetchPageText(targetUrl, timeoutMs) {
-    if (!await viaApp()) return proxyFetchText(targetUrl, timeoutMs);
+    const route = await pageRoute();
+    if (route !== "app") throw routeError(route);
     const r = await desktop().net.fetchPage(targetUrl, { timeoutMs: timeoutMs || 15e3 });
-    if (!r.ok) throw new Error(netErrorText(r.code));
+    if (!r.ok) {
+      const e = new Error(netErrorText(r.code));
+      e.code = r.code;
+      throw e;
+    }
     return { text: r.text, via: r.via, status: r.status, finalUrl: r.finalUrl, sha256: r.sha256, fetchedAt: r.fetchedAt, headers: r.headers };
   }
   async function fetchBinaryViaApp(url, timeoutMs) {
@@ -16269,11 +16293,13 @@ CRITICAL — UNTRUSTED INPUT HANDLING: The prompt below embeds content obtained 
     return r.ok && r.status >= 200 && r.status < 300 ? r.base64 : null;
   }
   async function fetchLookup(url, timeoutMs) {
-    if (await viaApp()) {
+    const route = await pageRoute();
+    if (route === "app") {
       const r = await desktop().net.fetchPage(url, { timeoutMs: timeoutMs || 1e4 });
       if (!r.ok) throw new Error(netErrorText(r.code));
       return { ok: r.status >= 200 && r.status < 300, status: r.status, text: async () => r.text, json: async () => JSON.parse(r.text) };
     }
+    if (route === "removed") throw routeError(route);
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs || 1e4);
     try {
@@ -16281,30 +16307,6 @@ CRITICAL — UNTRUSTED INPUT HANDLING: The prompt below embeds content obtained 
     } finally {
       clearTimeout(timer);
     }
-  }
-  var CORS_PROXIES = [
-    { name: "allorigins", url: (raw) => "https://api.allorigins.win/get?url=" + encodeURIComponent(raw), wrapped: true },
-    { name: "corsproxy", url: (raw) => "https://corsproxy.io/?url=" + encodeURIComponent(raw), wrapped: false }
-  ];
-  async function proxyFetchText(targetUrl, timeoutMs) {
-    let lastError2 = null;
-    for (const proxy of CORS_PROXIES) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), timeoutMs || 15e3);
-      try {
-        const r = await fetch(proxy.url(targetUrl), { signal: ctrl.signal, cache: "no-store" });
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        if (!proxy.wrapped) return { text: await r.text(), via: proxy.name, status: r.status };
-        const j = await r.json();
-        if (typeof j.contents !== "string") throw new Error("no content returned");
-        return { text: j.contents, via: proxy.name, status: j.status && j.status.http_code || 200 };
-      } catch (e) {
-        lastError2 = e && e.name === "AbortError" ? new Error("timed out") : e;
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-    throw new Error("Proxy failed: " + (lastError2 && lastError2.message || "unknown error"));
   }
   function copyText(text2) {
     if (!text2) {
@@ -20002,11 +20004,11 @@ This cannot be undone.` : `Change workflow to "${WORKFLOWS[newWf]?.label || newW
   function form(id, fields, buttonKey) {
     return '<form class="vault-form" id="' + id + '" autocomplete="off">' + fields.map(([fid, labelKey, auto]) => '<input type="password" class="cm-input" id="' + fid + '" autocomplete="' + auto + '" placeholder="' + escAttr(t(labelKey)) + '" aria-label="' + escAttr(t(labelKey)) + '">').join("") + '<div class="vault-err" role="alert"></div><button type="submit" class="btn btn-pri btn-sm">' + escHtml(t(buttonKey)) + "</button></form>";
   }
-  var NET_MODES = ["direct", "socks5", "http", "public-proxies"];
+  var NET_MODES = ["direct", "socks5", "http"];
   var netKey = (m) => m.replace("-proxies", "").replace(/-/g, "_");
   function netSectionHtml(net) {
     const needsProxy = net.mode === "socks5" || net.mode === "http";
-    return '<div class="vault-section" id="secNet"><h3 class="vault-title vault-subtitle"><i class="fas fa-route"></i> ' + escHtml(t("sec_net_title")) + '</h3><p class="vault-text vault-dim">' + escHtml(t("sec_net_intro")) + "</p>" + NET_MODES.map((m) => '<label class="vault-radio"><input type="radio" name="secNetMode" value="' + m + '"' + (net.mode === m ? " checked" : "") + "><span>" + escHtml(t("sec_net_" + netKey(m))) + "</span></label>").join("") + '<input type="text" class="cm-input vault-mono" id="secNetProxy" spellcheck="false" value="' + escAttr(net.proxy || "") + '" placeholder="127.0.0.1:9050" aria-label="' + escAttr(t("sec_net_proxy_label")) + '"' + (needsProxy ? "" : " hidden") + '><div class="vault-err" id="secNetErr" role="alert"></div><div class="vault-row"><button type="button" class="btn btn-pri btn-sm" id="secNetSave">' + escHtml(t("sec_net_save")) + '</button><button type="button" class="btn btn-sec btn-sm" id="secNetTest">' + escHtml(t("sec_net_test")) + '</button></div><div class="vault-text vault-dim" id="secNetStatus"></div></div>';
+    return '<div class="vault-section" id="secNet"><h3 class="vault-title vault-subtitle"><i class="fas fa-route"></i> ' + escHtml(t("sec_net_title")) + '</h3><p class="vault-text vault-dim">' + escHtml(t("sec_net_intro")) + "</p>" + (net.mode === "public-proxies" ? '<p class="vault-text vault-warn" id="secNetRemoved">' + escHtml(t("sec_net_public")) + "</p>" : "") + NET_MODES.map((m) => '<label class="vault-radio"><input type="radio" name="secNetMode" value="' + m + '"' + (net.mode === m ? " checked" : "") + "><span>" + escHtml(t("sec_net_" + netKey(m))) + "</span></label>").join("") + '<input type="text" class="cm-input vault-mono" id="secNetProxy" spellcheck="false" value="' + escAttr(net.proxy || "") + '" placeholder="127.0.0.1:9050" aria-label="' + escAttr(t("sec_net_proxy_label")) + '"' + (needsProxy ? "" : " hidden") + '><div class="vault-err" id="secNetErr" role="alert"></div><div class="vault-row"><button type="button" class="btn btn-pri btn-sm" id="secNetSave">' + escHtml(t("sec_net_save")) + '</button><button type="button" class="btn btn-sec btn-sm" id="secNetTest">' + escHtml(t("sec_net_test")) + '</button></div><div class="vault-text vault-dim" id="secNetStatus"></div></div>';
   }
   function renderNetBadge(net) {
     const b = document.getElementById("netBadge");
@@ -20134,7 +20136,7 @@ This cannot be undone.` : `Change workflow to "${WORKFLOWS[newWf]?.label || newW
       });
       const lock = q("#secLockNow");
       if (lock) lock.addEventListener("click", () => lockNow());
-      const netMode = () => (q('input[name="secNetMode"]:checked') || {}).value || "direct";
+      const netMode = () => (q('input[name="secNetMode"]:checked') || {}).value || "";
       wrap.querySelectorAll('input[name="secNetMode"]').forEach((r) => r.addEventListener("change", () => {
         const m = netMode(), proxy = q("#secNetProxy");
         proxy.hidden = !(m === "socks5" || m === "http");
@@ -27012,8 +27014,7 @@ ${SEP}`);
           pendingFetchUrl = saResolveUrl(sourceType.value, raw);
           const host = new URL(pendingFetchUrl).hostname;
           const mode = cachedNetMode();
-          const route = mode && mode !== "browser" && mode !== "public-proxies" ? mode : null;
-          fetchDomain.textContent = route ? host + " (" + t("sa_fetch_by_app").replace("{route}", route) + ")" : saFetchesDirectly(pendingFetchUrl) ? host : host + " (via allorigins.win / corsproxy.io)";
+          fetchDomain.textContent = !mode || mode === "browser" && saFetchesDirectly(pendingFetchUrl) ? host : mode === "browser" ? host + " (" + netErrorText("needs-desktop") + ")" : mode === "public-proxies" ? host + " (" + netErrorText("public-proxies-removed") + ")" : host + " (" + t("sa_fetch_by_app").replace("{route}", mode) + ")";
           fetchWarn.style.display = "block";
         } catch (_) {
           toast(t("sc_toast_invalid_url"), true);
@@ -27027,14 +27028,12 @@ ${SEP}`);
         fetchConfirm.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Fetching...';
         try {
           let text2;
-          if (await viaApp()) {
-            text2 = (await fetchPageText(pendingFetchUrl, 2e4)).text;
-          } else if (saFetchesDirectly(pendingFetchUrl)) {
+          if (await pageRoute() === "browser" && saFetchesDirectly(pendingFetchUrl)) {
             const resp = await fetch(pendingFetchUrl);
             if (!resp.ok) throw new Error("HTTP " + resp.status);
             text2 = await resp.text();
           } else {
-            text2 = (await proxyFetchText(pendingFetchUrl, 2e4)).text;
+            text2 = (await fetchPageText(pendingFetchUrl, 2e4)).text;
           }
           pasteArea.value = text2;
           sourceType.value = "paste";
@@ -28131,7 +28130,12 @@ Respond ONLY with a valid JSON object (no markdown, no preamble) with this exact
   async function wlFetch(entry) {
     const r = await fetchPageText(entry.url, 15e3);
     entry.lastFetch = { via: r.via, status: r.status, finalUrl: r.finalUrl || entry.url, fetchedAt: r.fetchedAt || (/* @__PURE__ */ new Date()).toISOString(), sha256: r.sha256 || null };
+    if (typeof r.status === "number" && (r.status < 200 || r.status > 299)) throw new Error(wlHttpError(r.status));
     return r.text;
+  }
+  function wlHttpError(status) {
+    const key2 = [401, 403, 429, 503].includes(status) ? "wl_err_refused" : [404, 410].includes(status) ? "wl_err_gone" : "wl_err_http";
+    return t(key2).replace("{status}", String(status));
   }
   async function wlCheckEntry(entry) {
     try {
@@ -28157,6 +28161,7 @@ Respond ONLY with a valid JSON object (no markdown, no preamble) with this exact
         entry.lastChecked = (/* @__PURE__ */ new Date()).toISOString();
         entry.status = "ok";
       }
+      delete entry.errorMsg;
     } catch (e) {
       entry.status = "error";
       entry.lastChecked = (/* @__PURE__ */ new Date()).toISOString();
@@ -28253,7 +28258,7 @@ Respond ONLY with valid JSON (no markdown, no preamble):
       dot.style.marginTop = "4px";
       const body = document.createElement("div");
       body.style.flex = "1";
-      let html = '<div class="wl-label">' + escHtml(entry.label || entry.url) + '</div><div class="wl-url">' + escHtml(entry.url) + '</div><div class="wl-meta"><span class="wl-status-badge ' + badgeClass + '">' + escHtml(statusText3) + "</span>" + (entry.lastChecked ? "&nbsp;&nbsp;" + t("wl_last_checked") + " " + new Date(entry.lastChecked).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "") + (entry.lastChanged ? '&nbsp;&nbsp;<span class="t-danger">' + t("wl_changed_lbl") + " " + new Date(entry.lastChanged).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) + "</span>" : "") + (entry.errorMsg ? '&nbsp;&nbsp;<span class="t-warn">' + escHtml(entry.errorMsg.slice(0, 60)) + "</span>" : "") + "</div>";
+      let html = '<div class="wl-label">' + escHtml(entry.label || entry.url) + '</div><div class="wl-url">' + escHtml(entry.url) + '</div><div class="wl-meta"><span class="wl-status-badge ' + badgeClass + '">' + escHtml(statusText3) + "</span>" + (entry.lastChecked ? "&nbsp;&nbsp;" + t("wl_last_checked") + " " + new Date(entry.lastChecked).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "") + (entry.lastChanged ? '&nbsp;&nbsp;<span class="t-danger">' + t("wl_changed_lbl") + " " + new Date(entry.lastChanged).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) + "</span>" : "") + (entry.errorMsg ? '&nbsp;&nbsp;<span class="t-warn">' + escHtml(entry.errorMsg.slice(0, 240)) + "</span>" : "") + "</div>";
       if (entry.changeAnalysis && entry.status === "changed") {
         const analysis = entry.changeAnalysis;
         const riskColors = { high: "var(--danger)", medium: "var(--accent2)", low: "var(--ok)", unknown: "var(--text-dim)" };
@@ -28349,9 +28354,10 @@ Respond ONLY with valid JSON (no markdown, no preamble):
     await Promise.allSettled(wlData.map((entry) => wlCheckEntry(entry)));
     wlPersist();
     wlRender();
-    const changed2 = wlData.filter((e) => e.status === "changed").length;
+    const changed2 = wlData.filter((e) => e.status === "changed" || e.status === "analyzing").length;
+    const failed = wlData.filter((e) => e.status === "error").length;
     if (!silent) {
-      toast(changed2 ? "⚠ " + changed2 + " URL(s) changed!" : "All URLs checked — no changes");
+      toast(changed2 ? "⚠ " + changed2 + " URL(s) changed!" : failed ? "⚠ " + failed + " URL(s) could not be checked: the reason is shown in the list" : "All URLs checked — no changes", !changed2 && failed > 0);
     }
   }
   var WL_AUTO_KEY = "osint-watchlist-autocheck";
@@ -28471,7 +28477,8 @@ Respond ONLY with valid JSON (no markdown, no preamble):
       await wlCheckEntry(entry);
       wlPersist();
       wlRender();
-      toast(t("wl_toast_baseline").replace("{label}", rawLabel || rawUrl.slice(0, 50)));
+      if (entry.status === "error") toast(entry.errorMsg, true);
+      else toast(t("wl_toast_baseline").replace("{label}", rawLabel || rawUrl.slice(0, 50)));
     });
     document.getElementById("wl-urlInput").addEventListener("keypress", (e) => {
       if (e.key === "Enter") document.getElementById("wl-addBtn").click();
@@ -28907,12 +28914,6 @@ Respond ONLY with valid JSON (no markdown, no preamble):
       h1 ^= h1 >>> 16;
       return h1 | 0;
     }
-    function abToB64(buf) {
-      let bin = "";
-      const b = new Uint8Array(buf);
-      for (let i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]);
-      return btoa(bin);
-    }
     function shodanFaviconStr(b64) {
       let out = "";
       for (let i = 0; i < b64.length; i += 76) out += b64.slice(i, i + 76) + "\n";
@@ -28921,15 +28922,9 @@ Respond ONLY with valid JSON (no markdown, no preamble):
     async function faviconHash(targetUrl) {
       try {
         const favUrl = new URL(targetUrl).origin + "/favicon.ico";
-        if (await viaApp()) {
-          const b64 = await fetchBinaryViaApp(favUrl, 9e3);
-          return b64 && b64.length >= 80 ? mmh3_32(shodanFaviconStr(b64)) : null;
-        }
-        const r = await fetchWithTimeout("https://api.allorigins.win/raw?url=" + encodeURIComponent(favUrl), 9e3);
-        if (!r.ok) return null;
-        const buf = await r.arrayBuffer();
-        if (!buf || buf.byteLength < 60) return null;
-        return mmh3_32(shodanFaviconStr(abToB64(buf)));
+        if (!await viaApp()) return null;
+        const b64 = await fetchBinaryViaApp(favUrl, 9e3);
+        return b64 && b64.length >= 80 ? mmh3_32(shodanFaviconStr(b64)) : null;
       } catch {
         return null;
       }
@@ -28979,23 +28974,14 @@ Respond ONLY with valid JSON (no markdown, no preamble):
         out.innerHTML = `<div class="wa-deep-msg wa-deep-err">Deep analysis failed: ${escAttr(err.message)}</div>`;
       }
     }
-    async function fetchWithTimeout(url, ms = 14e3) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), ms);
-      try {
-        const r = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
-        clearTimeout(timer);
-        return r;
-      } catch (e) {
-        clearTimeout(timer);
-        throw e;
-      }
-    }
+    let lastFetchError = "";
     async function fetchPage(targetUrl) {
+      lastFetchError = "";
       try {
         const r = await fetchPageText(targetUrl, 14e3);
-        return r.text ? { html: r.text, method: r.sha256 ? "app" : "proxy", via: r.via, status: r.status, sha256: r.sha256 || null, fetchedAt: r.fetchedAt || null, finalUrl: r.finalUrl || targetUrl } : null;
-      } catch {
+        return r.text ? { html: r.text, method: "app", via: r.via, status: r.status, sha256: r.sha256 || null, fetchedAt: r.fetchedAt || null, finalUrl: r.finalUrl || targetUrl } : null;
+      } catch (e) {
+        lastFetchError = e && e.message || "";
         return null;
       }
     }
@@ -29052,7 +29038,7 @@ Respond ONLY with valid JSON (no markdown, no preamble):
         fetchedDoc = new DOMParser().parseFromString(fetched.html, "text/html");
         log.push(`[FETCH] ✓ ${targetUrl} — HTTP ${fetched.status} via ${fetched.method === "app" ? fetched.via : fetched.method} — ${(fetched.html.length / 1024).toFixed(1)} KB` + (fetched.sha256 ? ` — SHA-256 ${fetched.sha256}` : ""));
       } else {
-        log.push(`[FETCH] ✗ ${targetUrl} — proxy fetch failed — signal analysis based on URL and external lookups only`);
+        log.push(`[FETCH] ✗ ${targetUrl} — ${lastFetchError || "fetch failed"} — signal analysis based on URL and external lookups only`);
       }
       setProgress(22, t("wa_prog_signals"));
       const DEFINITIVE = /* @__PURE__ */ new Set(["gen-tag", "ai-disclaimer", "schema-ai", "durable-ai", "10web-ai", "bookmark-ai"]);
@@ -29109,7 +29095,7 @@ Respond ONLY with valid JSON (no markdown, no preamble):
       $("wa-aiSummary").textContent = summaryText2;
       $("wa-aiScoreBar").style.width = aiScore + "%";
       $("wa-aiScoreBar").style.background = scoreColor;
-      const fetchBadge = fetchMethod === "proxy" ? `<span class="wa-fetch wa-orange">${t("wa_fetch_proxy")}</span>` : fetchMethod === "app" ? `<span class="wa-fetch wa-green">${escAttr(t("wa_fetch_app").replace("{via}", fetched.via))}</span>` : `<span class="wa-fetch wa-red">${t("wa_fetch_failed")}</span>`;
+      const fetchBadge = fetchMethod === "app" ? `<span class="wa-fetch wa-green">${escAttr(t("wa_fetch_app").replace("{via}", fetched.via))}</span>` : `<span class="wa-fetch wa-red">${escAttr(t("wa_fetch_failed") + (lastFetchError ? ": " + lastFetchError : ""))}</span>`;
       const ageDays = firstCert ? Math.floor((Date.now() - firstCert) / 864e5) : null;
       const ageColor = ageDays !== null ? ageDays < 90 ? "#e63946" : ageDays < 365 ? "#ff8c00" : "var(--text-bright)" : "var(--text-dim)";
       $("wa-domainMeta").innerHTML = `<div class="wa-meta-domain">${escAttr(domain)}</div>` + (firstCert ? `<div data-color="${ageColor}">Cert age: ${ageDays}d</div>` : ct.ok ? '<div class="wa-dim">No cert history</div>' : '<div class="wa-dim">Cert lookup unavailable</div>') + (wayback?.timestamp ? `<div>Archive: ${escAttr(String(wayback.timestamp).replace(/^(\d{4})(\d{2})(\d{2}).*$/, "$1-$2-$3"))}</div>` : wb.ok ? '<div class="wa-red">No archive</div>' : '<div class="wa-dim">Archive lookup unavailable</div>') + `<div class="wa-meta-fetch">${fetchBadge}</div>`;
@@ -29275,7 +29261,7 @@ Respond ONLY with valid JSON (no markdown, no preamble):
       waLast = { targetUrl, text: [
         `# Website Analyzer — ${domain}`,
         `Target: ${targetUrl}`,
-        `Page fetched: ${fetchMethod === "app" ? "yes (by Furgaris, route: " + fetched.via + ")" : fetchMethod ? "yes (through a public CORS proxy)" : "no — findings below rest on lookups only"}`,
+        `Page fetched: ${fetchMethod === "app" ? "yes (by Furgaris, route: " + fetched.via + ")" : "no — findings below rest on lookups only"}`,
         pageTitle ? "Page title: " + pageTitle.slice(0, 200) : null,
         metaDesc ? "Meta description: " + metaDesc.slice(0, 300) : null,
         `AI-generated-site score: ${aiScore}/100 — ${verdictText}`,

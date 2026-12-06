@@ -9,9 +9,9 @@
 //             permissions (camera, location, notifications…), no downloads,
 //             no bridge to the app; a plain browser user agent; and the
 //             network route of the page fetcher (direct, SOCKS5 / Tor, HTTP
-//             proxy). The public proxies relay single page requests only, so
-//             with that route the window connects DIRECTLY and the page is
-//             told to warn the analyst, every time (the analyst's choice);
+//             proxy). With the removed public-proxies route still saved,
+//             the window connects DIRECTLY and the page is told to warn the
+//             analyst, every time (the analyst's choice);
 //   copy      nothing opens: the link is copied, to paste where the analyst
 //             chooses.
 // Electron objects are passed in, so the unit tests run without Electron.
@@ -29,7 +29,9 @@ function routeFor(profile) {
   const p = profile || { mode: 'direct' };
   if (p.mode === 'socks5' && p.proxy) return { proxy: { proxyRules: 'socks5://' + p.proxy, proxyBypassRules: '<-loopback>' }, label: 'SOCKS5 ' + p.proxy, direct: false };
   if (p.mode === 'http' && p.proxy) return { proxy: { proxyRules: 'http://' + p.proxy, proxyBypassRules: '<-loopback>' }, label: 'HTTP proxy ' + p.proxy, direct: false };
-  if (p.mode === 'public-proxies') return { proxy: { mode: 'direct' }, label: 'direct, NOT through the public proxies', direct: true, warn: 'direct-public-proxies' };
+  // The removed public-proxies route (electron/fetcher.js): still direct,
+  // still with a warning every time, until another route is chosen.
+  if (p.mode === 'public-proxies') return { proxy: { mode: 'direct' }, label: 'direct (no route chosen in Security)', direct: true, warn: 'direct-public-proxies' };
   return { proxy: { mode: 'direct' }, label: 'direct', direct: true };
 }
 const titleFor = (route, pageTitle) => 'Isolated · ' + route.label + (pageTitle ? ' — ' + String(pageTitle).slice(0, 200) : '');

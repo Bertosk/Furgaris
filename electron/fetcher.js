@@ -8,8 +8,13 @@
 // cache, nothing shared with the app's page):
 //   · network profile: direct (the target sees this computer's address, or
 //     its VPN's), SOCKS5 (for example Tor at 127.0.0.1:9050; host names are
-//     resolved by the proxy, so no DNS query leaves this computer), an HTTP
-//     proxy, or "public proxies" (the page's old route, chosen explicitly);
+//     resolved by the proxy, so no DNS query leaves this computer) or an
+//     HTTP proxy. The public CORS proxies were removed in 5.22.3 (one asked
+//     for a paid key, the other was often down, and both saw every URL and
+//     the analyst's address). A profile still saved as 'public-proxies'
+//     (LEGACY_MODE) is kept, never turned into direct: its owner chose not
+//     to show their address. Pages are not fetched until a route is chosen;
+//     timestamp requests go direct, as they did with that profile;
 //   · every URL and every redirect hop is checked (net-guard.js): http(s)
 //     only, no credentials, no private, loopback or link-local address. In
 //     direct mode the host name is resolved first and every answer checked,
@@ -29,7 +34,8 @@ const fs = require('fs');
 const path = require('path');
 const { addressAllowed, checkTargetUrl } = require('./net-guard');
 
-const MODES = ['direct', 'socks5', 'http', 'public-proxies'];
+const MODES = ['direct', 'socks5', 'http'];
+const LEGACY_MODE = 'public-proxies';
 const DEFAULT_PROFILE = Object.freeze({ mode: 'direct', proxy: '' });
 const MAX_REDIRECTS = 5;
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -72,7 +78,11 @@ function decode(buf, contentType) {
 function createFetcher({ file, session, request, lookup, userAgent, allowLoopback = false, now = () => new Date().toISOString() }) {
   let profile = Object.assign({}, DEFAULT_PROFILE);
   if (file && fs.existsSync(file)) {
-    try { profile = validateProfile(JSON.parse(fs.readFileSync(file, 'utf8'))); } catch (_) { profile = Object.assign({}, DEFAULT_PROFILE); }
+    try {
+      const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+      // The removed public-proxies route stays as it was saved (see above).
+      profile = saved && saved.mode === LEGACY_MODE ? { mode: LEGACY_MODE, proxy: '' } : validateProfile(saved);
+    } catch (_) { profile = Object.assign({}, DEFAULT_PROFILE); }
   }
 
   // '<-loopback>': Chromium sends loopback addresses past any proxy unless
@@ -153,9 +163,9 @@ function createFetcher({ file, session, request, lookup, userAgent, allowLoopbac
     if (!chk.ok) throw codeError(chk.code);
     // Direct: resolve here and check every address. Through a proxy the
     // proxy resolves (a local lookup would leak the name), and it cannot
-    // reach this computer's network on the app's behalf anyway. In the
-    // public-proxies profile this session has no proxy (only the timestamp
-    // request uses it then), so it counts as direct.
+    // reach this computer's network on the app's behalf anyway. With the
+    // legacy public-proxies profile this session has no proxy (only the
+    // timestamp request is sent then), so it counts as direct.
     if (!proxyRules(profile) && !chk.ip) {
       let addrs;
       try { addrs = await lookup(chk.hostname, { all: true, verbatim: true }); } catch (_) { throw codeError('dns-error'); }
@@ -183,7 +193,7 @@ function createFetcher({ file, session, request, lookup, userAgent, allowLoopbac
 
     async fetchPage(rawUrl, opts) {
       await ready;
-      if (profile.mode === 'public-proxies') throw codeError('public-proxies-mode');
+      if (profile.mode === LEGACY_MODE) throw codeError('public-proxies-removed');
       const timeoutMs = Math.min(Math.max(Number(opts && opts.timeoutMs) || DEFAULT_TIMEOUT, 1000), MAX_TIMEOUT);
       const deadline = Date.now() + timeoutMs;
       const redirects = [];
