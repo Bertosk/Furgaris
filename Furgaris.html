@@ -75,7 +75,7 @@
   -->
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'none';
-             script-src 'self' 'sha256-iYxIjZknLkqkOwDaPWwPBGMZGQxHiQhdkXbrjvJaGsk=';
+             script-src 'self' 'sha256-BTU2HJnufyMJcDYMsejR0J1A0xqVejhww1jLyk9EXXo=';
              style-src 'self' 'sha256-8oGwOidQTqLTSvc3pqWpRpVb+gb0W2TtUlLOOWW6S/Y=' 'sha256-fRN/mfbB26fSCpr69+rvjzTpg4mwNhngyBTITAqPR90=' 'sha256-tep0IYiTPvuTfmBEhlL4xKcVV3LGQnoTT9NIKzrhYDg=';
              font-src data:;
              img-src 'self' data: blob: https://urlscan.io;
@@ -4802,13 +4802,13 @@
 
       <div class="card">
         <div class="card-hd"><span class="card-title"><i class="fas fa-info-circle"></i> <span data-i18n="cli_prereq_title">Before you start</span></span></div>
-        <div class="fs-12 t-text lh-19" data-i18n-html="cli_prereq_body">Most tools are Python: install <code class="t-accent">Python 3.9+</code>, then <code class="t-accent">pipx</code> (<code class="t-accent">python -m pip install --user pipx</code> then <code class="t-accent">pipx ensurepath</code>) and use <code class="t-accent">pipx install &lt;tool&gt;</code> so each lives in its own environment. Subfinder, Amass and PhoneInfoga are Go binaries (<code class="t-accent">go install …</code>); ExifTool ships as a system package or a standalone .exe. These commands run from <strong class="t-bright">your</strong> machine and contact targets directly — use a VPN or Tor for hostile or sensitive investigations.</div>
+        <div class="fs-12 t-text lh-19" data-i18n-html="cli_prereq_body">Most tools are Python programs installed with <code class="t-accent">pipx</code>. Windows: install Python from python.org, then <code class="t-accent">py -m pip install --user pipx</code> and <code class="t-accent">py -m pipx ensurepath</code>. Mac: <code class="t-accent">brew install pipx</code>. Linux: <code class="t-accent">sudo apt install pipx</code>. Then open a new terminal. Tools downloaded with <code class="t-accent">git</code> run through <code class="t-accent">uv</code> (<code class="t-accent">pipx install uv</code>); Subfinder and Amass are Go programs (<code class="t-accent">go install …</code>); ExifTool and PhoneInfoga have one install line per system. These commands run from <strong class="t-bright">your</strong> machine and contact targets directly — use a VPN or Tor for hostile or sensitive investigations.</div>
       </div>
 
       <div class="card">
         <div class="card-hd"><span class="card-title"><i class="fas fa-crosshairs"></i> <span data-i18n="cli_targets_title">Targets</span></span></div>
         <div class="cols-fit-150 grid gap-10">
-          <div class="fg m-0"><label data-i18n="cli_lbl_username">Username</label><input id="cli-u" maxlength="120" value="albertplanas" class="ff-mono fs-12"></div>
+          <div class="fg m-0"><label data-i18n="cli_lbl_username">Username</label><input id="cli-u" maxlength="120" value="johndoe" class="ff-mono fs-12"></div>
           <div class="fg m-0"><label data-i18n="cli_lbl_email">Email</label><input id="cli-e" maxlength="160" value="target@example.com" class="ff-mono fs-12"></div>
           <div class="fg m-0"><label data-i18n="cli_lbl_domain">Domain</label><input id="cli-d" maxlength="160" value="example.com" class="ff-mono fs-12"></div>
           <div class="fg m-0"><label data-i18n="cli_lbl_phone">Phone</label><input id="cli-p" maxlength="32" value="+14155550100" class="ff-mono fs-12"></div>
@@ -8057,7 +8057,7 @@
     cli_page_title: "CLI Toolbox",
     cli_page_subtitle: "Build ready-to-run commands for the most-used open-source OSINT CLIs — copy one and run it in your own terminal.",
     cli_prereq_title: "New to this? Start here — a step-by-step guide",
-    cli_prereq_body: '<div class="grid gap-15"><div class="fs-12-5 lh-18 t-text">These tools have no windows and no buttons. You use them by <strong class="t-bright">typing one line of text</strong> and pressing Enter — like sending your computer a message telling it what to do. This page writes those lines for you. You copy them, paste them, and press Enter.</div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Step 1 · Open the typing window (called the “terminal”)</div><div class="fs-12 lh-19 t-text"><strong>Windows:</strong> press the <code class="t-accent ff-mono bg-2 p-1-5 r-3">Windows</code> key, type <code class="t-accent ff-mono bg-2 p-1-5 r-3">powershell</code>, press Enter.<br><strong>Mac:</strong> hold <code class="t-accent ff-mono bg-2 p-1-5 r-3">Cmd</code> and press <code class="t-accent ff-mono bg-2 p-1-5 r-3">Space</code>, type <code class="t-accent ff-mono bg-2 p-1-5 r-3">terminal</code>, press Enter.<br><strong>Linux:</strong> press <code class="t-accent ff-mono bg-2 p-1-5 r-3">Ctrl</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">Alt</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">T</code>.<br>A window full of plain text opens. That is the terminal — this is where you type.</div></div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Step 2 · Install the delivery helper (you do this once, ever)</div><div class="fs-12 lh-19 t-text">These tools are delivered by a helper program — think of it like an app store. On each tool card below, look at the <strong>install</strong> line: <strong class="t-bright">the very first word tells you which helper you need.</strong><br><br><strong>If it starts with <code class="t-accent ff-mono bg-2 p-1-5 r-3">pipx</code></strong> (most tools) — install Python from <strong>python.org</strong>, and on Windows tick the box that says “Add Python to PATH”. Then type <code class="t-accent ff-mono bg-2 p-1-5 r-3">python -m pip install --user pipx</code> and press Enter. Then type <code class="t-accent ff-mono bg-2 p-1-5 r-3">pipx ensurepath</code> and press Enter. Close the terminal and open it again.<br><strong>If it starts with <code class="t-accent ff-mono bg-2 p-1-5 r-3">go</code></strong> — install Go from <strong>go.dev/dl</strong>.<br><strong>If it starts with <code class="t-accent ff-mono bg-2 p-1-5 r-3">git</code></strong> — install Git from <strong>git-scm.com</strong> (you also need Python).<br><strong>If it starts with <code class="t-accent ff-mono bg-2 p-1-5 r-3">brew</code></strong> — Mac only. Follow the one line on <strong>brew.sh</strong>.<br><br>You only ever do this once. After that, every tool that uses the same helper will just work.</div></div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Step 3 · Install the tool you want (once per tool)</div><div class="fs-12 lh-19 t-text">Pick a tool below and press the copy button next to its <strong>install</strong> line. Click on your terminal window, paste it (<code class="t-accent ff-mono bg-2 p-1-5 r-3">Ctrl</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">V</code>, or <code class="t-accent ff-mono bg-2 p-1-5 r-3">Cmd</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">V</code> on a Mac) and press Enter.<br>Lots of text will scroll past — that is normal. Wait until it stops and you can type again. The tool now lives on your computer.</div></div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Step 4 · Use it</div><div class="fs-12 lh-19 t-text">Type what you are looking into in the <strong>Targets</strong> box above (a username, an email, a website…). Then press the copy button next to the tool’s <strong>run</strong> line, paste it into the terminal, and press Enter.<br>The answers print out as text, right there in the window.</div></div><div class="bg-panel2 bd r-6 p-10-12"><div class="fs-12-5 fw-700 t-bright mb-5">If something goes wrong</div><div class="fs-12 lh-19 t-text"><strong>“command not found” or “is not recognized”</strong> — close the terminal completely and open a new one. If it still says that, the helper from Step 2 is not installed yet.<br><strong>Nothing seems to happen</strong> — some tools take a minute or two. Wait until you can type again.<br><strong>Do not type the words “install” or “run”</strong> — those are just labels on the card. Only copy the command itself.</div></div><div class="cli-warn-box r-6 p-10-12 fs-12 lh-17 t-text"><strong class="t-warn">One important warning:</strong> these commands run from <strong>your own computer</strong> and contact the target directly, so the target can see your home internet address (your IP). If your work is sensitive, use a VPN or Tor.</div></div>',
+    cli_prereq_body: `<div class="grid gap-15"><div class="fs-12-5 lh-18 t-text">These tools have no windows and no buttons. You use them by <strong class="t-bright">typing one line of text</strong> and pressing Enter — like sending your computer a message telling it what to do. This page writes those lines for you. You copy them, paste them, and press Enter.</div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Step 1 · Open the typing window (called the “terminal”)</div><div class="fs-12 lh-19 t-text"><strong>Windows:</strong> press the <code class="t-accent ff-mono bg-2 p-1-5 r-3">Windows</code> key, type <code class="t-accent ff-mono bg-2 p-1-5 r-3">powershell</code>, press Enter.<br><strong>Mac:</strong> hold <code class="t-accent ff-mono bg-2 p-1-5 r-3">Cmd</code> and press <code class="t-accent ff-mono bg-2 p-1-5 r-3">Space</code>, type <code class="t-accent ff-mono bg-2 p-1-5 r-3">terminal</code>, press Enter.<br><strong>Linux:</strong> press <code class="t-accent ff-mono bg-2 p-1-5 r-3">Ctrl</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">Alt</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">T</code>.<br>A window full of plain text opens. That is the terminal — this is where you type.</div></div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Step 2 · Install the helpers (once)</div><div class="fs-12 lh-19 t-text">Each tool card below has <strong>install</strong> lines. <strong class="t-bright">Their first word tells you which helper you need.</strong> Install each helper once; every tool that uses it then just works.<br><br><strong>pipx</strong> (most tools):<br>· <strong>Windows:</strong> install Python from <strong>python.org</strong> and tick “Add python.exe to PATH”. Then type <code class="t-accent ff-mono bg-2 p-1-5 r-3">py -m pip install --user pipx</code> and press Enter, then <code class="t-accent ff-mono bg-2 p-1-5 r-3">py -m pipx ensurepath</code> and press Enter.<br>· <strong>Mac:</strong> install Homebrew from <strong>brew.sh</strong>, then type <code class="t-accent ff-mono bg-2 p-1-5 r-3">brew install pipx</code>, then <code class="t-accent ff-mono bg-2 p-1-5 r-3">pipx ensurepath</code>.<br>· <strong>Linux</strong> (Ubuntu, Debian): <code class="t-accent ff-mono bg-2 p-1-5 r-3">sudo apt install pipx</code>, then <code class="t-accent ff-mono bg-2 p-1-5 r-3">pipx ensurepath</code>. Fedora: <code class="t-accent ff-mono bg-2 p-1-5 r-3">sudo dnf install pipx</code>.<br>Then <strong class="t-bright">close the terminal and open a new one</strong>.<br><br><strong>git</strong> (tools you download as a folder: Blackbird, theHarvester, Photon, SpiderFoot, recon-ng) — install Git from <strong>git-scm.com</strong>, then type <code class="t-accent ff-mono bg-2 p-1-5 r-3">pipx install uv</code>. uv fetches the right Python version and each tool’s libraries by itself.<br><strong>go</strong> (Subfinder, Amass) — install Go from <strong>go.dev/dl</strong>. On Mac also type <code class="t-accent ff-mono bg-2 p-1-5 r-3">echo 'export PATH="$PATH:$HOME/go/bin"' &gt;&gt; ~/.zshrc</code>, on Linux <code class="t-accent ff-mono bg-2 p-1-5 r-3">echo 'export PATH="$PATH:$HOME/go/bin"' &gt;&gt; ~/.bashrc</code>, so the tools Go installs can be found. Then open a new terminal.<br><strong>One line per system</strong> (ExifTool, PhoneInfoga, Amass) — use the line marked Windows, Mac or Linux. Windows 10 and 11 already include winget and curl; on a Mac, brew comes from <strong>brew.sh</strong>.</div></div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Step 3 · Install the tool you want (once per tool)</div><div class="fs-12 lh-19 t-text">Pick a tool below and press the copy button next to its <strong>install</strong> line. Click on your terminal window, paste it (<code class="t-accent ff-mono bg-2 p-1-5 r-3">Ctrl</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">V</code>, or <code class="t-accent ff-mono bg-2 p-1-5 r-3">Cmd</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">V</code> on a Mac) and press Enter. If the card shows numbered lines (<strong>step 1</strong>, <strong>step 2</strong>…), run them in order, one at a time.<br>Lots of text will scroll past — that is normal. Wait until it stops and you can type again. The tool now lives on your computer.</div></div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Step 4 · Use it</div><div class="fs-12 lh-19 t-text">Type what you are looking into in the <strong>Targets</strong> box above (a username, an email, a website…). Then press the copy button next to the tool’s <strong>run</strong> line, paste it into the terminal, and press Enter.<br>Tools you downloaded as a folder run from inside that folder: in a new terminal, first type <code class="t-accent ff-mono bg-2 p-1-5 r-3">cd</code> and the folder name (for example <code class="t-accent ff-mono bg-2 p-1-5 r-3">cd blackbird</code>). The first run of those tools downloads their libraries, so it takes longer.<br>The answers print out as text, right there in the window.</div></div><div class="bg-panel2 bd r-6 p-10-12"><div class="fs-12-5 fw-700 t-bright mb-5">If something goes wrong</div><div class="fs-12 lh-19 t-text"><strong>“command not found” or “is not recognized”</strong> — close the terminal completely and open a new one. If it still says that, the helper from Step 2 is not installed yet.<br><strong>“pipx is not recognized” right after installing it</strong> — on Windows, type <code class="t-accent ff-mono bg-2 p-1-5 r-3">py -m pipx ensurepath</code>, then close the terminal and open a new one.<br><strong>“uv is not recognized”</strong> — type <code class="t-accent ff-mono bg-2 p-1-5 r-3">pipx install uv</code>, then open a new terminal.<br><strong>Nothing seems to happen</strong> — some tools take a minute or two. Wait until you can type again.<br><strong>Do not type the labels</strong> (install, step 1, Windows, run…) — only copy the command itself.</div></div><div class="cli-warn-box r-6 p-10-12 fs-12 lh-17 t-text"><strong class="t-warn">One important warning:</strong> these commands run from <strong>your own computer</strong> and contact the target directly, so the target can see your home internet address (your IP). If your work is sensitive, use a VPN or Tor.</div></div>`,
     cli_targets_title: "Targets",
     cli_lbl_username: "Username",
     cli_lbl_email: "Email",
@@ -8068,6 +8068,7 @@
     cli_targets_hint: "These values are inserted into the copy-and-run commands below. “File” is a filename you pass to file tools like ExifTool (e.g. exiftool photo.jpg) — nothing is uploaded here.",
     cli_lbl_install: "install",
     cli_lbl_run: "run",
+    cli_lbl_step: "step {n}",
     lt_title: "Log Triage",
     lt_sub: "Paste web-server logs to extract and de-duplicate IPs, paths and user-agents, flag suspicious activity, and one-click enrich each IP. Everything is parsed locally — nothing is uploaded.",
     lt_input: "Paste logs",
@@ -10562,7 +10563,7 @@
     cli_page_title: "Consola CLI",
     cli_page_subtitle: "Genera ordres a punt per executar de les CLI OSINT de codi obert més usades — copia’n una i executa-la al teu propi terminal.",
     cli_prereq_title: "És la primera vegada? Comença aquí — guia pas a pas",
-    cli_prereq_body: '<div class="grid gap-15"><div class="fs-12-5 lh-18 t-text">Aquestes eines no tenen finestres ni botons. Les fas servir <strong class="t-bright">escrivint una línia de text</strong> i prement Enter — com si enviessis un missatge a l’ordinador dient-li què ha de fer. Aquesta pàgina escriu aquestes línies per tu. Tu només les copies, les enganxes i prems Enter.</div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Pas 1 · Obre la finestra per escriure (es diu «terminal»)</div><div class="fs-12 lh-19 t-text"><strong>Windows:</strong> prem la tecla <code class="t-accent ff-mono bg-2 p-1-5 r-3">Windows</code>, escriu <code class="t-accent ff-mono bg-2 p-1-5 r-3">powershell</code> i prem Enter.<br><strong>Mac:</strong> mantén <code class="t-accent ff-mono bg-2 p-1-5 r-3">Cmd</code> i prem <code class="t-accent ff-mono bg-2 p-1-5 r-3">Espai</code>, escriu <code class="t-accent ff-mono bg-2 p-1-5 r-3">terminal</code> i prem Enter.<br><strong>Linux:</strong> prem <code class="t-accent ff-mono bg-2 p-1-5 r-3">Ctrl</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">Alt</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">T</code>.<br>S’obre una finestra plena de text. Això és el terminal — aquí és on escrius.</div></div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Pas 2 · Instal·la el programa ajudant (això només es fa una vegada)</div><div class="fs-12 lh-19 t-text">Aquestes eines les reparteix un programa ajudant — imagina’t una botiga d’aplicacions. A cada targeta d’eina de sota, mira la línia <strong>instal·la</strong>: <strong class="t-bright">la primera paraula et diu quin ajudant necessites.</strong><br><br><strong>Si comença amb <code class="t-accent ff-mono bg-2 p-1-5 r-3">pipx</code></strong> (la majoria) — instal·la Python des de <strong>python.org</strong> i, a Windows, marca la casella «Add Python to PATH». Després escriu <code class="t-accent ff-mono bg-2 p-1-5 r-3">python -m pip install --user pipx</code> i prem Enter. Després escriu <code class="t-accent ff-mono bg-2 p-1-5 r-3">pipx ensurepath</code> i prem Enter. Tanca el terminal i torna’l a obrir.<br><strong>Si comença amb <code class="t-accent ff-mono bg-2 p-1-5 r-3">go</code></strong> — instal·la Go des de <strong>go.dev/dl</strong>.<br><strong>Si comença amb <code class="t-accent ff-mono bg-2 p-1-5 r-3">git</code></strong> — instal·la Git des de <strong>git-scm.com</strong> (també et cal Python).<br><strong>Si comença amb <code class="t-accent ff-mono bg-2 p-1-5 r-3">brew</code></strong> — només Mac. Segueix la línia que hi ha a <strong>brew.sh</strong>.<br><br>Això només ho fas una vegada. Després, totes les eines que facin servir el mateix ajudant funcionaran directament.</div></div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Pas 3 · Instal·la l’eina que vulguis (una vegada per eina)</div><div class="fs-12 lh-19 t-text">Tria una eina de sota i prem el botó de copiar al costat de la línia <strong>instal·la</strong>. Fes clic a la finestra del terminal, enganxa-ho (<code class="t-accent ff-mono bg-2 p-1-5 r-3">Ctrl</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">V</code>, o <code class="t-accent ff-mono bg-2 p-1-5 r-3">Cmd</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">V</code> al Mac) i prem Enter.<br>Passarà molt de text per la pantalla — és normal. Espera fins que s’aturi i puguis tornar a escriure. L’eina ja és al teu ordinador.</div></div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Pas 4 · Fes-la servir</div><div class="fs-12 lh-19 t-text">Escriu allò que investigues a la casella <strong>Objectius</strong> de dalt (un nom d’usuari, un correu, un web…). Després prem el botó de copiar al costat de la línia <strong>executa</strong>, enganxa-ho al terminal i prem Enter.<br>Les respostes surten escrites allà mateix, a la finestra.</div></div><div class="bg-panel2 bd r-6 p-10-12"><div class="fs-12-5 fw-700 t-bright mb-5">Si alguna cosa falla</div><div class="fs-12 lh-19 t-text"><strong>«command not found» o «is not recognized»</strong> — tanca el terminal del tot i obre’n un de nou. Si encara ho diu, l’ajudant del Pas 2 encara no està instal·lat.<br><strong>Sembla que no passa res</strong> — algunes eines triguen un minut o dos. Espera fins que puguis tornar a escriure.<br><strong>No escriguis les paraules «instal·la» ni «executa»</strong> — només són etiquetes de la targeta. Copia només l’ordre.</div></div><div class="cli-warn-box r-6 p-10-12 fs-12 lh-17 t-text"><strong class="t-warn">Un avís important:</strong> aquestes ordres s’executen des del <strong>teu ordinador</strong> i contacten directament amb l’objectiu, així que l’objectiu pot veure la teva adreça d’internet de casa (la IP). Si la feina és sensible, fes servir una VPN o Tor.</div></div>',
+    cli_prereq_body: `<div class="grid gap-15"><div class="fs-12-5 lh-18 t-text">Aquestes eines no tenen finestres ni botons. Les fas servir <strong class="t-bright">escrivint una línia de text</strong> i prement Enter — com si enviessis un missatge a l’ordinador dient-li què ha de fer. Aquesta pàgina escriu aquestes línies per tu. Tu només les copies, les enganxes i prems Enter.</div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Pas 1 · Obre la finestra per escriure (es diu «terminal»)</div><div class="fs-12 lh-19 t-text"><strong>Windows:</strong> prem la tecla <code class="t-accent ff-mono bg-2 p-1-5 r-3">Windows</code>, escriu <code class="t-accent ff-mono bg-2 p-1-5 r-3">powershell</code> i prem Enter.<br><strong>Mac:</strong> mantén <code class="t-accent ff-mono bg-2 p-1-5 r-3">Cmd</code> i prem <code class="t-accent ff-mono bg-2 p-1-5 r-3">Espai</code>, escriu <code class="t-accent ff-mono bg-2 p-1-5 r-3">terminal</code> i prem Enter.<br><strong>Linux:</strong> prem <code class="t-accent ff-mono bg-2 p-1-5 r-3">Ctrl</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">Alt</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">T</code>.<br>S’obre una finestra plena de text. Això és el terminal — aquí és on escrius.</div></div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Pas 2 · Instal·la els programes ajudants (només una vegada)</div><div class="fs-12 lh-19 t-text">Cada targeta d’eina de sota té línies <strong>instal·la</strong>. <strong class="t-bright">La primera paraula et diu quin ajudant necessites.</strong> Instal·la cada ajudant una sola vegada; després, totes les eines que el fan servir funcionen directament.<br><br><strong>pipx</strong> (la majoria d’eines):<br>· <strong>Windows:</strong> instal·la Python des de <strong>python.org</strong> i marca la casella «Add python.exe to PATH». Després escriu <code class="t-accent ff-mono bg-2 p-1-5 r-3">py -m pip install --user pipx</code> i prem Enter, i després <code class="t-accent ff-mono bg-2 p-1-5 r-3">py -m pipx ensurepath</code> i prem Enter.<br>· <strong>Mac:</strong> instal·la Homebrew des de <strong>brew.sh</strong>, després escriu <code class="t-accent ff-mono bg-2 p-1-5 r-3">brew install pipx</code> i després <code class="t-accent ff-mono bg-2 p-1-5 r-3">pipx ensurepath</code>.<br>· <strong>Linux</strong> (Ubuntu, Debian): <code class="t-accent ff-mono bg-2 p-1-5 r-3">sudo apt install pipx</code> i després <code class="t-accent ff-mono bg-2 p-1-5 r-3">pipx ensurepath</code>. Fedora: <code class="t-accent ff-mono bg-2 p-1-5 r-3">sudo dnf install pipx</code>.<br>Després <strong class="t-bright">tanca el terminal i obre’n un de nou</strong>.<br><br><strong>git</strong> (eines que es descarreguen com a carpeta: Blackbird, theHarvester, Photon, SpiderFoot, recon-ng) — instal·la Git des de <strong>git-scm.com</strong> i després escriu <code class="t-accent ff-mono bg-2 p-1-5 r-3">pipx install uv</code>. uv aconsegueix tot sol la versió de Python i les biblioteques que necessita cada eina.<br><strong>go</strong> (Subfinder, Amass) — instal·la Go des de <strong>go.dev/dl</strong>. Al Mac escriu també <code class="t-accent ff-mono bg-2 p-1-5 r-3">echo 'export PATH="$PATH:$HOME/go/bin"' &gt;&gt; ~/.zshrc</code>, i a Linux <code class="t-accent ff-mono bg-2 p-1-5 r-3">echo 'export PATH="$PATH:$HOME/go/bin"' &gt;&gt; ~/.bashrc</code>, perquè es trobin les eines que instal·la Go. Després obre un terminal nou.<br><strong>Una línia per sistema</strong> (ExifTool, PhoneInfoga, Amass) — fes servir la línia marcada Windows, Mac o Linux. Windows 10 i 11 ja porten winget i curl; al Mac, brew s’instal·la des de <strong>brew.sh</strong>.</div></div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Pas 3 · Instal·la l’eina que vulguis (una vegada per eina)</div><div class="fs-12 lh-19 t-text">Tria una eina de sota i prem el botó de copiar al costat de la línia <strong>instal·la</strong>. Fes clic a la finestra del terminal, enganxa-ho (<code class="t-accent ff-mono bg-2 p-1-5 r-3">Ctrl</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">V</code>, o <code class="t-accent ff-mono bg-2 p-1-5 r-3">Cmd</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">V</code> al Mac) i prem Enter. Si la targeta mostra línies numerades (<strong>pas 1</strong>, <strong>pas 2</strong>…), executa-les en ordre, d’una en una.<br>Passarà molt de text per la pantalla — és normal. Espera fins que s’aturi i puguis tornar a escriure. L’eina ja és al teu ordinador.</div></div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Pas 4 · Fes-la servir</div><div class="fs-12 lh-19 t-text">Escriu allò que investigues a la casella <strong>Objectius</strong> de dalt (un nom d’usuari, un correu, un web…). Després prem el botó de copiar al costat de la línia <strong>executa</strong>, enganxa-ho al terminal i prem Enter.<br>Les eines que has descarregat com a carpeta s’executen des de dins d’aquella carpeta: en un terminal nou, escriu primer <code class="t-accent ff-mono bg-2 p-1-5 r-3">cd</code> i el nom de la carpeta (per exemple <code class="t-accent ff-mono bg-2 p-1-5 r-3">cd blackbird</code>). La primera vegada descarreguen les seves biblioteques, així que triguen més.<br>Les respostes surten escrites allà mateix, a la finestra.</div></div><div class="bg-panel2 bd r-6 p-10-12"><div class="fs-12-5 fw-700 t-bright mb-5">Si alguna cosa falla</div><div class="fs-12 lh-19 t-text"><strong>«command not found» o «is not recognized»</strong> — tanca el terminal del tot i obre’n un de nou. Si encara ho diu, l’ajudant del Pas 2 encara no està instal·lat.<br><strong>«pipx is not recognized» just després d’instal·lar-lo</strong> — a Windows, escriu <code class="t-accent ff-mono bg-2 p-1-5 r-3">py -m pipx ensurepath</code>, tanca el terminal i obre’n un de nou.<br><strong>«uv is not recognized»</strong> — escriu <code class="t-accent ff-mono bg-2 p-1-5 r-3">pipx install uv</code> i obre un terminal nou.<br><strong>Sembla que no passa res</strong> — algunes eines triguen un minut o dos. Espera fins que puguis tornar a escriure.<br><strong>No escriguis les etiquetes</strong> (instal·la, pas 1, Windows, executa…) — copia només l’ordre.</div></div><div class="cli-warn-box r-6 p-10-12 fs-12 lh-17 t-text"><strong class="t-warn">Un avís important:</strong> aquestes ordres s’executen des del <strong>teu ordinador</strong> i contacten directament amb l’objectiu, així que l’objectiu pot veure la teva adreça d’internet de casa (la IP). Si la feina és sensible, fes servir una VPN o Tor.</div></div>`,
     cli_targets_title: "Objectius",
     cli_lbl_username: "Nom d’usuari",
     cli_lbl_email: "Correu",
@@ -10573,6 +10574,7 @@
     cli_targets_hint: "Aquests valors s’insereixen a les ordres de copiar i executar de sota. «Fitxer» és un nom de fitxer que passes a eines de fitxers com ExifTool (p. ex. exiftool photo.jpg) — aquí no es puja res.",
     cli_lbl_install: "instal·la",
     cli_lbl_run: "executa",
+    cli_lbl_step: "pas {n}",
     lt_title: "Triatge de Registres",
     lt_sub: "Enganxa registres del servidor web per extreure i desduplicar IP, rutes i agents d’usuari, marcar activitat sospitosa i enriquir cada IP amb un clic. Tot es processa localment — no es puja res.",
     lt_input: "Enganxa els registres",
@@ -12929,7 +12931,7 @@
     cli_page_title: "Consola CLI",
     cli_page_subtitle: "Genera comandos listos para ejecutar de las CLI OSINT de código abierto más usadas — copia uno y ejecútalo en tu propio terminal.",
     cli_prereq_title: "¿Es tu primera vez? Empieza aquí — guía paso a paso",
-    cli_prereq_body: '<div class="grid gap-15"><div class="fs-12-5 lh-18 t-text">Estas herramientas no tienen ventanas ni botones. Se usan <strong class="t-bright">escribiendo una línea de texto</strong> y pulsando Enter — como si le mandaras un mensaje al ordenador diciéndole qué hacer. Esta página escribe esas líneas por ti. Tú solo las copias, las pegas y pulsas Enter.</div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Paso 1 · Abre la ventana para escribir (se llama «terminal»)</div><div class="fs-12 lh-19 t-text"><strong>Windows:</strong> pulsa la tecla <code class="t-accent ff-mono bg-2 p-1-5 r-3">Windows</code>, escribe <code class="t-accent ff-mono bg-2 p-1-5 r-3">powershell</code> y pulsa Enter.<br><strong>Mac:</strong> mantén <code class="t-accent ff-mono bg-2 p-1-5 r-3">Cmd</code> y pulsa <code class="t-accent ff-mono bg-2 p-1-5 r-3">Espacio</code>, escribe <code class="t-accent ff-mono bg-2 p-1-5 r-3">terminal</code> y pulsa Enter.<br><strong>Linux:</strong> pulsa <code class="t-accent ff-mono bg-2 p-1-5 r-3">Ctrl</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">Alt</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">T</code>.<br>Se abre una ventana llena de texto. Eso es el terminal — aquí es donde escribes.</div></div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Paso 2 · Instala el programa ayudante (esto se hace una sola vez)</div><div class="fs-12 lh-19 t-text">Estas herramientas las reparte un programa ayudante — imagínatelo como una tienda de aplicaciones. En cada tarjeta de abajo, mira la línea <strong>instalar</strong>: <strong class="t-bright">la primera palabra te dice qué ayudante necesitas.</strong><br><br><strong>Si empieza por <code class="t-accent ff-mono bg-2 p-1-5 r-3">pipx</code></strong> (la mayoría) — instala Python desde <strong>python.org</strong> y, en Windows, marca la casilla «Add Python to PATH». Luego escribe <code class="t-accent ff-mono bg-2 p-1-5 r-3">python -m pip install --user pipx</code> y pulsa Enter. Luego escribe <code class="t-accent ff-mono bg-2 p-1-5 r-3">pipx ensurepath</code> y pulsa Enter. Cierra el terminal y ábrelo otra vez.<br><strong>Si empieza por <code class="t-accent ff-mono bg-2 p-1-5 r-3">go</code></strong> — instala Go desde <strong>go.dev/dl</strong>.<br><strong>Si empieza por <code class="t-accent ff-mono bg-2 p-1-5 r-3">git</code></strong> — instala Git desde <strong>git-scm.com</strong> (también necesitas Python).<br><strong>Si empieza por <code class="t-accent ff-mono bg-2 p-1-5 r-3">brew</code></strong> — solo Mac. Sigue la línea que hay en <strong>brew.sh</strong>.<br><br>Esto solo lo haces una vez. Después, todas las herramientas que usen el mismo ayudante funcionarán directamente.</div></div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Paso 3 · Instala la herramienta que quieras (una vez por herramienta)</div><div class="fs-12 lh-19 t-text">Elige una herramienta de abajo y pulsa el botón de copiar junto a su línea <strong>instalar</strong>. Haz clic en la ventana del terminal, pégalo (<code class="t-accent ff-mono bg-2 p-1-5 r-3">Ctrl</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">V</code>, o <code class="t-accent ff-mono bg-2 p-1-5 r-3">Cmd</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">V</code> en Mac) y pulsa Enter.<br>Pasará mucho texto por la pantalla — es normal. Espera hasta que se pare y puedas escribir otra vez. La herramienta ya está en tu ordenador.</div></div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Paso 4 · Úsala</div><div class="fs-12 lh-19 t-text">Escribe lo que estás investigando en la caja <strong>Objetivos</strong> de arriba (un nombre de usuario, un correo, una web…). Luego pulsa el botón de copiar junto a la línea <strong>ejecutar</strong>, pégalo en el terminal y pulsa Enter.<br>Las respuestas se imprimen ahí mismo, en la ventana.</div></div><div class="bg-panel2 bd r-6 p-10-12"><div class="fs-12-5 fw-700 t-bright mb-5">Si algo va mal</div><div class="fs-12 lh-19 t-text"><strong>«command not found» o «is not recognized»</strong> — cierra el terminal del todo y abre uno nuevo. Si sigue diciéndolo, el ayudante del Paso 2 todavía no está instalado.<br><strong>Parece que no pasa nada</strong> — algunas herramientas tardan un minuto o dos. Espera hasta que puedas escribir otra vez.<br><strong>No escribas las palabras «instalar» ni «ejecutar»</strong> — solo son etiquetas de la tarjeta. Copia solo el comando.</div></div><div class="cli-warn-box r-6 p-10-12 fs-12 lh-17 t-text"><strong class="t-warn">Un aviso importante:</strong> estos comandos se ejecutan desde <strong>tu propio ordenador</strong> y contactan directamente con el objetivo, así que el objetivo puede ver la dirección de internet de tu casa (tu IP). Si el trabajo es sensible, usa una VPN o Tor.</div></div>',
+    cli_prereq_body: `<div class="grid gap-15"><div class="fs-12-5 lh-18 t-text">Estas herramientas no tienen ventanas ni botones. Se usan <strong class="t-bright">escribiendo una línea de texto</strong> y pulsando Enter — como si le mandaras un mensaje al ordenador diciéndole qué hacer. Esta página escribe esas líneas por ti. Tú solo las copias, las pegas y pulsas Enter.</div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Paso 1 · Abre la ventana para escribir (se llama «terminal»)</div><div class="fs-12 lh-19 t-text"><strong>Windows:</strong> pulsa la tecla <code class="t-accent ff-mono bg-2 p-1-5 r-3">Windows</code>, escribe <code class="t-accent ff-mono bg-2 p-1-5 r-3">powershell</code> y pulsa Enter.<br><strong>Mac:</strong> mantén <code class="t-accent ff-mono bg-2 p-1-5 r-3">Cmd</code> y pulsa <code class="t-accent ff-mono bg-2 p-1-5 r-3">Espacio</code>, escribe <code class="t-accent ff-mono bg-2 p-1-5 r-3">terminal</code> y pulsa Enter.<br><strong>Linux:</strong> pulsa <code class="t-accent ff-mono bg-2 p-1-5 r-3">Ctrl</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">Alt</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">T</code>.<br>Se abre una ventana llena de texto. Eso es el terminal — aquí es donde escribes.</div></div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Paso 2 · Instala los programas ayudantes (una sola vez)</div><div class="fs-12 lh-19 t-text">Cada tarjeta de herramienta de abajo tiene líneas <strong>instalar</strong>. <strong class="t-bright">La primera palabra te dice qué ayudante necesitas.</strong> Instala cada ayudante una sola vez; después, todas las herramientas que lo usan funcionan directamente.<br><br><strong>pipx</strong> (la mayoría de herramientas):<br>· <strong>Windows:</strong> instala Python desde <strong>python.org</strong> y marca la casilla «Add python.exe to PATH». Luego escribe <code class="t-accent ff-mono bg-2 p-1-5 r-3">py -m pip install --user pipx</code> y pulsa Enter, y luego <code class="t-accent ff-mono bg-2 p-1-5 r-3">py -m pipx ensurepath</code> y pulsa Enter.<br>· <strong>Mac:</strong> instala Homebrew desde <strong>brew.sh</strong>, luego escribe <code class="t-accent ff-mono bg-2 p-1-5 r-3">brew install pipx</code> y luego <code class="t-accent ff-mono bg-2 p-1-5 r-3">pipx ensurepath</code>.<br>· <strong>Linux</strong> (Ubuntu, Debian): <code class="t-accent ff-mono bg-2 p-1-5 r-3">sudo apt install pipx</code> y luego <code class="t-accent ff-mono bg-2 p-1-5 r-3">pipx ensurepath</code>. Fedora: <code class="t-accent ff-mono bg-2 p-1-5 r-3">sudo dnf install pipx</code>.<br>Después <strong class="t-bright">cierra el terminal y abre uno nuevo</strong>.<br><br><strong>git</strong> (herramientas que se descargan como carpeta: Blackbird, theHarvester, Photon, SpiderFoot, recon-ng) — instala Git desde <strong>git-scm.com</strong> y luego escribe <code class="t-accent ff-mono bg-2 p-1-5 r-3">pipx install uv</code>. uv consigue por sí solo la versión de Python y las bibliotecas que necesita cada herramienta.<br><strong>go</strong> (Subfinder, Amass) — instala Go desde <strong>go.dev/dl</strong>. En Mac escribe también <code class="t-accent ff-mono bg-2 p-1-5 r-3">echo 'export PATH="$PATH:$HOME/go/bin"' &gt;&gt; ~/.zshrc</code>, y en Linux <code class="t-accent ff-mono bg-2 p-1-5 r-3">echo 'export PATH="$PATH:$HOME/go/bin"' &gt;&gt; ~/.bashrc</code>, para que se encuentren las herramientas que instala Go. Luego abre un terminal nuevo.<br><strong>Una línea por sistema</strong> (ExifTool, PhoneInfoga, Amass) — usa la línea marcada Windows, Mac o Linux. Windows 10 y 11 ya incluyen winget y curl; en Mac, brew se instala desde <strong>brew.sh</strong>.</div></div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Paso 3 · Instala la herramienta que quieras (una vez por herramienta)</div><div class="fs-12 lh-19 t-text">Elige una herramienta de abajo y pulsa el botón de copiar junto a su línea <strong>instalar</strong>. Haz clic en la ventana del terminal, pégalo (<code class="t-accent ff-mono bg-2 p-1-5 r-3">Ctrl</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">V</code>, o <code class="t-accent ff-mono bg-2 p-1-5 r-3">Cmd</code> + <code class="t-accent ff-mono bg-2 p-1-5 r-3">V</code> en Mac) y pulsa Enter. Si la tarjeta muestra líneas numeradas (<strong>paso 1</strong>, <strong>paso 2</strong>…), ejecútalas en orden, de una en una.<br>Pasará mucho texto por la pantalla — es normal. Espera hasta que se pare y puedas escribir otra vez. La herramienta ya está en tu ordenador.</div></div><div class="cli-step pl-12"><div class="fs-12-5 fw-700 t-bright mb-5">Paso 4 · Úsala</div><div class="fs-12 lh-19 t-text">Escribe lo que estás investigando en la caja <strong>Objetivos</strong> de arriba (un nombre de usuario, un correo, una web…). Luego pulsa el botón de copiar junto a la línea <strong>ejecutar</strong>, pégalo en el terminal y pulsa Enter.<br>Las herramientas que descargaste como carpeta se ejecutan desde dentro de esa carpeta: en un terminal nuevo, escribe primero <code class="t-accent ff-mono bg-2 p-1-5 r-3">cd</code> y el nombre de la carpeta (por ejemplo <code class="t-accent ff-mono bg-2 p-1-5 r-3">cd blackbird</code>). La primera vez descargan sus bibliotecas, así que tardan más.<br>Las respuestas se imprimen ahí mismo, en la ventana.</div></div><div class="bg-panel2 bd r-6 p-10-12"><div class="fs-12-5 fw-700 t-bright mb-5">Si algo va mal</div><div class="fs-12 lh-19 t-text"><strong>«command not found» o «is not recognized»</strong> — cierra el terminal del todo y abre uno nuevo. Si sigue diciéndolo, el ayudante del Paso 2 todavía no está instalado.<br><strong>«pipx is not recognized» justo después de instalarlo</strong> — en Windows, escribe <code class="t-accent ff-mono bg-2 p-1-5 r-3">py -m pipx ensurepath</code>, cierra el terminal y abre uno nuevo.<br><strong>«uv is not recognized»</strong> — escribe <code class="t-accent ff-mono bg-2 p-1-5 r-3">pipx install uv</code> y abre un terminal nuevo.<br><strong>Parece que no pasa nada</strong> — algunas herramientas tardan un minuto o dos. Espera hasta que puedas escribir otra vez.<br><strong>No escribas las etiquetas</strong> (instalar, paso 1, Windows, ejecutar…) — copia solo el comando.</div></div><div class="cli-warn-box r-6 p-10-12 fs-12 lh-17 t-text"><strong class="t-warn">Un aviso importante:</strong> estos comandos se ejecutan desde <strong>tu propio ordenador</strong> y contactan directamente con el objetivo, así que el objetivo puede ver la dirección de internet de tu casa (tu IP). Si el trabajo es sensible, usa una VPN o Tor.</div></div>`,
     cli_targets_title: "Objetivos",
     cli_lbl_username: "Usuario",
     cli_lbl_email: "Correo",
@@ -12940,6 +12942,7 @@
     cli_targets_hint: "Estos valores se insertan en los comandos de copiar y ejecutar de abajo. «Archivo» es un nombre de archivo que pasas a herramientas de archivos como ExifTool (p. ej. exiftool photo.jpg) — aquí no se sube nada.",
     cli_lbl_install: "instalar",
     cli_lbl_run: "ejecutar",
+    cli_lbl_step: "paso {n}",
     lt_title: "Triaje de Registros",
     lt_sub: "Pega registros del servidor web para extraer y desduplicar IP, rutas y agentes de usuario, marcar actividad sospechosa y enriquecer cada IP con un clic. Todo se procesa localmente — no se sube nada.",
     lt_input: "Pega los registros",
@@ -23287,6 +23290,7 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
   }
 
   // src/tools/cli-toolbox.js
+  var UV_RUN = "uv run --no-project --python 3.12 --with-requirements";
   function bindCliToolbox() {
     const inputs = { u: "cli-u", e: "cli-e", d: "cli-d", p: "cli-p", f: "cli-f" };
     const catColor = { Username: "#5e82be", Email: "#a78bfa", Domain: "#22d3ee", Phone: "#fbbf24", Metadata: "#2d9b5e", Automated: "#f59e0b", Framework: "#f87171" };
@@ -23296,70 +23300,70 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
         cat: "Username",
         kind: "u",
         url: "https://github.com/sherlock-project/sherlock",
-        desc: "Hunt a username across ~400 social networks. Fast and simple — the classic first pass.",
+        desc: "Hunt a username across 400+ social networks. Fast and simple — the classic first pass.",
         install: "pipx install sherlock-project",
         run: "sherlock {u}",
-        note: "Add --csv to save hits, or pass several usernames at once. Always verify results — some are false positives."
+        note: "Add --csv to save the hits, or give several usernames at once. Always check a hit by opening it: some are false positives."
       },
       {
         name: "maigret",
         cat: "Username",
         kind: "u",
         url: "https://github.com/soxoj/maigret",
-        desc: "Deepest username sweep (3,000+ sites) with profile parsing and linked-identity mapping.",
+        desc: "Username search over a database of 10,000+ sites, with profile parsing and linked-identity mapping.",
         install: "pipx install maigret",
         run: "maigret {u} --html",
-        note: "--html writes an evidence-grade report; drop it for a quick console run. Lowest false-positive rate of the bunch."
+        note: "A default run checks the 500 most popular sites; add -a to check every site (much slower). --html also saves a report. To test a hit for a false positive, search a name that cannot exist: maigret qzxvw93kfpl2 --site SiteName."
       },
       {
         name: "blackbird",
         cat: "Username",
         kind: "u",
-        url: "https://github.com/p1ngul1n0/blackbird",
+        url: "https://github.com/antoniaci/blackbird",
         desc: "Username and email search on the WhatsMyName dataset (600+ sites), with exports.",
-        install: "git clone https://github.com/p1ngul1n0/blackbird",
-        run: "python blackbird.py --username {u}",
-        note: "Run from the cloned folder (pip install -r requirements.txt first). Use --email for email mode; --pdf/--csv to export."
+        install: ["git clone https://github.com/antoniaci/blackbird", "cd blackbird"],
+        run: UV_RUN + " requirements.txt blackbird.py --username {u}",
+        note: "Run it from the blackbird folder (in a new terminal, type cd blackbird first). Use --email <address> to search an email; add --pdf or --csv to export."
       },
       {
         name: "holehe",
         cat: "Email",
         kind: "e",
         url: "https://github.com/megadose/holehe",
-        desc: "Check which of 120+ sites an email is registered on, via password-reset probes. Silent — no target notification.",
+        desc: "Check which of 120+ sites an email is registered on, through their sign-up and password-reset pages. The owner of the address is not alerted.",
         install: "pipx install holehe",
         run: "holehe {e}",
-        note: "Add --only-used to show just the hits. Excellent for tying an email to accounts."
+        note: "Add --only-used to show just the hits. Its last release is from 2022, so some site checks may no longer work."
       },
       {
         name: "h8mail",
         cat: "Email",
         kind: "e",
         url: "https://github.com/khast3x/h8mail",
-        desc: "Hunt an email across breach data and credential leaks — local dumps or premium APIs.",
+        desc: "Hunt an email across breach data and credential leaks — your own breach files or online breach services.",
         install: "pipx install h8mail",
         run: "h8mail -t {e}",
-        note: 'Point at local breach files with -bc "path", or add API keys for online breach sources.'
+        note: 'Search your own breach files with -lb "path\\to\\file.txt" (a BreachCompilation folder uses -bc instead). Online services need API keys: h8mail --gen-config writes a config file, then add -c h8mail_config.ini. Last release 2022.'
       },
       {
         name: "ghunt",
         cat: "Email",
         kind: "e",
         url: "https://github.com/mxrch/GHunt",
-        desc: "Investigate a Google/Gmail account — display name, profile photo, Maps reviews, calendar visibility.",
+        desc: "Investigate a Google/Gmail account — Google ID, profile photo, Maps reviews and other public traces.",
         install: "pipx install ghunt",
         run: "ghunt email {e}",
-        note: 'Run "ghunt login" once first to authenticate with your own Google session cookies.'
+        note: 'Run "ghunt login" once first: it signs in with your own Google session through the GHunt Companion browser extension (Firefox or Chrome). Use a separate Google account, not your personal one.'
       },
       {
         name: "theHarvester",
         cat: "Domain",
         kind: "d",
         url: "https://github.com/laramies/theHarvester",
-        desc: "Gather emails, subdomains, hosts and staff names for a domain from 30+ public sources.",
-        install: "pipx install theHarvester",
-        run: "theHarvester -d {d} -b all",
-        note: "-b picks sources (bing, crtsh, duckduckgo…); -b all uses everything. -f writes an HTML/JSON report."
+        desc: "Gather emails, subdomains, hosts and names for a domain from search engines, certificate logs and other public sources.",
+        install: ["git clone https://github.com/laramies/theHarvester", "cd theHarvester", "uv sync"],
+        run: "uv run theHarvester -d {d} -b all",
+        note: 'Run it from the theHarvester folder. The first "uv sync" downloads the Python version it needs. -b all uses every passive source that needs no API key; or name sources, e.g. -b crtsh,certspotter. -f report saves report.json and report.xml.'
       },
       {
         name: "subfinder",
@@ -23367,9 +23371,9 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
         kind: "d",
         url: "https://github.com/projectdiscovery/subfinder",
         desc: "Fast passive subdomain enumeration with clean, pipe-friendly output.",
-        install: "go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest",
+        install: "go install -v github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest",
         run: "subfinder -d {d}",
-        note: "Add -all for every source, -o out.txt to save. Free API keys in the config widen coverage a lot."
+        note: "Add -all for every source (slower), -o out.txt to save. Free API keys in its config file widen coverage a lot."
       },
       {
         name: "amass",
@@ -23377,9 +23381,13 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
         kind: "d",
         url: "https://github.com/owasp-amass/amass",
         desc: "OWASP attack-surface mapping — deep subdomain and asset discovery across many techniques.",
-        install: "go install github.com/owasp-amass/amass/v4/...@master",
-        run: "amass enum -passive -d {d}",
-        note: "-passive never touches the target. Drop it for active enumeration (more results, much noisier)."
+        install: [
+          { os: "Windows", cmd: "go install -v github.com/owasp-amass/amass/v5/cmd/amass@main" },
+          { os: "Mac", cmd: "brew tap owasp-amass/homebrew-amass; brew install amass" },
+          { os: "Linux", cmd: "go install -v github.com/owasp-amass/amass/v5/cmd/amass@main" }
+        ],
+        run: "amass enum -d {d}",
+        note: "Amass 5 is passive by default (the old -passive flag is no longer needed); -active adds zone transfers and certificate grabs, which contact the target. It keeps what it finds: list it later with amass subs -d <domain> -names."
       },
       {
         name: "photon",
@@ -23387,9 +23395,9 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
         kind: "d",
         url: "https://github.com/s0md3v/Photon",
         desc: "Fast OSINT crawler — extracts URLs, emails, files, secrets and subdomains from a site.",
-        install: "git clone https://github.com/s0md3v/Photon",
-        run: "python photon.py -u {d}",
-        note: "Run from the cloned folder. -l sets crawl depth, -o an output directory."
+        install: ["git clone https://github.com/s0md3v/Photon", "cd Photon"],
+        run: UV_RUN + " requirements.txt photon.py -u {d}",
+        note: "Run it from the Photon folder. -l sets the crawl depth, -o an output folder. This crawler visits the target site itself."
       },
       {
         name: "phoneinfoga",
@@ -23397,9 +23405,13 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
         kind: "p",
         url: "https://github.com/sundowndev/phoneinfoga",
         desc: "Scan an international phone number for country, carrier, line type and search-engine footprints.",
-        install: "go install github.com/sundowndev/phoneinfoga/v2@latest",
+        install: [
+          { os: "Windows", cmd: "curl.exe -LO https://github.com/sundowndev/phoneinfoga/releases/download/v2.11.0/phoneinfoga_Windows_x86_64.tar.gz; tar -xzf phoneinfoga_Windows_x86_64.tar.gz" },
+          { os: "Mac", cmd: "brew install phoneinfoga" },
+          { os: "Linux", cmd: "curl -LO https://github.com/sundowndev/phoneinfoga/releases/download/v2.11.0/phoneinfoga_Linux_x86_64.tar.gz && tar -xzf phoneinfoga_Linux_x86_64.tar.gz" }
+        ],
         run: 'phoneinfoga scan -n "{p}"',
-        note: 'Use E.164 format (e.g. +14155550100). "phoneinfoga serve" launches a local web UI.'
+        note: 'Use the international format (e.g. +14155550100). Windows and Linux: the install line puts it in the folder you are in; run it from there and type ./phoneinfoga in place of phoneinfoga. "phoneinfoga serve" opens a local web page. The project is stable but no longer maintained.'
       },
       {
         name: "exiftool",
@@ -23407,9 +23419,13 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
         kind: "f",
         url: "https://exiftool.org/",
         desc: "Read (and edit) metadata from images, documents and media — GPS, device, timestamps, author.",
-        install: "brew install exiftool",
+        install: [
+          { os: "Windows", cmd: "winget install OliverBetz.ExifTool" },
+          { os: "Mac", cmd: "brew install exiftool" },
+          { os: "Linux", cmd: "sudo apt install libimage-exiftool-perl" }
+        ],
         run: "exiftool {f}",
-        note: "Linux: apt install libimage-exiftool-perl. Windows: the standalone .exe. Try -a -G -gps* for a grouped dump."
+        note: "Add -a -G1 to show every tag with its group, or -gps:all for just the location tags. On Windows, open a new terminal after installing."
       },
       {
         name: "spiderfoot",
@@ -23417,9 +23433,9 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
         kind: "d",
         url: "https://github.com/smicallef/spiderfoot",
         desc: "Automated OSINT with 200+ modules across IPs, domains, emails and names — an investigator in a box.",
-        install: "pipx install spiderfoot",
-        run: "sf.py -l 127.0.0.1:5001",
-        note: "Run this, then open http://127.0.0.1:5001 and start a scan. Pure CLI: sf.py -s {d} -t DOMAIN_NAME."
+        install: ["git clone https://github.com/smicallef/spiderfoot", "cd spiderfoot"],
+        run: UV_RUN + " requirements.txt sf.py -l 127.0.0.1:5001",
+        note: "Run it from the spiderfoot folder and leave it running, then open http://127.0.0.1:5001 in your browser and start a scan there. Without the web page: the same command with -s <domain> -u passive in place of -l 127.0.0.1:5001."
       },
       {
         name: "recon-ng",
@@ -23427,9 +23443,9 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
         kind: "-",
         url: "https://github.com/lanmaster53/recon-ng",
         desc: "Modular, Metasploit-style recon framework with a marketplace of modules for domains, contacts and creds.",
-        install: "pipx install recon-ng",
-        run: "recon-ng",
-        note: 'Interactive console: "marketplace install all", create a workspace, then load and run modules.'
+        install: ["git clone https://github.com/lanmaster53/recon-ng", "cd recon-ng"],
+        run: UV_RUN + " REQUIREMENTS python recon-ng",
+        note: "Run it from the recon-ng folder. It opens its own console: type marketplace install all, then workspaces create <name>, then modules load <module> and run. Some modules need extra libraries or API keys."
       }
     ];
     function build(tool) {
@@ -23440,11 +23456,16 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
       const needQuote = /\s/.test(v) || tool.kind === "f";
       return tool.run.replace("{" + tool.kind + "}", needQuote ? '"' + v + '"' : v);
     }
+    function installRows(tool) {
+      const list = Array.isArray(tool.install) ? tool.install : [tool.install];
+      if (list.length === 1 && typeof list[0] === "string") return [[t("cli_lbl_install"), list[0]]];
+      return list.map((item, i) => typeof item === "string" ? [t("cli_lbl_step").replace("{n}", String(i + 1)), item] : [item.os, item.cmd]);
+    }
     function mkRow(label, text2, tool) {
       const row = document.createElement("div");
       row.style.cssText = "display:flex;align-items:stretch;gap:6px;margin-top:6px";
       const lbl = document.createElement("span");
-      lbl.style.cssText = "font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;align-self:center;min-width:44px;flex-shrink:0";
+      lbl.style.cssText = "font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;align-self:center;min-width:52px;flex-shrink:0";
       lbl.textContent = label;
       const code = document.createElement("code");
       code.style.cssText = "flex:1;min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:4px;font-family:var(--font-mono);font-size:12px;color:var(--text);padding:7px 9px;overflow-x:auto;white-space:nowrap";
@@ -23483,7 +23504,7 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
         const head = document.createElement("div");
         head.innerHTML = '<div class="flex items-center gap-8 flex-wrap mb-6"><span class="ff-mono fs-14 fw-700 t-bright">' + escAttr(tool.name) + '</span><span class="bd-1-solid fs-10 p-1-8 r-10" data-bg="' + col + '22" data-color="' + col + '" data-border-color="' + col + '55">' + escAttr(tool.cat) + '</span><a href="' + escAttr(tool.url) + '" target="_blank" rel="noopener noreferrer" class="ml-auto fs-11 t-dim no-underline">repo <i class="fas fa-external-link-alt"></i></a></div><div class="fs-12 t-dim lh-16">' + escAttr(tool.desc) + "</div>";
         card2.appendChild(head);
-        card2.appendChild(mkRow(t("cli_lbl_install"), tool.install, null));
+        for (const [label, cmd] of installRows(tool)) card2.appendChild(mkRow(label, cmd, null));
         card2.appendChild(mkRow(t("cli_lbl_run"), build(tool), tool.kind === "-" ? null : tool));
         const note = document.createElement("div");
         note.style.cssText = "font-size:11px;color:var(--text-dim);margin-top:8px;line-height:1.55";
