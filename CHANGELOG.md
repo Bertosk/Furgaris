@@ -6,6 +6,23 @@ This file is the only changelog. It is not part of the application file that is 
 
 Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older entries keep the names used at the time.
 
+## Unreleased — fixes since v5.22.1
+
+*6 December 2026. In the files on this repository; the installer gets them with the next release.*
+
+**Security**
+
+- **Fixed:** The page fetcher (Watchlist, Website Analyzer, Script Analyzer, timestamps) checked a site's addresses before connecting, but the connection made its own DNS lookup. A site that answers differently the second time (DNS rebinding) could make Furgaris read a page on your own network, such as a router's admin page or a local AI server. With the direct route, the address actually connected to is now checked as well, redirects included, and a reply from a private or local address is discarded before it reaches the app ("blocked address"). Through a SOCKS or HTTP proxy the connection is to the proxy, which resolves the name itself.
+- **Fixed:** Clearing the case database while it is encrypted in place is allowed only within ten minutes of a backup. A backup that was refused or failed to write also counted; now only one written to disk does.
+
+**Verifier**
+
+- **Fixed:** A manifest that listed one evidence item twice in place of another still passed the evidence check, which compared only the number of items. It now compares the items themselves.
+
+**CLI Toolbox**
+
+- **Fixed:** The "uv is not recognized" tip for Mac and Linux also gives `pipx ensurepath`.
+
 ## v5.22.1 — CLI Toolbox commands corrected
 
 *6 December 2026*

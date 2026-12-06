@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y0fInomOiFnGmM+KGX+QVMfL4BSvNkHkLRhPmcHz/yc='; style-src 'sha256-ibArkm4U6q6+8qahPoDUjXtVYz92p9wUgiT+RzyBpzk='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XVdQXmtj8j4FO4QrtHwEo0pPCizw/TMrKJd5AbakYLI='; style-src 'sha256-ibArkm4U6q6+8qahPoDUjXtVYz92p9wUgiT+RzyBpzk='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Furgaris Verifier</title>
@@ -1105,7 +1105,10 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
       const ev = evById.get(e.id);
       return !ev || (ev.fileSha256 || ev.hash || null) !== (e.sha256 || null);
     }).length;
-    if (evList.length || evById.size) r.add(evBad || evList.length !== evById.size ? "bad" : "ok", evBad || evList.length !== evById.size ? "v_evidence_bad" : "v_evidence_ok", { n: evList.length });
+    const evIds = new Set(evList.map((e) => e && e.id));
+    const evCount = Array.isArray(c.evidence) ? c.evidence.length : 0;
+    const evMismatch = evBad || evIds.size !== evList.length || evById.size !== evCount || evList.length !== evById.size;
+    if (evList.length || evById.size) r.add(evMismatch ? "bad" : "ok", evMismatch ? "v_evidence_bad" : "v_evidence_ok", { n: evList.length });
     const audit = await bsVerifyAuditLog({ caseId: c.id, entries, anchor: logs.anchor || null, pruned: logs.pruned || 0, checkpoint: logs.checkpoint || null });
     chainChecks(r, audit, entries.length);
     const claimed = m.auditChain || {};

@@ -127,7 +127,6 @@ function registerIpc({ mainWindow, vault, ai, fetcher, links, wiper, fileBackups
   const BACKUP_NAME = /^pre-encryption-\d{8}-\d{6}\.fgbak$/;
   const lastBackup = new Map();   // webContents id → when it last wrote a backup
   handle('backup:write', (event, name, bytes) => {
-    lastBackup.set(event.sender.id, Date.now());
     if (typeof name !== 'string' || !BACKUP_NAME.test(name)) throw codeError('bad-argument');
     if (!(bytes instanceof Uint8Array) || bytes.length === 0 || bytes.length > 2 * 1024 ** 3) throw codeError('bad-argument');
     const dir = path.join(userData, 'backups');
@@ -138,7 +137,11 @@ function registerIpc({ mainWindow, vault, ai, fetcher, links, wiper, fileBackups
     fs.renameSync(tmp, file);
     // The hash of what is now on disk, read back, so the page can compare it
     // with what it sent.
-    return { sha256: crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'), path: file };
+    const sha256 = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+    // Only a backup that is actually on disk opens the window for
+    // storage:clearCaseDatabase: a refused or failed write must not.
+    lastBackup.set(event.sender.id, Date.now());
+    return { sha256, path: file };
   });
   handle('backup:read', (_e, name) => {
     if (typeof name !== 'string' || !BACKUP_NAME.test(name)) throw codeError('bad-argument');

@@ -12,7 +12,9 @@
 //     proxy, or "public proxies" (the page's old route, chosen explicitly);
 //   · every URL and every redirect hop is checked (net-guard.js): http(s)
 //     only, no credentials, no private, loopback or link-local address. In
-//     direct mode the host name is resolved first and every answer checked;
+//     direct mode the host name is resolved first and every answer checked,
+//     and the address the request really connected to is checked again when
+//     its response arrives (DNS rebinding);
 //   · GET only, at most 5 redirects, 10 MB, a time limit; a plain browser
 //     user agent (no "Electron", no app name);
 //   · the result records what an evidence record needs: final URL, status,
@@ -83,6 +85,34 @@ function createFetcher({ file, session, request, lookup, userAgent, allowLoopbac
   }
   const ready = apply().catch(e => console.error('[fetcher] applying the network profile failed', e));
 
+  // DNS rebinding. checkHop() resolves the host name and checks every
+  // address, but the request then makes its own lookup: a name with a short
+  // lifetime can answer a public address to the check and a private one
+  // (a router, a local AI server) to the request. So, without a proxy, the
+  // address the request actually connected to is checked as well, when its
+  // response headers arrive (redirects included), and anything not public is
+  // cancelled before a byte of it reaches the app. No address reported counts
+  // as not public. Through a proxy the connection is to the proxy itself (for
+  // example Tor on 127.0.0.1), which resolves the name on its side, so there
+  // is nothing to check here.
+  const refused = new Map();   // URL → how many of its responses were cancelled
+  if (session.webRequest) {
+    session.webRequest.onHeadersReceived({ urls: ['*://*/*'] }, (details, callback) => {
+      if (proxyRules(profile) || (details.ip && addressAllowed(details.ip, { allowLoopback }))) return callback({});
+      if (refused.size > 100) refused.clear();
+      refused.set(details.url, (refused.get(details.url) || 0) + 1);
+      console.warn('[fetcher] refused a response from a non-public address (DNS rebinding?)');
+      callback({ cancel: true });
+    });
+  }
+  // Whether a request to url was cancelled above (each cancellation counts once).
+  function wasRefused(url) {
+    const n = refused.get(url) || 0;
+    if (!n) return false;
+    if (n > 1) refused.set(url, n - 1); else refused.delete(url);
+    return true;
+  }
+
   // One request, no redirects followed. Resolves { status, headers, body }
   // or { status, headers, redirectUrl }. post: { contentType, accept, body }.
   function once(url, timeoutMs, post, maxBytes = MAX_BYTES) {
@@ -112,7 +142,7 @@ function createFetcher({ file, session, request, lookup, userAgent, allowLoopbac
         res.on('end', () => finish(resolve, { status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) }));
         res.on('error', () => finish(reject, codeError('network-error')));
       });
-      req.on('error', () => finish(reject, codeError('network-error')));
+      req.on('error', () => finish(reject, codeError(wasRefused(url) ? 'blocked-address' : 'network-error')));
       if (post) req.write(Buffer.from(post.body));
       req.end();
     });
