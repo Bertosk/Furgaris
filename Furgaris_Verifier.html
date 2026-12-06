@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y0fInomOiFnGmM+KGX+QVMfL4BSvNkHkLRhPmcHz/yc='; style-src 'sha256-ibArkm4U6q6+8qahPoDUjXtVYz92p9wUgiT+RzyBpzk='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Furgaris Verifier</title>
+<style>:root { --bg: #0f1520; --panel: #161f2e; --border: #2a3a52; --text: #d7e0ec; --dim: #8a9bb3; --ok: #3fbf6a; --warn: #f0a030; --bad: #ff5a5f; --mono: Consolas, "Cascadia Mono", "DejaVu Sans Mono", monospace; }
+@media (prefers-color-scheme: light) { :root { --bg: #f5f7fa; --panel: #fff; --border: #c9d3e0; --text: #1b2533; --dim: #5b6b80; --ok: #1e8a46; --warn: #a86400; --bad: #c4262c; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.55 system-ui, "Segoe UI", Roboto, sans-serif; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--border); background: var(--panel); }
+.top h1 { font-size: 18px; margin: 0; letter-spacing: .5px; }
+.lang { font-size: 12px; color: var(--dim); display: flex; gap: 8px; align-items: center; }
+main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
+.intro, .dim { color: var(--dim); }
+.drop { border: 2px dashed var(--border); border-radius: 8px; padding: 22px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
+.drop.over { border-color: var(--ok); }
+.btn { display: inline-block; cursor: pointer; background: #2f6fd6; color: #fff; border: 0; border-radius: 5px; padding: 7px 14px; font: inherit; }
+.btn.sec { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.hide { display: none !important; }
+.lbl { display: block; font-size: 12px; color: var(--dim); margin: 10px 0 4px; }
+.field { width: 100%; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 7px 10px; font: inherit; }
+.mono, code { font-family: var(--mono); font-size: 12.5px; }
+.row { display: flex; gap: 8px; }
+.result { margin-top: 18px; }
+.verdict { border-radius: 8px; padding: 12px 16px; font-weight: 700; font-size: 15px; margin-bottom: 14px; border: 1px solid; }
+.verdict.valid { color: var(--ok); border-color: var(--ok); }
+.verdict.warnings { color: var(--warn); border-color: var(--warn); }
+.verdict.invalid { color: var(--bad); border-color: var(--bad); }
+.kind { color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; margin-bottom: 10px; }
+.facts dt { color: var(--dim); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.note { color: var(--dim); font-size: 12.5px; margin: 8px 0 14px; }
+.checks { list-style: none; padding: 0; margin: 0; }
+.checks li { display: grid; grid-template-columns: 22px 1fr; gap: 6px; padding: 7px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.checks .ok .ic { color: var(--ok); }
+.checks .warn .ic { color: var(--warn); }
+.checks .bad { color: var(--bad); font-weight: 600; }
+.checks .info .ic { color: var(--dim); }
+.tokens { margin-top: 18px; }
+.tokens h2 { font-size: 14px; }
+.tok { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; }
+.tok code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 6px; user-select: all; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="vTitle">Furgaris Verifier</h1>
+  <label class="lang"><span id="vLangLabel">Language</span>
+    <select id="vLang"><option value="en">English</option><option value="ca">Català</option><option value="es">Español</option></select>
+  </label>
+</header>
+<main>
+  <p id="vIntro" class="intro"></p>
+  <div id="vDrop" class="drop">
+    <label class="btn"><input type="file" id="vFile" accept=".json,application/json" class="hide"><span id="vChoose">Choose a file</span></label>
+    <span id="vDropHint" class="dim"></span>
+  </div>
+  <label for="vExpected" id="vExpectedLabel" class="lbl"></label>
+  <input id="vExpected" type="text" spellcheck="false" autocomplete="off" class="field mono">
+  <form id="vPassForm" class="pass hide">
+    <label for="vPass" id="vPassLabel" class="lbl"></label>
+    <div class="row"><input id="vPass" type="password" autocomplete="off" class="field"><button type="submit" id="vPassBtn" class="btn"></button></div>
+  </form>
+  <section id="vResult" class="result hide" aria-live="polite"></section>
+  <noscript>JavaScript is needed to check files. Nothing is sent anywhere.</noscript>
+</main>
+<script>
+'use strict';
+(() => {
+  // src/verifier/i18n.js
+  var LANGS = ["en", "ca", "es"];
+  var STRINGS = {
+    en: {
+      title: "Furgaris Verifier",
+      intro: "Checks a sealed case export or an audit log exported from Furgaris: its hashes, the audit chain, the signatures and any trusted timestamp. Everything happens in this page. It makes no network connection and sends nothing anywhere.",
+      choose: "Choose a file",
+      drop: "or drop it here (.bseal.json, .bseal.enc.json, audit log .json)",
+      expected_label: "Fingerprint you were given (optional)",
+      expected_ph: "Manifest SHA-256 or signing key fingerprint",
+      pass_label: "This seal is encrypted. Passphrase:",
+      pass_btn: "Open",
+      lang_label: "Language",
+      verdict_valid: "VALID: every check passed",
+      verdict_warnings: "VALID, WITH NOTES: read the points marked ⚠",
+      verdict_invalid: "NOT VALID: at least one check failed",
+      kind_sealed: "Sealed case export",
+      kind_encrypted: "Encrypted sealed case export",
+      kind_log: "Workspace audit log",
+      f_case: "Case",
+      f_title: "Title",
+      f_exported: "Exported",
+      f_app: "Furgaris version",
+      f_entries: "Audit entries",
+      f_key: "Signing key fingerprint",
+      f_time: "Trusted time (RFC 3161)",
+      f_manifest: "Manifest SHA-256",
+      f_scope: "Scope",
+      compare_note: "A file can only prove it is unchanged when compared with something kept elsewhere. Compare the signing key fingerprint (or the manifest SHA-256) with the one the sender gave you by another channel, or type it in the box above.",
+      tokens_title: "Timestamp tokens",
+      token_dl: "Save token",
+      token_cmd: "Full check with OpenSSL, including the authority's certificate chain (needs the authority's CA certificate; for FreeTSA, cacert.pem from freetsa.org):",
+      reading_error: "The file could not be read.",
+      v_not_json: "The file is not JSON.",
+      v_unknown_format: "This is not a Furgaris sealed export or audit log.",
+      v_wrong_passphrase: "Wrong passphrase, or the encrypted file was changed.",
+      v_decrypted: "Decrypted (encryption version {v}); the clear-text label is authenticated.",
+      v_enc_meta_mismatch: "The clear-text case reference differs from the one inside.",
+      v_seal_version: "Unknown seal version: {v}.",
+      v_seal_kind: "Seal version {v}.",
+      v_payload_ok: "Case data matches its hash in the manifest.",
+      v_payload_bad: "Case data does NOT match its hash: it was changed after sealing.",
+      v_logs_ok: "Audit log matches its hash in the manifest.",
+      v_logs_bad: "Audit log does NOT match its hash: it was changed after sealing.",
+      v_manifest_ok: "Manifest matches the manifest SHA-256: {h}",
+      v_manifest_bad: "Manifest does NOT match the manifest SHA-256 stated in the file.",
+      v_case_id_bad: "The manifest names another case.",
+      v_exported_at_bad: "The export date differs from the one in the manifest.",
+      v_evidence_ok: "Evidence fingerprints in the manifest match the case ({n} items).",
+      v_evidence_bad: "Evidence fingerprints in the manifest do NOT match the case.",
+      v_chain_empty: "The audit log is empty.",
+      v_chain_ok: "Audit hash chain intact: {n} chained entries.",
+      v_chain_bad: "Audit hash chain BROKEN at entry {n}: entries were changed, removed or reordered.",
+      v_chain_legacy: "{n} early entries predate the hash chain and are not protected.",
+      v_chain_claim_bad: "The manifest says the chain was valid, but it is not.",
+      v_chain_head_bad: "The chain head differs from the one recorded in the manifest.",
+      v_cp_ok: "The log is signed through entry {n} by key {fp}.",
+      v_cp_tail: "{n} newest entries were not yet signed when exported (written moments before, or while signing was unavailable).",
+      v_cp_none: "The log carries no signed checkpoint.",
+      v_cp_malformed: "The signed checkpoint is damaged.",
+      v_cp_wrong_case: "The signed checkpoint belongs to another log.",
+      v_cp_beyond: "The signed checkpoint names an entry the log no longer has: entries were REMOVED after signing.",
+      v_cp_mismatch: "The log does NOT match its signed checkpoint: it was REWRITTEN after signing.",
+      v_cp_bad_signature: "The checkpoint signature does NOT verify (key {fp}).",
+      v_sig_none: "The seal is not signed (made in a browser copy, or the signing key was unavailable).",
+      v_sig_malformed: "The seal signature is damaged.",
+      v_sig_fp_mismatch: "The stated key fingerprint is not the fingerprint of the key included.",
+      v_sig_ok: "Seal signed by key {fp}.",
+      v_sig_bad: "The seal signature does NOT verify: the manifest was changed or the signature forged.",
+      v_sig_keys_differ: "The seal (key {a}) and the log checkpoint (key {b}) were signed by different installations, for example a case imported from another computer.",
+      v_v1_unsigned: "Version 1 seal: no signature or timestamp; only internal consistency can be checked.",
+      v_ts_off: "No trusted timestamp (timestamps were switched off).",
+      v_ts_failed: "No trusted timestamp: the authority {tsa} could not be used ({code}).",
+      v_ts_ok: "Trusted timestamp: the manifest existed at {time}, signed by {tsaName}.",
+      v_ts_bad: "The timestamp does NOT check out: {problems}.",
+      v_ts_malformed: "The timestamp token is damaged.",
+      v_ts_cert_warn: "The timestamp certificate has a limit: {problems}.",
+      v_ts_far: "The timestamp time ({time}) is far from the export time: it may belong to something else, or a clock was wrong.",
+      v_ts_chain_note: "Not checked here: whether {tsaName} (issued by {issuer}, certificate SHA-256 {certSha256}) is a trusted or eIDAS-qualified authority. Use the OpenSSL command below with the authority's CA certificate.",
+      v_closure_ts_ok: "Closure timestamp: the log up to entry {n} existed at {time}, signed by {tsaName}.",
+      v_closure_ts_bad: "A closure timestamp (entry {n}) does NOT check out: {problems}.",
+      v_closure_ts_head_bad: "A closure timestamp names entry {n}, which is not in the log as timestamped.",
+      v_custody_ok: "Chain of custody: all {n} events match their audit-chain records.",
+      v_custody_legacy: "Chain of custody: {ok} of {n} events match their audit-chain records; {legacy} predate that feature and rest on the case record alone.",
+      v_custody_bad: "Chain of custody does NOT match the audit chain: {missing} events without a chained record, {changed} changed, {removed} removed from the case.",
+      v_expected_ok: "The fingerprint you entered matches.",
+      v_expected_bad: "The fingerprint you entered does NOT match this file.",
+      v_expected_format: "The fingerprint you entered is not a SHA-256 (64 hexadecimal characters)."
+    },
+    ca: {
+      title: "Verificador de Furgaris",
+      intro: "Comprova una exportació segellada d’un cas o un registre d’auditoria exportat des de Furgaris: els hash, la cadena d’auditoria, les signatures i qualsevol segell de temps de confiança. Tot passa en aquesta pàgina. No fa cap connexió de xarxa ni envia res enlloc.",
+      choose: "Tria un fitxer",
+      drop: "o deixa’l anar aquí (.bseal.json, .bseal.enc.json, registre d’auditoria .json)",
+      expected_label: "Empremta que t’han donat (opcional)",
+      expected_ph: "SHA-256 del manifest o empremta de la clau de signatura",
+      pass_label: "Aquest segell està xifrat. Frase de pas:",
+      pass_btn: "Obre",
+      lang_label: "Idioma",
+      verdict_valid: "VÀLID: totes les comprovacions s’han superat",
+      verdict_warnings: "VÀLID, AMB OBSERVACIONS: llegeix els punts marcats ⚠",
+      verdict_invalid: "NO VÀLID: almenys una comprovació ha fallat",
+      kind_sealed: "Exportació segellada d’un cas",
+      kind_encrypted: "Exportació segellada i xifrada d’un cas",
+      kind_log: "Registre d’auditoria de l’espai de treball",
+      f_case: "Cas",
+      f_title: "Títol",
+      f_exported: "Exportat",
+      f_app: "Versió de Furgaris",
+      f_entries: "Entrades d’auditoria",
+      f_key: "Empremta de la clau de signatura",
+      f_time: "Hora de confiança (RFC 3161)",
+      f_manifest: "SHA-256 del manifest",
+      f_scope: "Abast",
+      compare_note: "Un fitxer només pot demostrar que no ha canviat si es compara amb una cosa guardada en un altre lloc. Compara l’empremta de la clau de signatura (o el SHA-256 del manifest) amb la que t’ha donat el remitent per un altre canal, o escriu-la al quadre de dalt.",
+      tokens_title: "Testimonis de segell de temps",
+      token_dl: "Desa el testimoni",
+      token_cmd: "Comprovació completa amb OpenSSL, inclosa la cadena de certificats de l’autoritat (cal el certificat de la CA de l’autoritat; per a FreeTSA, cacert.pem de freetsa.org):",
+      reading_error: "No s’ha pogut llegir el fitxer.",
+      v_not_json: "El fitxer no és JSON.",
+      v_unknown_format: "No és una exportació segellada ni un registre d’auditoria de Furgaris.",
+      v_wrong_passphrase: "Frase de pas incorrecta, o el fitxer xifrat s’ha modificat.",
+      v_decrypted: "Desxifrat (versió de xifratge {v}); l’etiqueta en clar està autenticada.",
+      v_enc_meta_mismatch: "La referència del cas en clar és diferent de la de dins.",
+      v_seal_version: "Versió de segell desconeguda: {v}.",
+      v_seal_kind: "Segell versió {v}.",
+      v_payload_ok: "Les dades del cas coincideixen amb el seu hash al manifest.",
+      v_payload_bad: "Les dades del cas NO coincideixen amb el seu hash: s’han modificat després de segellar.",
+      v_logs_ok: "El registre d’auditoria coincideix amb el seu hash al manifest.",
+      v_logs_bad: "El registre d’auditoria NO coincideix amb el seu hash: s’ha modificat després de segellar.",
+      v_manifest_ok: "El manifest coincideix amb el SHA-256 del manifest: {h}",
+      v_manifest_bad: "El manifest NO coincideix amb el SHA-256 del manifest indicat al fitxer.",
+      v_case_id_bad: "El manifest esmenta un altre cas.",
+      v_exported_at_bad: "La data d’exportació és diferent de la del manifest.",
+      v_evidence_ok: "Les empremtes de les proves del manifest coincideixen amb el cas ({n} elements).",
+      v_evidence_bad: "Les empremtes de les proves del manifest NO coincideixen amb el cas.",
+      v_chain_empty: "El registre d’auditoria és buit.",
+      v_chain_ok: "Cadena de hash d’auditoria intacta: {n} entrades encadenades.",
+      v_chain_bad: "Cadena de hash d’auditoria TRENCADA a l’entrada {n}: s’han canviat, suprimit o reordenat entrades.",
+      v_chain_legacy: "{n} entrades inicials són anteriors a la cadena de hash i no estan protegides.",
+      v_chain_claim_bad: "El manifest diu que la cadena era vàlida, però no ho és.",
+      v_chain_head_bad: "El cap de la cadena és diferent del registrat al manifest.",
+      v_cp_ok: "El registre està signat fins a l’entrada {n} amb la clau {fp}.",
+      v_cp_tail: "Les {n} entrades més noves encara no estaven signades en exportar (escrites just abans, o mentre la signatura no estava disponible).",
+      v_cp_none: "El registre no porta cap punt de control signat.",
+      v_cp_malformed: "El punt de control signat està malmès.",
+      v_cp_wrong_case: "El punt de control signat pertany a un altre registre.",
+      v_cp_beyond: "El punt de control signat esmenta una entrada que el registre ja no té: s’han SUPRIMIT entrades després de signar.",
+      v_cp_mismatch: "El registre NO coincideix amb el seu punt de control signat: s’ha REESCRIT després de signar.",
+      v_cp_bad_signature: "La signatura del punt de control NO es verifica (clau {fp}).",
+      v_sig_none: "El segell no està signat (fet en una còpia de navegador, o la clau de signatura no estava disponible).",
+      v_sig_malformed: "La signatura del segell està malmesa.",
+      v_sig_fp_mismatch: "L’empremta de clau indicada no és la de la clau inclosa.",
+      v_sig_ok: "Segell signat amb la clau {fp}.",
+      v_sig_bad: "La signatura del segell NO es verifica: el manifest s’ha modificat o la signatura és falsa.",
+      v_sig_keys_differ: "El segell (clau {a}) i el punt de control del registre (clau {b}) els han signat instal·lacions diferents, per exemple un cas importat d’un altre ordinador.",
+      v_v1_unsigned: "Segell de versió 1: sense signatura ni segell de temps; només se’n pot comprovar la coherència interna.",
+      v_ts_off: "Sense segell de temps de confiança (els segells de temps estaven desactivats).",
+      v_ts_failed: "Sense segell de temps de confiança: no s’ha pogut fer servir l’autoritat {tsa} ({code}).",
+      v_ts_ok: "Segell de temps de confiança: el manifest existia el {time}, signat per {tsaName}.",
+      v_ts_bad: "El segell de temps NO és vàlid: {problems}.",
+      v_ts_malformed: "El testimoni de segell de temps està malmès.",
+      v_ts_cert_warn: "El certificat del segell de temps té una limitació: {problems}.",
+      v_ts_far: "L’hora del segell ({time}) és lluny de l’hora d’exportació: pot correspondre a una altra cosa, o un rellotge anava malament.",
+      v_ts_chain_note: "No es comprova aquí: si {tsaName} (emès per {issuer}, SHA-256 del certificat {certSha256}) és una autoritat de confiança o qualificada eIDAS. Fes servir l’ordre d’OpenSSL de sota amb el certificat de la CA de l’autoritat.",
+      v_closure_ts_ok: "Segell de tancament: el registre fins a l’entrada {n} existia el {time}, signat per {tsaName}.",
+      v_closure_ts_bad: "Un segell de tancament (entrada {n}) NO és vàlid: {problems}.",
+      v_closure_ts_head_bad: "Un segell de tancament esmenta l’entrada {n}, que no és al registre tal com es va segellar.",
+      v_custody_ok: "Cadena de custòdia: els {n} esdeveniments coincideixen amb els seus registres a la cadena d’auditoria.",
+      v_custody_legacy: "Cadena de custòdia: {ok} de {n} esdeveniments coincideixen amb la cadena d’auditoria; {legacy} són anteriors a aquesta funció i només consten al registre del cas.",
+      v_custody_bad: "La cadena de custòdia NO coincideix amb la cadena d’auditoria: {missing} esdeveniments sense registre encadenat, {changed} modificats, {removed} suprimits del cas.",
+      v_expected_ok: "L’empremta que has introduït coincideix.",
+      v_expected_bad: "L’empremta que has introduït NO coincideix amb aquest fitxer.",
+      v_expected_format: "L’empremta que has introduït no és un SHA-256 (64 caràcters hexadecimals)."
+    },
+    es: {
+      title: "Verificador de Furgaris",
+      intro: "Comprueba una exportación sellada de un caso o un registro de auditoría exportado desde Furgaris: los hash, la cadena de auditoría, las firmas y cualquier sello de tiempo de confianza. Todo ocurre en esta página. No hace ninguna conexión de red ni envía nada a ningún sitio.",
+      choose: "Elige un archivo",
+      drop: "o suéltalo aquí (.bseal.json, .bseal.enc.json, registro de auditoría .json)",
+      expected_label: "Huella que te han dado (opcional)",
+      expected_ph: "SHA-256 del manifiesto o huella de la clave de firma",
+      pass_label: "Este sello está cifrado. Frase de paso:",
+      pass_btn: "Abrir",
+      lang_label: "Idioma",
+      verdict_valid: "VÁLIDO: todas las comprobaciones se han superado",
+      verdict_warnings: "VÁLIDO, CON OBSERVACIONES: lee los puntos marcados ⚠",
+      verdict_invalid: "NO VÁLIDO: al menos una comprobación ha fallado",
+      kind_sealed: "Exportación sellada de un caso",
+      kind_encrypted: "Exportación sellada y cifrada de un caso",
+      kind_log: "Registro de auditoría del espacio de trabajo",
+      f_case: "Caso",
+      f_title: "Título",
+      f_exported: "Exportado",
+      f_app: "Versión de Furgaris",
+      f_entries: "Entradas de auditoría",
+      f_key: "Huella de la clave de firma",
+      f_time: "Hora de confianza (RFC 3161)",
+      f_manifest: "SHA-256 del manifiesto",
+      f_scope: "Alcance",
+      compare_note: "Un archivo solo puede demostrar que no ha cambiado si se compara con algo guardado en otro lugar. Compara la huella de la clave de firma (o el SHA-256 del manifiesto) con la que te dio el remitente por otro canal, o escríbela en el cuadro de arriba.",
+      tokens_title: "Testigos de sello de tiempo",
+      token_dl: "Guardar testigo",
+      token_cmd: "Comprobación completa con OpenSSL, incluida la cadena de certificados de la autoridad (necesita el certificado de la CA de la autoridad; para FreeTSA, cacert.pem de freetsa.org):",
+      reading_error: "No se ha podido leer el archivo.",
+      v_not_json: "El archivo no es JSON.",
+      v_unknown_format: "No es una exportación sellada ni un registro de auditoría de Furgaris.",
+      v_wrong_passphrase: "Frase de paso incorrecta, o el archivo cifrado se ha modificado.",
+      v_decrypted: "Descifrado (versión de cifrado {v}); la etiqueta en claro está autenticada.",
+      v_enc_meta_mismatch: "La referencia del caso en claro es distinta de la de dentro.",
+      v_seal_version: "Versión de sello desconocida: {v}.",
+      v_seal_kind: "Sello versión {v}.",
+      v_payload_ok: "Los datos del caso coinciden con su hash en el manifiesto.",
+      v_payload_bad: "Los datos del caso NO coinciden con su hash: se modificaron después de sellar.",
+      v_logs_ok: "El registro de auditoría coincide con su hash en el manifiesto.",
+      v_logs_bad: "El registro de auditoría NO coincide con su hash: se modificó después de sellar.",
+      v_manifest_ok: "El manifiesto coincide con el SHA-256 del manifiesto: {h}",
+      v_manifest_bad: "El manifiesto NO coincide con el SHA-256 del manifiesto indicado en el archivo.",
+      v_case_id_bad: "El manifiesto menciona otro caso.",
+      v_exported_at_bad: "La fecha de exportación es distinta de la del manifiesto.",
+      v_evidence_ok: "Las huellas de las evidencias del manifiesto coinciden con el caso ({n} elementos).",
+      v_evidence_bad: "Las huellas de las evidencias del manifiesto NO coinciden con el caso.",
+      v_chain_empty: "El registro de auditoría está vacío.",
+      v_chain_ok: "Cadena de hash de auditoría intacta: {n} entradas encadenadas.",
+      v_chain_bad: "Cadena de hash de auditoría ROTA en la entrada {n}: se han cambiado, eliminado o reordenado entradas.",
+      v_chain_legacy: "{n} entradas iniciales son anteriores a la cadena de hash y no están protegidas.",
+      v_chain_claim_bad: "El manifiesto dice que la cadena era válida, pero no lo es.",
+      v_chain_head_bad: "La cabeza de la cadena es distinta de la registrada en el manifiesto.",
+      v_cp_ok: "El registro está firmado hasta la entrada {n} con la clave {fp}.",
+      v_cp_tail: "Las {n} entradas más recientes aún no estaban firmadas al exportar (escritas justo antes, o mientras la firma no estaba disponible).",
+      v_cp_none: "El registro no lleva ningún punto de control firmado.",
+      v_cp_malformed: "El punto de control firmado está dañado.",
+      v_cp_wrong_case: "El punto de control firmado pertenece a otro registro.",
+      v_cp_beyond: "El punto de control firmado menciona una entrada que el registro ya no tiene: se ELIMINARON entradas después de firmar.",
+      v_cp_mismatch: "El registro NO coincide con su punto de control firmado: se REESCRIBIÓ después de firmar.",
+      v_cp_bad_signature: "La firma del punto de control NO se verifica (clave {fp}).",
+      v_sig_none: "El sello no está firmado (hecho en una copia de navegador, o la clave de firma no estaba disponible).",
+      v_sig_malformed: "La firma del sello está dañada.",
+      v_sig_fp_mismatch: "La huella de clave indicada no es la de la clave incluida.",
+      v_sig_ok: "Sello firmado con la clave {fp}.",
+      v_sig_bad: "La firma del sello NO se verifica: el manifiesto se modificó o la firma es falsa.",
+      v_sig_keys_differ: "El sello (clave {a}) y el punto de control del registro (clave {b}) los firmaron instalaciones distintas, por ejemplo un caso importado de otro ordenador.",
+      v_v1_unsigned: "Sello de versión 1: sin firma ni sello de tiempo; solo puede comprobarse su coherencia interna.",
+      v_ts_off: "Sin sello de tiempo de confianza (los sellos de tiempo estaban desactivados).",
+      v_ts_failed: "Sin sello de tiempo de confianza: no se pudo usar la autoridad {tsa} ({code}).",
+      v_ts_ok: "Sello de tiempo de confianza: el manifiesto existía el {time}, firmado por {tsaName}.",
+      v_ts_bad: "El sello de tiempo NO es válido: {problems}.",
+      v_ts_malformed: "El testigo de sello de tiempo está dañado.",
+      v_ts_cert_warn: "El certificado del sello de tiempo tiene una limitación: {problems}.",
+      v_ts_far: "La hora del sello ({time}) está lejos de la hora de exportación: puede corresponder a otra cosa, o un reloj iba mal.",
+      v_ts_chain_note: "No se comprueba aquí: si {tsaName} (emitido por {issuer}, SHA-256 del certificado {certSha256}) es una autoridad de confianza o cualificada eIDAS. Usa el comando de OpenSSL de abajo con el certificado de la CA de la autoridad.",
+      v_closure_ts_ok: "Sello de cierre: el registro hasta la entrada {n} existía el {time}, firmado por {tsaName}.",
+      v_closure_ts_bad: "Un sello de cierre (entrada {n}) NO es válido: {problems}.",
+      v_closure_ts_head_bad: "Un sello de cierre menciona la entrada {n}, que no está en el registro tal como se selló.",
+      v_custody_ok: "Cadena de custodia: los {n} eventos coinciden con sus registros en la cadena de auditoría.",
+      v_custody_legacy: "Cadena de custodia: {ok} de {n} eventos coinciden con la cadena de auditoría; {legacy} son anteriores a esa función y solo constan en el registro del caso.",
+      v_custody_bad: "La cadena de custodia NO coincide con la cadena de auditoría: {missing} eventos sin registro encadenado, {changed} modificados, {removed} eliminados del caso.",
+      v_expected_ok: "La huella que has introducido coincide.",
+      v_expected_bad: "La huella que has introducido NO coincide con este archivo.",
+      v_expected_format: "La huella que has introducido no es un SHA-256 (64 caracteres hexadecimales)."
+    }
+  };
+
+  // src/cases/seal-crypto.js
+  function bsCanonical(v) {
+    if (v === null || typeof v === "number" || typeof v === "boolean") return JSON.stringify(v);
+    if (typeof v === "string") return JSON.stringify(v);
+    if (Array.isArray(v)) return "[" + v.map((x) => x === void 0 ? "null" : bsCanonical(x)).join(",") + "]";
+    if (typeof v === "object") {
+      const keys = Object.keys(v).filter((k) => v[k] !== void 0).sort();
+      return "{" + keys.map((k) => JSON.stringify(k) + ":" + bsCanonical(v[k])).join(",") + "}";
+    }
+    return "null";
+  }
+  function bsSha256HexSync(str) {
+    const K = [
+      1116352408,
+      1899447441,
+      3049323471,
+      3921009573,
+      961987163,
+      1508970993,
+      2453635748,
+      2870763221,
+      3624381080,
+      310598401,
+      607225278,
+      1426881987,
+      1925078388,
+      2162078206,
+      2614888103,
+      3248222580,
+      3835390401,
+      4022224774,
+      264347078,
+      604807628,
+      770255983,
+      1249150122,
+      1555081692,
+      1996064986,
+      2554220882,
+      2821834349,
+      2952996808,
+      3210313671,
+      3336571891,
+      3584528711,
+      113926993,
+      338241895,
+      666307205,
+      773529912,
+      1294757372,
+      1396182291,
+      1695183700,
+      1986661051,
+      2177026350,
+      2456956037,
+      2730485921,
+      2820302411,
+      3259730800,
+      3345764771,
+      3516065817,
+      3600352804,
+      4094571909,
+      275423344,
+      430227734,
+      506948616,
+      659060556,
+      883997877,
+      958139571,
+      1322822218,
+      1537002063,
+      1747873779,
+      1955562222,
+      2024104815,
+      2227730452,
+      2361852424,
+      2428436474,
+      2756734187,
+      3204031479,
+      3329325298
+    ];
+    let H = [1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225];
+    const bytes = new TextEncoder().encode(str);
+    const bitLen = bytes.length * 8;
+    const padded = new Uint8Array((bytes.length + 8 >> 6) + 1 << 6);
+    padded.set(bytes);
+    padded[bytes.length] = 128;
+    const dv = new DataView(padded.buffer);
+    dv.setUint32(padded.length - 8, Math.floor(bitLen / 4294967296));
+    dv.setUint32(padded.length - 4, bitLen >>> 0);
+    const w = new Int32Array(64);
+    const rotr = (x, n) => x >>> n | x << 32 - n;
+    for (let off = 0; off < padded.length; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ w[i - 15] >>> 3;
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ w[i - 2] >>> 10;
+        w[i] = w[i - 16] + s0 + w[i - 7] + s1 | 0;
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = e & f ^ ~e & g;
+        const t1 = h + S1 + ch + K[i] + w[i] | 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const mj = a & b ^ a & c ^ b & c;
+        const t2 = S0 + mj | 0;
+        h = g;
+        g = f;
+        f = e;
+        e = d + t1 | 0;
+        d = c;
+        c = b;
+        b = a;
+        a = t1 + t2 | 0;
+      }
+      H = [H[0] + a | 0, H[1] + b | 0, H[2] + c | 0, H[3] + d | 0, H[4] + e | 0, H[5] + f | 0, H[6] + g | 0, H[7] + h | 0];
+    }
+    return H.map((x) => (x >>> 0).toString(16).padStart(8, "0")).join("");
+  }
+  async function bsSha256HexAsync(str) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  var BS_ENC_ITER_V1 = 25e4;
+  var BS_ENC_MIN_ITER = 1e5;
+  var BS_ENC_MAX_ITER = 1e7;
+  function _b64d(str) {
+    const s = atob(str);
+    const u = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    return u;
+  }
+  async function _deriveKey(passphrase2, salt, iterations) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(passphrase2), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+      base,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  }
+  function _sealAad(envelope) {
+    const header = Object.assign({}, envelope);
+    delete header.ciphertext;
+    return new TextEncoder().encode(bsCanonical(header));
+  }
+  async function bsDecryptSeal(envelope, passphrase2) {
+    if (!envelope || envelope.format !== "BS-ENCRYPTED-SEAL") throw new Error("Not an encrypted seal");
+    const version = envelope.encVersion == null ? 1 : envelope.encVersion;
+    if (version !== 1 && version !== 2) throw new Error("Unsupported encrypted-seal version: " + version);
+    const kdf = envelope.kdf || {}, cipher = envelope.cipher || {};
+    if (kdf.name && kdf.name !== "PBKDF2" || kdf.hash && kdf.hash !== "SHA-256" || cipher.name && cipher.name !== "AES-GCM") {
+      throw new Error("Unsupported encryption settings");
+    }
+    const iterations = kdf.iterations == null && version === 1 ? BS_ENC_ITER_V1 : kdf.iterations;
+    if (!Number.isInteger(iterations) || iterations < BS_ENC_MIN_ITER || iterations > BS_ENC_MAX_ITER) {
+      throw new Error("Unsupported key-derivation settings");
+    }
+    const salt = _b64d(kdf.salt);
+    const iv = _b64d(cipher.iv);
+    const key = await _deriveKey(passphrase2, salt, iterations);
+    const params = { name: "AES-GCM", iv };
+    if (version >= 2) params.additionalData = _sealAad(envelope);
+    const pt = await crypto.subtle.decrypt(params, key, _b64d(envelope.ciphertext));
+    return new TextDecoder().decode(pt);
+  }
+  function _v2Body(en) {
+    const b = { v: 2, seq: en.seq, id: en.id, timestamp: en.timestamp, actor: en.actor, action: en.action, detail: en.detail, prev: en.prev };
+    if (en.data !== void 0) b.data = en.data;
+    return b;
+  }
+  function bsEntryHash(en) {
+    if (en && en.v === 2) return bsSha256HexSync(bsCanonical(_v2Body(en)));
+    return bsSha256HexSync(bsCanonical({ id: en.id, timestamp: en.timestamp, action: en.action, detail: en.detail, prev: en.prev }));
+  }
+  var BS_CHAIN_EPOCH = "2026-09-07T00:00:00.000Z";
+  var BS_CHAIN_EPOCH_MS = Date.parse(BS_CHAIN_EPOCH);
+  function bsIsLegacyEntry(en) {
+    const t2 = Date.parse(en && en.timestamp);
+    return !!en && !en.hash && Number.isFinite(t2) && t2 < BS_CHAIN_EPOCH_MS;
+  }
+  var BS_PRUNE_KEEP = 500;
+  function bsVerifyChain(entries, anchor, pruned) {
+    const base = Number.isInteger(pruned) && pruned > 0 ? pruned : 0;
+    const seq = base + entries.length;
+    let legacy = 0, i = 0;
+    while (i < entries.length && !entries[i].hash) {
+      if (!bsIsLegacyEntry(entries[i])) return { ok: false, checked: 0, legacy, head: null, break: i, seq };
+      legacy++;
+      i++;
+    }
+    const fromAnchor = legacy === 0 && !!anchor;
+    if (fromAnchor && entries.length < BS_PRUNE_KEEP) return { ok: false, checked: 0, legacy, head: null, break: 0, seq };
+    let prevExpected = fromAnchor ? anchor : "GENESIS";
+    let head = null, checked = 0, v2 = false;
+    for (; i < entries.length; i++) {
+      const en = entries[i];
+      const fail = { ok: false, checked, legacy, head, break: i, seq };
+      if (!en.hash) return fail;
+      if (en.v !== void 0 && en.v !== 2) return fail;
+      if (en.v === 2) {
+        if (en.seq !== base + i + 1) return fail;
+        v2 = true;
+      } else if (v2) return fail;
+      if (en.prev !== prevExpected) return fail;
+      if (bsEntryHash(en) !== en.hash) return fail;
+      prevExpected = en.hash;
+      head = en.hash;
+      checked++;
+    }
+    return { ok: true, checked, legacy, head, break: null, seq };
+  }
+  var BS_SIG_ALG = "ECDSA-P256-SHA256";
+  var BS_CHECKPOINT_PURPOSE = "furgaris-checkpoint-v1";
+  var BS_SEAL_SIGN_PURPOSE = "furgaris-seal-v1";
+  var BS_WORKSPACE_ID = "__workspace";
+  var HEX64 = /^[0-9a-f]{64}$/;
+  var B64 = /^[A-Za-z0-9+/]+={0,2}$/;
+  function bsCheckpointMessage({ caseId, seq, head, signedAt }) {
+    return bsCanonical({ purpose: BS_CHECKPOINT_PURPOSE, caseId, seq, head, signedAt });
+  }
+  function bsSealSignMessage(manifestHash) {
+    return bsCanonical({ purpose: BS_SEAL_SIGN_PURPOSE, manifestHash });
+  }
+  function bsIsCheckpoint(cp) {
+    return !!cp && typeof cp === "object" && !Array.isArray(cp) && cp.v === 1 && typeof cp.caseId === "string" && cp.caseId.length > 0 && cp.caseId.length <= 200 && Number.isInteger(cp.seq) && cp.seq >= 1 && typeof cp.head === "string" && HEX64.test(cp.head) && typeof cp.signedAt === "string" && cp.signedAt.length <= 40 && cp.alg === BS_SIG_ALG && typeof cp.publicKey === "string" && cp.publicKey.length <= 400 && B64.test(cp.publicKey) && typeof cp.sig === "string" && cp.sig.length <= 200 && B64.test(cp.sig);
+  }
+  async function bsVerifySignature(publicKeyB64, message, sigB64) {
+    try {
+      const key = await crypto.subtle.importKey("spki", _b64d(publicKeyB64), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+      return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, _b64d(sigB64), new TextEncoder().encode(message));
+    } catch (_) {
+      return false;
+    }
+  }
+  async function bsKeyFingerprint(publicKeyB64) {
+    const buf = await crypto.subtle.digest("SHA-256", _b64d(publicKeyB64));
+    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  function bsFormatFingerprint(hex) {
+    return String(hex || "").toUpperCase().match(/.{1,4}/g)?.join(" ") || "";
+  }
+  async function bsVerifyAuditLog({ caseId, entries, anchor, pruned, checkpoint }) {
+    const chain = bsVerifyChain(entries, anchor, pruned);
+    const base = Number.isInteger(pruned) && pruned > 0 ? pruned : 0;
+    const signature = { status: "none", signedThrough: 0, unsigned: chain.seq, keyFingerprint: null };
+    if (checkpoint == null) return { chain, signature };
+    if (!bsIsCheckpoint(checkpoint)) {
+      signature.status = "malformed";
+      return { chain, signature };
+    }
+    signature.keyFingerprint = await bsKeyFingerprint(checkpoint.publicKey);
+    if (checkpoint.caseId !== caseId) signature.status = "wrong-case";
+    else if (checkpoint.seq > chain.seq) signature.status = "beyond";
+    else if (checkpoint.seq <= base || (entries[checkpoint.seq - base - 1] || {}).hash !== checkpoint.head) signature.status = "mismatch";
+    else if (!await bsVerifySignature(checkpoint.publicKey, bsCheckpointMessage(checkpoint), checkpoint.sig)) signature.status = "bad-signature";
+    else {
+      signature.status = "ok";
+      signature.signedThrough = checkpoint.seq;
+      signature.unsigned = chain.seq - checkpoint.seq;
+    }
+    return { chain, signature };
+  }
+  function bsCustodyCheck(caseObj, entries) {
+    const chained = /* @__PURE__ */ new Map();
+    let firstV2 = null;
+    for (const en of entries || []) {
+      if (!en || en.v !== 2) continue;
+      if (firstV2 == null) firstV2 = Date.parse(en.timestamp);
+      const d = en.data;
+      if (en.action === "CUSTODY" && d && d.custody && typeof d.custody.id === "string") chained.set(d.custody.id, d);
+    }
+    const out = { events: 0, inChain: 0, legacy: 0, missing: [], changed: [], removed: [] };
+    const seen = /* @__PURE__ */ new Set();
+    for (const ev of caseObj && Array.isArray(caseObj.evidence) ? caseObj.evidence : []) {
+      for (const cu of ev && Array.isArray(ev.custody) ? ev.custody : []) {
+        out.events++;
+        const ref = { evidenceId: ev.id, custodyId: cu && cu.id };
+        const d = cu && chained.get(cu.id);
+        if (d) {
+          seen.add(cu.id);
+          if (d.evidenceId === ev.id && bsCanonical(d.custody) === bsCanonical(cu)) out.inChain++;
+          else out.changed.push(ref);
+        } else if (firstV2 == null || !(Date.parse(cu && cu.at) >= firstV2)) out.legacy++;
+        else out.missing.push(ref);
+      }
+    }
+    for (const [id, d] of chained) if (!seen.has(id)) out.removed.push({ evidenceId: d.evidenceId, custodyId: id });
+    return out;
+  }
+
+  // src/cases/tsp.js
+  function derNode(buf, off, end = buf.length) {
+    if (off + 2 > end) throw new Error("DER: truncated");
+    const tag = buf[off];
+    let tagNum = tag & 31, p = off + 1;
+    if (tagNum === 31) {
+      tagNum = 0;
+      let b;
+      do {
+        if (p >= end) throw new Error("DER: truncated");
+        b = buf[p++];
+        tagNum = tagNum * 128 + (b & 127);
+      } while (b & 128);
+    }
+    if (p >= end) throw new Error("DER: truncated");
+    let len = buf[p++];
+    if (len === 128) throw new Error("DER: indefinite length");
+    if (len & 128) {
+      const n = len & 127;
+      if (n > 4 || p + n > end) throw new Error("DER: bad length");
+      len = 0;
+      for (let i = 0; i < n; i++) len = len * 256 + buf[p++];
+    }
+    if (p + len > end) throw new Error("DER: truncated");
+    return { tag, cls: tag >> 6, constructed: !!(tag & 32), tagNum, start: off, valStart: p, end: p + len };
+  }
+  function kids(buf, node) {
+    const out = [];
+    for (let p = node.valStart; p < node.end; ) {
+      const k = derNode(buf, p, node.end);
+      out.push(k);
+      p = k.end;
+    }
+    return out;
+  }
+  function expect(node, tag, what) {
+    if (!node || node.tag !== tag) throw new Error("DER: expected " + what);
+    return node;
+  }
+  var tlvBytes = (buf, n) => buf.subarray(n.start, n.end);
+  var valBytes = (buf, n) => buf.subarray(n.valStart, n.end);
+  var toHex = (u) => Array.from(u, (b) => b.toString(16).padStart(2, "0")).join("");
+  var sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  function oidOf(buf, n) {
+    expect(n, 6, "OID");
+    const v = valBytes(buf, n), parts = [];
+    let acc = 0;
+    for (const b of v) {
+      acc = acc * 128 + (b & 127);
+      if (!(b & 128)) {
+        parts.push(acc);
+        acc = 0;
+      }
+    }
+    const first = parts.shift();
+    const a = first < 80 ? Math.floor(first / 40) : 2;
+    return [a, first - 40 * a, ...parts].join(".");
+  }
+  function intHex(buf, n) {
+    expect(n, 2, "INTEGER");
+    return normHex(toHex(valBytes(buf, n)));
+  }
+  function normHex(h) {
+    return String(h).toLowerCase().replace(/^(00)+(?=..)/, "");
+  }
+  function intSmall(buf, n) {
+    expect(n, 2, "INTEGER");
+    let v = 0;
+    for (const b of valBytes(buf, n)) v = v * 256 + b;
+    return v;
+  }
+  function timeOf(buf, n) {
+    const s = new TextDecoder().decode(valBytes(buf, n));
+    let m;
+    if (n.tag === 24 && (m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?:\.(\d+))?Z$/.exec(s))) {
+      return `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}${m[7] ? "." + m[7] : ""}Z`;
+    }
+    if (n.tag === 23 && (m = /^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})Z$/.exec(s))) {
+      return `${Number(m[1]) < 50 ? "20" : "19"}${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}Z`;
+    }
+    throw new Error("DER: bad time");
+  }
+  function stringOf(buf, n) {
+    const v = valBytes(buf, n);
+    if (n.tag === 30) {
+      let s = "";
+      for (let i = 0; i + 1 < v.length; i += 2) s += String.fromCharCode(v[i] << 8 | v[i + 1]);
+      return s;
+    }
+    return new TextDecoder().decode(v);
+  }
+  var NAME_ATTRS = { "2.5.4.3": "CN", "2.5.4.6": "C", "2.5.4.7": "L", "2.5.4.8": "ST", "2.5.4.10": "O", "2.5.4.11": "OU", "1.2.840.113549.1.9.1": "emailAddress" };
+  function nameOf(buf, n) {
+    const out = [];
+    for (const rdn of kids(buf, expect(n, 48, "Name"))) {
+      for (const atv of kids(buf, rdn)) {
+        const [t2, v] = kids(buf, atv);
+        const oid = oidOf(buf, t2);
+        out.push((NAME_ATTRS[oid] || oid) + "=" + stringOf(buf, v));
+      }
+    }
+    return out.join(", ");
+  }
+  function cat(...arrs) {
+    const out = new Uint8Array(arrs.reduce((a, b) => a + b.length, 0));
+    let o = 0;
+    for (const a of arrs) {
+      out.set(a, o);
+      o += a.length;
+    }
+    return out;
+  }
+  function tlv(tag, ...parts) {
+    const body = cat(...parts);
+    const n = body.length, len = [];
+    if (n < 128) len.push(n);
+    else {
+      for (let x = n; x > 0; x = Math.floor(x / 256)) len.unshift(x & 255);
+      len.unshift(128 | len.length);
+    }
+    return cat(Uint8Array.of(tag), Uint8Array.from(len), body);
+  }
+  var OID = {
+    sha1: "1.3.14.3.2.26",
+    sha256: "2.16.840.1.101.3.4.2.1",
+    sha384: "2.16.840.1.101.3.4.2.2",
+    sha512: "2.16.840.1.101.3.4.2.3",
+    rsa: "1.2.840.113549.1.1.1",
+    pss: "1.2.840.113549.1.1.10",
+    mgf1: "1.2.840.113549.1.1.8",
+    ecPublicKey: "1.2.840.10045.2.1",
+    signedData: "1.2.840.113549.1.7.2",
+    tstInfo: "1.2.840.113549.1.9.16.1.4",
+    contentType: "1.2.840.113549.1.9.3",
+    messageDigest: "1.2.840.113549.1.9.4",
+    signingCert: "1.2.840.113549.1.9.16.2.12",
+    signingCertV2: "1.2.840.113549.1.9.16.2.47",
+    ski: "2.5.29.14",
+    eku: "2.5.29.37",
+    timeStamping: "1.3.6.1.5.5.7.3.8"
+  };
+  var HASH = { [OID.sha1]: "SHA-1", [OID.sha256]: "SHA-256", [OID.sha384]: "SHA-384", [OID.sha512]: "SHA-512" };
+  var RSA_SIG = { "1.2.840.113549.1.1.5": "SHA-1", "1.2.840.113549.1.1.11": "SHA-256", "1.2.840.113549.1.1.12": "SHA-384", "1.2.840.113549.1.1.13": "SHA-512" };
+  var ECDSA_SIG = { "1.2.840.10045.4.1": "SHA-1", "1.2.840.10045.4.3.2": "SHA-256", "1.2.840.10045.4.3.3": "SHA-384", "1.2.840.10045.4.3.4": "SHA-512" };
+  var CURVES = { "1.2.840.10045.3.1.7": ["P-256", 32], "1.3.132.0.34": ["P-384", 48], "1.3.132.0.35": ["P-521", 66] };
+  var SHA256_ALG = tlv(48, tlv(6, Uint8Array.of(96, 134, 72, 1, 101, 3, 4, 2, 1)), Uint8Array.of(5, 0));
+  async function digest(hashName, bytes) {
+    return new Uint8Array(await crypto.subtle.digest(hashName, bytes));
+  }
+  function readCert(buf, node) {
+    const [tbs] = kids(buf, expect(node, 48, "Certificate"));
+    const f = kids(buf, expect(tbs, 48, "TBSCertificate"));
+    let i = f[0].tag === 160 ? 1 : 0;
+    const serial = intHex(buf, f[i]);
+    const issuer = f[i + 2], validity = f[i + 3], subject = f[i + 4], spki = f[i + 5];
+    const [nb, na] = kids(buf, validity);
+    const [spkiAlg] = kids(buf, expect(spki, 48, "SubjectPublicKeyInfo"));
+    const algKids = kids(buf, spkiAlg);
+    const cert = {
+      der: tlvBytes(buf, node),
+      serial,
+      issuerDer: tlvBytes(buf, issuer),
+      issuer: nameOf(buf, issuer),
+      subject: nameOf(buf, subject),
+      notBefore: timeOf(buf, nb),
+      notAfter: timeOf(buf, na),
+      spki: tlvBytes(buf, spki).slice(),
+      keyAlg: oidOf(buf, algKids[0]),
+      curve: algKids[1] && algKids[1].tag === 6 ? oidOf(buf, algKids[1]) : null,
+      ski: null,
+      timeStampingEku: false
+    };
+    for (const ext of f.slice(i + 6)) {
+      if (ext.tag !== 163) continue;
+      for (const e of kids(buf, kids(buf, ext)[0])) {
+        const parts = kids(buf, e);
+        const id = oidOf(buf, parts[0]);
+        const value = parts[parts.length - 1];
+        const inner = derNode(buf, value.valStart, value.end);
+        if (id === OID.ski) cert.ski = toHex(valBytes(buf, inner));
+        if (id === OID.eku) cert.timeStampingEku = kids(buf, inner).some((k) => oidOf(buf, k) === OID.timeStamping);
+      }
+    }
+    return cert;
+  }
+  function readAttrs(buf, node) {
+    const attrs = {};
+    for (const a of kids(buf, node)) {
+      const [t2, set] = kids(buf, a);
+      const id = oidOf(buf, t2);
+      const v = kids(buf, set)[0];
+      if (id === OID.contentType) attrs.contentType = oidOf(buf, v);
+      else if (id === OID.messageDigest) attrs.messageDigest = toHex(valBytes(buf, expect(v, 4, "messageDigest")));
+      else if (id === OID.signingCert || id === OID.signingCertV2) {
+        const first = kids(buf, kids(buf, v)[0])[0];
+        const parts = kids(buf, first);
+        let hashOid = id === OID.signingCert ? OID.sha1 : OID.sha256, hashNode = parts[0];
+        if (id === OID.signingCertV2 && parts[0].tag === 48) {
+          hashOid = oidOf(buf, kids(buf, parts[0])[0]);
+          hashNode = parts[1];
+        }
+        attrs.signingCert = { hash: HASH[hashOid] || hashOid, certHash: toHex(valBytes(buf, expect(hashNode, 4, "certHash"))) };
+      }
+    }
+    return attrs;
+  }
+  function tspReadToken(tokenBytes) {
+    const buf = Uint8Array.from(tokenBytes);
+    const ci = kids(buf, expect(derNode(buf, 0), 48, "ContentInfo"));
+    if (oidOf(buf, ci[0]) !== OID.signedData) throw new Error("Not a CMS SignedData");
+    const sd = kids(buf, expect(kids(buf, expect(ci[1], 160, "[0]"))[0], 48, "SignedData"));
+    const encap = kids(buf, expect(sd[2], 48, "EncapsulatedContentInfo"));
+    const eContentType = oidOf(buf, encap[0]);
+    const eContent = valBytes(buf, expect(kids(buf, expect(encap[1], 160, "eContent"))[0], 4, "eContent OCTET STRING")).slice();
+    const certs = [];
+    let signerSet = null;
+    for (const k of sd.slice(3)) {
+      if (k.tag === 160) for (const c of kids(buf, k)) {
+        if (c.tag === 48) certs.push(readCert(buf, c));
+      }
+      else if (k.tag === 49) signerSet = k;
+    }
+    const signers = signerSet ? kids(buf, signerSet) : [];
+    if (signers.length !== 1) throw new Error("Expected one signer, found " + signers.length);
+    const s = kids(buf, signers[0]);
+    const sid = s[1];
+    const signer = { sidIssuerDer: null, sidSerial: null, sidSki: null };
+    if (sid.tag === 48) {
+      const [iss, ser] = kids(buf, sid);
+      signer.sidIssuerDer = tlvBytes(buf, iss);
+      signer.sidSerial = intHex(buf, ser);
+    } else if (sid.tag === 128) signer.sidSki = toHex(valBytes(buf, sid));
+    signer.digestAlg = oidOf(buf, kids(buf, s[2])[0]);
+    let j = 3;
+    if (s[j].tag === 160) {
+      const der = tlvBytes(buf, s[j]).slice();
+      der[0] = 49;
+      signer.signedAttrsDer = der;
+      signer.attrs = readAttrs(buf, s[j]);
+      j++;
+    }
+    const sigAlg = kids(buf, s[j]);
+    signer.sigAlg = oidOf(buf, sigAlg[0]);
+    signer.sigParams = sigAlg[1] && sigAlg[1].tag === 48 ? { buf, node: sigAlg[1] } : null;
+    signer.signature = valBytes(buf, expect(s[j + 1], 4, "signature")).slice();
+    const tb = eContent;
+    const t2 = kids(tb, expect(derNode(tb, 0), 48, "TSTInfo"));
+    const mi = kids(tb, t2[2]);
+    const tst = {
+      version: intSmall(tb, t2[0]),
+      policy: oidOf(tb, t2[1]),
+      imprintAlg: oidOf(tb, kids(tb, mi[0])[0]),
+      imprint: toHex(valBytes(tb, mi[1])),
+      serial: intHex(tb, t2[3]),
+      genTime: timeOf(tb, expect(t2[4], 24, "genTime")),
+      nonce: null,
+      tsaName: null
+    };
+    for (const k of t2.slice(5)) {
+      if (k.tag === 2) tst.nonce = intHex(tb, k);
+      else if (k.tag === 160) {
+        const gn = kids(tb, k)[0];
+        if (gn && gn.tag === 164) tst.tsaName = nameOf(tb, kids(tb, gn)[0]);
+      }
+    }
+    return { eContentType, eContent, certs, signer, tst };
+  }
+  function ecdsaToP1363(der, size) {
+    const [r, s] = kids(der, expect(derNode(der, 0), 48, "ECDSA signature"));
+    const fix = (v) => {
+      let b = valBytes(der, v);
+      while (b.length > size && b[0] === 0) b = b.subarray(1);
+      if (b.length > size) throw new Error("bad ECDSA");
+      return cat(new Uint8Array(size - b.length), b);
+    };
+    return cat(fix(r), fix(s));
+  }
+  function pssParams(p, fallbackHash) {
+    let hash = "SHA-1", saltLength = 20;
+    if (p) for (const k of kids(p.buf, p.node)) {
+      const inner = kids(p.buf, k)[0];
+      if (k.tag === 160) hash = HASH[oidOf(p.buf, kids(p.buf, inner)[0])];
+      else if (k.tag === 162) saltLength = intSmall(p.buf, inner);
+    }
+    return { hash: hash || fallbackHash, saltLength };
+  }
+  async function verifySignature(signer, cert) {
+    const h = HASH[signer.digestAlg];
+    let importAlg, verifyAlg, sig = signer.signature;
+    if (signer.sigAlg === OID.rsa || RSA_SIG[signer.sigAlg]) {
+      const hash = RSA_SIG[signer.sigAlg] || h;
+      importAlg = { name: "RSASSA-PKCS1-v1_5", hash };
+      verifyAlg = { name: "RSASSA-PKCS1-v1_5" };
+    } else if (signer.sigAlg === OID.pss) {
+      const p = pssParams(signer.sigParams, h);
+      importAlg = { name: "RSA-PSS", hash: p.hash };
+      verifyAlg = { name: "RSA-PSS", saltLength: p.saltLength };
+    } else if (signer.sigAlg === OID.ecPublicKey || ECDSA_SIG[signer.sigAlg]) {
+      const curve = CURVES[cert.curve];
+      if (!curve) return null;
+      importAlg = { name: "ECDSA", namedCurve: curve[0] };
+      verifyAlg = { name: "ECDSA", hash: ECDSA_SIG[signer.sigAlg] || h };
+      sig = ecdsaToP1363(sig, curve[1]);
+    } else return null;
+    if (!(importAlg.hash || verifyAlg.hash)) return null;
+    const key = await crypto.subtle.importKey("spki", cert.spki, importAlg, false, ["verify"]);
+    return crypto.subtle.verify(verifyAlg, key, sig, signer.signedAttrsDer);
+  }
+  async function tspVerifyToken(tokenBytes, { imprintHex, nonceHex } = {}) {
+    const out = { ok: false, imprintOk: false, nonceOk: null, signatureOk: false, certBound: false, genTime: null, serial: null, policy: null, tsaName: null, signer: null, problems: [] };
+    let tok;
+    try {
+      tok = tspReadToken(tokenBytes);
+    } catch (e) {
+      out.problems.push("malformed");
+      out.error = e.message;
+      return out;
+    }
+    const { tst, signer, certs } = tok;
+    Object.assign(out, { genTime: tst.genTime, serial: tst.serial, policy: tst.policy, tsaName: tst.tsaName });
+    if (tok.eContentType !== OID.tstInfo) out.problems.push("not-a-timestamp");
+    if (tst.imprintAlg !== OID.sha256) out.problems.push("imprint-algorithm");
+    out.imprintOk = tst.imprintAlg === OID.sha256 && imprintHex != null && tst.imprint === String(imprintHex).toLowerCase();
+    if (!out.imprintOk) out.problems.push("imprint-mismatch");
+    if (nonceHex != null) {
+      out.nonceOk = tst.nonce != null && tst.nonce === normHex(nonceHex);
+      if (!out.nonceOk) out.problems.push("nonce-mismatch");
+    }
+    const cert = certs.find((c) => signer.sidSki ? c.ski === signer.sidSki : signer.sidIssuerDer && sameBytes(c.issuerDer, signer.sidIssuerDer) && c.serial === signer.sidSerial);
+    if (!cert) {
+      out.problems.push("no-signer-certificate");
+      return out;
+    }
+    const certSha256 = toHex(await digest("SHA-256", cert.der));
+    const t2 = Date.parse(tst.genTime);
+    out.signer = {
+      subject: cert.subject,
+      issuer: cert.issuer,
+      serial: cert.serial,
+      sha256: certSha256,
+      notBefore: cert.notBefore,
+      notAfter: cert.notAfter,
+      timeStampingEku: cert.timeStampingEku,
+      validAtGenTime: t2 >= Date.parse(cert.notBefore) && t2 <= Date.parse(cert.notAfter)
+    };
+    if (!cert.timeStampingEku) out.problems.push("certificate-not-for-timestamping");
+    if (!out.signer.validAtGenTime) out.problems.push("certificate-not-valid-at-time");
+    const hashName = HASH[signer.digestAlg];
+    if (!signer.signedAttrsDer || !signer.attrs) {
+      out.problems.push("no-signed-attributes");
+      return out;
+    }
+    if (!hashName) {
+      out.problems.push("unsupported-algorithm");
+      return out;
+    }
+    if (signer.attrs.contentType !== OID.tstInfo) out.problems.push("content-type");
+    const md = toHex(await digest(hashName, tok.eContent));
+    const mdOk = signer.attrs.messageDigest === md;
+    if (!mdOk) out.problems.push("message-digest-mismatch");
+    const sc = signer.attrs.signingCert;
+    if (!sc) out.problems.push("signing-certificate-missing");
+    else if (!Object.values(HASH).includes(sc.hash)) out.problems.push("unsupported-algorithm");
+    else {
+      out.certBound = toHex(await digest(sc.hash, cert.der)) === sc.certHash;
+      if (!out.certBound) out.problems.push("signing-certificate-mismatch");
+    }
+    let sigOk = null;
+    try {
+      sigOk = await verifySignature(signer, cert);
+    } catch (_) {
+      sigOk = false;
+    }
+    if (sigOk === null) out.problems.push("unsupported-algorithm");
+    else if (!sigOk) out.problems.push("signature-invalid");
+    out.signatureOk = sigOk === true && mdOk && signer.attrs.contentType === OID.tstInfo && out.certBound;
+    out.ok = out.imprintOk && out.signatureOk && out.nonceOk !== false && tok.eContentType === OID.tstInfo;
+    return out;
+  }
+  function tspOpensslCommand(file, imprintHex, caFile = "tsa-ca.pem") {
+    return `openssl ts -verify -token_in -in "${file}" -digest ${imprintHex} -sha256 -CAfile "${caFile}"`;
+  }
+  function tspFromB64(str) {
+    const s = atob(str);
+    const u = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    return u;
+  }
+
+  // src/verifier/verify.js
+  var HEX642 = /^[0-9a-f]{64}$/;
+  var TS_SKEW_MS = 10 * 60 * 1e3;
+  function report(kind) {
+    const r = { kind, checks: [], facts: {}, tokens: [], verdict: "valid" };
+    r.add = (level, key, params) => {
+      r.checks.push({ level, key, params: params || {} });
+    };
+    return r;
+  }
+  function finish(r) {
+    const levels = r.checks.map((c) => c.level);
+    r.verdict = levels.includes("bad") ? "invalid" : levels.includes("warn") ? "warnings" : "valid";
+    delete r.add;
+    return r;
+  }
+  var normHex2 = (s) => String(s || "").toLowerCase().replace(/[^0-9a-f]/g, "");
+  async function verifyText(text2, opts = {}) {
+    let obj;
+    try {
+      obj = JSON.parse(text2);
+    } catch (_) {
+      const r = report("unknown");
+      r.add("bad", "v_not_json");
+      return finish(r);
+    }
+    return verifyObject(obj, opts);
+  }
+  async function verifyObject(obj, opts = {}) {
+    if (obj && obj.format === "BS-ENCRYPTED-SEAL") {
+      if (!opts.passphrase) {
+        const r3 = report("encrypted-seal");
+        r3.needsPassphrase = true;
+        r3.facts = { caseRef: obj.meta && obj.meta.caseRef, exportedAt: obj.meta && obj.meta.exportedAt, appVersion: obj.meta && obj.meta.appVersion };
+        return finish(r3);
+      }
+      let inner;
+      try {
+        inner = JSON.parse(await bsDecryptSeal(obj, String(opts.passphrase).trim()));
+      } catch (_) {
+        const r3 = report("encrypted-seal");
+        r3.needsPassphrase = true;
+        r3.add("bad", "v_wrong_passphrase");
+        return finish(r3);
+      }
+      const r2 = await verifySeal(inner, opts);
+      r2.kind = "encrypted-seal";
+      r2.checks.unshift({ level: "ok", key: "v_decrypted", params: { v: obj.encVersion || 1 } });
+      if (obj.meta && inner.manifest && obj.meta.caseRef !== inner.manifest.caseRef) r2.checks.push({ level: "bad", key: "v_enc_meta_mismatch", params: {} });
+      return finish(r2);
+    }
+    if (obj && obj.format === "BS-SEALED-CASE") return finish(await verifySeal(obj, opts));
+    if (obj && obj.format === "FURGARIS-AUDIT-LOG") return finish(await verifyAuditLogFile(obj, opts));
+    const r = report("unknown");
+    r.add("bad", "v_unknown_format");
+    return finish(r);
+  }
+  async function verifySeal(seal, opts) {
+    const r = report("sealed-case");
+    const m = seal.manifest || {};
+    const c = seal.case || {};
+    const logs = seal.logs || {};
+    const entries = Array.isArray(logs.entries) ? logs.entries : [];
+    r.facts = {
+      caseRef: m.caseRef || "",
+      title: m.title || "",
+      caseId: m.caseId || "",
+      exportedAt: seal.exportedAt || "",
+      appVersion: seal.appVersion || "",
+      sealVersion: seal.sealVersion,
+      manifestHash: seal.manifestHash || "",
+      entries: entries.length
+    };
+    if (seal.sealVersion !== 1 && seal.sealVersion !== 2) {
+      r.add("bad", "v_seal_version", { v: seal.sealVersion });
+      return r;
+    }
+    r.add("info", "v_seal_kind", { v: seal.sealVersion });
+    const payloadHash = await bsSha256HexAsync(bsCanonical(c));
+    const logsHash = await bsSha256HexAsync(bsCanonical(logs));
+    const manifestHash = await bsSha256HexAsync(bsCanonical(m));
+    r.add(payloadHash === m.payloadHash ? "ok" : "bad", payloadHash === m.payloadHash ? "v_payload_ok" : "v_payload_bad");
+    r.add(logsHash === m.logsHash ? "ok" : "bad", logsHash === m.logsHash ? "v_logs_ok" : "v_logs_bad");
+    r.add(manifestHash === seal.manifestHash ? "ok" : "bad", manifestHash === seal.manifestHash ? "v_manifest_ok" : "v_manifest_bad", { h: manifestHash });
+    if (m.caseId !== c.id) r.add("bad", "v_case_id_bad");
+    if (seal.sealVersion === 2 && m.exportedAt !== seal.exportedAt) r.add("bad", "v_exported_at_bad");
+    const evById = new Map((Array.isArray(c.evidence) ? c.evidence : []).map((ev) => [ev.id, ev]));
+    const evList = Array.isArray(m.evidence) ? m.evidence : [];
+    const evBad = evList.filter((e) => {
+      const ev = evById.get(e.id);
+      return !ev || (ev.fileSha256 || ev.hash || null) !== (e.sha256 || null);
+    }).length;
+    if (evList.length || evById.size) r.add(evBad || evList.length !== evById.size ? "bad" : "ok", evBad || evList.length !== evById.size ? "v_evidence_bad" : "v_evidence_ok", { n: evList.length });
+    const audit = await bsVerifyAuditLog({ caseId: c.id, entries, anchor: logs.anchor || null, pruned: logs.pruned || 0, checkpoint: logs.checkpoint || null });
+    chainChecks(r, audit, entries.length);
+    const claimed = m.auditChain || {};
+    if (claimed.valid === true && !audit.chain.ok) r.add("bad", "v_chain_claim_bad");
+    if (audit.chain.ok && claimed.head !== void 0 && claimed.head !== audit.chain.head) r.add("bad", "v_chain_head_bad");
+    const cpKey = audit.signature.keyFingerprint;
+    let sealKey = null;
+    if (seal.sealVersion === 2) {
+      const s = seal.signature;
+      if (!s) r.add("warn", "v_sig_none");
+      else if (s.alg !== BS_SIG_ALG || typeof s.publicKey !== "string" || typeof s.value !== "string") r.add("bad", "v_sig_malformed");
+      else {
+        sealKey = await bsKeyFingerprint(s.publicKey);
+        const good = await bsVerifySignature(s.publicKey, bsSealSignMessage(seal.manifestHash), s.value);
+        if (s.keyFingerprint && s.keyFingerprint !== sealKey) r.add("bad", "v_sig_fp_mismatch");
+        r.add(good ? "ok" : "bad", good ? "v_sig_ok" : "v_sig_bad", { fp: sealKey });
+        if (good && cpKey && cpKey !== sealKey) r.add("warn", "v_sig_keys_differ", { a: sealKey, b: cpKey });
+      }
+    } else r.add("warn", "v_v1_unsigned");
+    r.facts.keyFingerprint = sealKey || cpKey || null;
+    const ts = seal.timestamp;
+    if (seal.sealVersion === 2) {
+      if (!ts) r.add("info", "v_ts_off");
+      else if (ts.error) r.add("warn", "v_ts_failed", { code: ts.error, tsa: ts.tsa || "" });
+      else await tokenChecks(r, ts.token, seal.manifestHash, { tsa: ts.tsa, kind: "seal", name: (m.caseRef || "seal").replace(/[^a-zA-Z0-9_-]+/g, "-") + "_seal.tst", near: seal.exportedAt });
+    }
+    const base = logs.anchor ? logs.pruned || 0 : 0;
+    for (const [i, t2] of (Array.isArray(logs.timestamps) ? logs.timestamps : []).entries()) {
+      const en = entries[t2.seq - base - 1];
+      if (!en || en.hash !== t2.head) {
+        r.add("bad", "v_closure_ts_head_bad", { n: t2.seq });
+        continue;
+      }
+      await tokenChecks(r, t2.token, t2.head, { tsa: t2.tsa, kind: "closure", n: t2.seq, name: (m.caseRef || "case").replace(/[^a-zA-Z0-9_-]+/g, "-") + "_closure_" + (i + 1) + ".tst" });
+    }
+    const cu = bsCustodyCheck(c, entries);
+    if (cu.events) {
+      const bad = cu.missing.length + cu.changed.length + cu.removed.length;
+      r.add(
+        bad ? "bad" : cu.legacy ? "warn" : "ok",
+        bad ? "v_custody_bad" : cu.legacy ? "v_custody_legacy" : "v_custody_ok",
+        { n: cu.events, ok: cu.inChain, legacy: cu.legacy, missing: cu.missing.length, changed: cu.changed.length, removed: cu.removed.length }
+      );
+    } else if (cu.removed.length) r.add("bad", "v_custody_bad", { n: 0, ok: 0, legacy: 0, missing: 0, changed: 0, removed: cu.removed.length });
+    expectedCheck(r, opts.expected, [seal.manifestHash, sealKey, cpKey]);
+    return r;
+  }
+  async function verifyAuditLogFile(log, opts) {
+    const r = report("audit-log");
+    const entries = Array.isArray(log.entries) ? log.entries : [];
+    r.facts = { scope: log.scope || "", exportedAt: log.exportedAt || "", appVersion: log.appVersion || "", entries: entries.length };
+    if (log.version !== 1 || log.logId !== BS_WORKSPACE_ID) {
+      r.add("bad", "v_unknown_format");
+      return r;
+    }
+    const audit = await bsVerifyAuditLog({ caseId: log.logId, entries, anchor: null, pruned: 0, checkpoint: log.checkpoint || null });
+    chainChecks(r, audit, entries.length);
+    r.facts.keyFingerprint = audit.signature.keyFingerprint;
+    expectedCheck(r, opts.expected, [audit.signature.keyFingerprint]);
+    return r;
+  }
+  function chainChecks(r, audit, n) {
+    const { chain, signature: sig } = audit;
+    if (!n) r.add("info", "v_chain_empty");
+    else if (chain.ok) r.add("ok", "v_chain_ok", { n: chain.checked });
+    else r.add("bad", "v_chain_bad", { n: chain.break + 1 });
+    if (chain.legacy) r.add("warn", "v_chain_legacy", { n: chain.legacy });
+    if (sig.status === "ok") {
+      r.add("ok", "v_cp_ok", { n: sig.signedThrough, fp: sig.keyFingerprint });
+      if (sig.unsigned) r.add("warn", "v_cp_tail", { n: sig.unsigned });
+    } else if (sig.status === "none") {
+      if (n) r.add("warn", "v_cp_none");
+    } else r.add("bad", "v_cp_" + sig.status.replace(/-/g, "_"), { fp: sig.keyFingerprint || "" });
+  }
+  async function tokenChecks(r, tokenB64, imprintHex, info) {
+    let bytes;
+    try {
+      bytes = tspFromB64(tokenB64);
+    } catch (_) {
+      r.add("bad", "v_ts_malformed", info);
+      return;
+    }
+    const v = await tspVerifyToken(bytes, { imprintHex });
+    const params = Object.assign({}, info, {
+      time: v.genTime || "",
+      tsaName: v.signer && v.signer.subject || v.tsaName || info.tsa || "",
+      issuer: v.signer && v.signer.issuer || "",
+      certSha256: v.signer && v.signer.sha256 || "",
+      problems: v.problems.join(", ")
+    });
+    if (v.ok) {
+      r.add("ok", info.kind === "closure" ? "v_closure_ts_ok" : "v_ts_ok", params);
+      const soft = v.problems.filter((p) => p === "certificate-not-for-timestamping" || p === "certificate-not-valid-at-time");
+      if (soft.length) r.add("warn", "v_ts_cert_warn", params);
+      if (info.near && v.genTime && Math.abs(Date.parse(v.genTime) - Date.parse(info.near)) > TS_SKEW_MS) r.add("warn", "v_ts_far", params);
+      r.add("info", "v_ts_chain_note", params);
+      r.tokens.push({ name: info.name, b64: tokenB64, imprint: imprintHex });
+      if (info.kind === "seal") r.facts.trustedTime = v.genTime;
+    } else r.add("bad", info.kind === "closure" ? "v_closure_ts_bad" : "v_ts_bad", params);
+  }
+  function expectedCheck(r, expected, candidates) {
+    const want = normHex2(expected);
+    if (!want) return;
+    if (!HEX642.test(want)) {
+      r.add("bad", "v_expected_format");
+      return;
+    }
+    const hit = candidates.filter(Boolean).includes(want);
+    r.add(hit ? "ok" : "bad", hit ? "v_expected_ok" : "v_expected_bad", { h: want });
+  }
+
+  // src/verifier/main.js
+  var $ = (id) => document.getElementById(id);
+  var lang = (() => {
+    const l = String(navigator.language || "en").slice(0, 2).toLowerCase();
+    return LANGS.includes(l) ? l : "en";
+  })();
+  var text = null;
+  var passphrase = "";
+  var t = (k) => STRINGS[lang] && STRINGS[lang][k] || STRINGS.en[k] || k;
+  var show = (v) => /^[0-9a-f]{64}$/.test(String(v)) ? bsFormatFingerprint(v) : String(v == null ? "" : v);
+  var fill = (k, params) => t(k).replace(/\{(\w+)\}/g, (_, p) => show(params && params[p]));
+  function el(tag, cls, txt) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+  function staticTexts() {
+    document.documentElement.lang = lang;
+    $("vLang").value = lang;
+    document.title = t("title");
+    for (const [id, key] of [
+      ["vTitle", "title"],
+      ["vIntro", "intro"],
+      ["vChoose", "choose"],
+      ["vDropHint", "drop"],
+      ["vExpectedLabel", "expected_label"],
+      ["vPassLabel", "pass_label"],
+      ["vPassBtn", "pass_btn"],
+      ["vLangLabel", "lang_label"]
+    ]) $(id).textContent = t(key);
+    $("vExpected").placeholder = t("expected_ph");
+  }
+  async function run() {
+    if (text == null) return;
+    const r = await verifyText(text, { passphrase, expected: $("vExpected").value });
+    $("vPassForm").classList.toggle("hide", !r.needsPassphrase);
+    render(r);
+  }
+  function render(r) {
+    const out = $("vResult");
+    out.replaceChildren();
+    out.classList.remove("hide");
+    if (r.needsPassphrase && !r.checks.length) {
+      $("vPass").focus();
+      return;
+    }
+    out.appendChild(el("div", "kind", t(r.kind === "audit-log" ? "kind_log" : r.kind === "encrypted-seal" ? "kind_encrypted" : "kind_sealed")));
+    out.appendChild(el("div", "verdict " + r.verdict, t("verdict_" + r.verdict)));
+    const f = r.facts || {};
+    const rows = [
+      ["f_case", f.caseRef],
+      ["f_title", f.title],
+      ["f_scope", f.scope],
+      ["f_exported", f.exportedAt],
+      ["f_app", f.appVersion],
+      ["f_entries", f.entries],
+      ["f_key", f.keyFingerprint],
+      ["f_time", f.trustedTime],
+      ["f_manifest", f.manifestHash]
+    ];
+    const dl = el("dl", "facts");
+    for (const [k, v] of rows) if (v !== void 0 && v !== null && v !== "") {
+      dl.appendChild(el("dt", null, t(k)));
+      dl.appendChild(el("dd", /^f_(key|manifest)$/.test(k) ? "mono" : null, show(v)));
+    }
+    out.appendChild(dl);
+    out.appendChild(el("p", "note", t("compare_note")));
+    const ul = el("ul", "checks");
+    const icon = { ok: "✔", warn: "⚠", bad: "✖", info: "ℹ" };
+    for (const c of r.checks) {
+      const li = el("li", c.level);
+      li.appendChild(el("span", "ic", icon[c.level] || "•"));
+      li.appendChild(el("span", null, fill(c.key, c.params)));
+      ul.appendChild(li);
+    }
+    out.appendChild(ul);
+    if (r.tokens.length) {
+      const box = el("div", "tokens");
+      box.appendChild(el("h2", null, t("tokens_title")));
+      box.appendChild(el("p", "note", t("token_cmd")));
+      for (const tk of r.tokens) {
+        const d = el("div", "tok");
+        const b = el("button", "btn sec", t("token_dl") + ": " + tk.name);
+        b.type = "button";
+        b.addEventListener("click", () => {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([tspFromB64(tk.b64)], { type: "application/timestamp-reply" }));
+          a.download = tk.name;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4e3);
+        });
+        d.appendChild(b);
+        d.appendChild(el("code", null, tspOpensslCommand(tk.name, tk.imprint, "cacert.pem")));
+        box.appendChild(d);
+      }
+      out.appendChild(box);
+    }
+  }
+  async function load(file) {
+    passphrase = "";
+    $("vPass").value = "";
+    try {
+      text = await file.text();
+    } catch (_) {
+      text = null;
+      $("vResult").textContent = t("reading_error");
+      return;
+    }
+    await run();
+  }
+  function setup() {
+    staticTexts();
+    $("vLang").addEventListener("change", () => {
+      lang = $("vLang").value;
+      staticTexts();
+      run();
+    });
+    $("vFile").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) load(f);
+    });
+    $("vExpected").addEventListener("input", () => run());
+    $("vPassForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      passphrase = $("vPass").value;
+      run();
+    });
+    const drop = $("vDrop");
+    drop.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      drop.classList.add("over");
+    });
+    drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", (e) => {
+      e.preventDefault();
+      drop.classList.remove("over");
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) load(f);
+    });
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("drop", (e) => e.preventDefault());
+  }
+  setup();
+})();
+</script>
+</body>
+</html>

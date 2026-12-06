@@ -6,6 +6,68 @@ This file is the only changelog. It is not part of the application file that is 
 
 Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older entries keep the names used at the time.
 
+## v5.22.0 — Encrypted cases, evidence that holds up, a network route of your own
+
+*6 December 2026*
+
+**Before you upgrade**
+
+- **Important:** The first start of 5.22 encrypts and converts the case database (each evidence file is now stored once). Versions before 5.22 cannot open the converted database, so going back to an older version is not supported. Before you upgrade, save your cases to a file in the version you have (**Save As…** or **Export JSON**) and keep that copy until you have checked your cases in 5.22.
+
+**Your data, encrypted (desktop app)**
+
+- **Security:** The case database is encrypted (AES-256-GCM). Its key is protected by your Windows account. A new **Security** button at the right of the top bar can add an **app passphrase**: Furgaris then asks for it at every start and locks itself after a period without use (15 minutes unless you change it). A **recovery key**, shown once, opens the cases on a new Windows account or computer.
+- **Security:** Case files (`.bsdata`) and JSON exports are encrypted with a passphrase of their own (at least 12 characters), so they stay protected in backups, cloud folders, USB drives and email. Plain files from earlier versions still open and keep saving plain; **Save As** makes an encrypted copy. Saving without encryption needs an explicit second step.
+- **Security:** The Investigation Log, Timeline Builder, Verification Workflow, URL Watchlist (with its copies of watched pages), the expert identity and the scratch Entity Canvas moved out of browser storage into the encrypted database. Only preferences (theme, language, menus, AI destinations) stay outside.
+- **Added:** Backups of encrypted case files: the newest 10 of each file, listed in **Security**. Restore one with **Open File**, then **Save As**.
+- **Added:** A save that fails is shown, with **Try again**.
+- **Changed:** Each evidence file is stored once, by its SHA-256, and a case file is rewritten only when something changed.
+
+**Evidence that holds up**
+
+- **Added:** Signed audit logs. The desktop app signs checkpoints of each case's audit log (ECDSA P-256), keeps a workspace log, and can record your name in every entry. **Security** shows the signing key's fingerprint, so a recipient can compare it.
+- **Added:** Trusted timestamps (RFC 3161) on sealed exports and when a case is closed. Only a SHA-256 hash is sent, to FreeTSA unless you choose another authority; it can be switched off in **Security**.
+- **Added:** `Furgaris_Verifier.html`, a single page that works offline and checks sealed case exports and audit logs. It is attached to each release.
+- **Security:** Audit log entries are never removed any more (only the newest 500 were kept), and a log whose hashes were removed or whose first entries were deleted no longer passes the check. The log records the full SHA-256 of each evidence file instead of its first 16 characters.
+- **Security:** Passphrase-protected sealed exports use 600,000 PBKDF2 iterations, and their header can no longer be changed unnoticed. Files from earlier versions still open.
+
+**Network and OPSEC (desktop app)**
+
+- **Security:** URL Watchlist, Website Analyzer and Script Analyzer no longer read pages through two public CORS proxies (allorigins.win, corsproxy.io), whose operators saw every address you checked and could change what came back. The desktop app fetches pages itself: in a separate session with no cookies or cache, with a plain browser identity, within size and time limits, and never from local or private network addresses. Each fetch records the final address, redirects, status, route and the SHA-256 of the bytes received; Website Analyzer puts that record in the note it saves to a case.
+- **Added:** A network route in **Security**: direct, SOCKS5 (for Tor; names are resolved by the proxy), an HTTP proxy, or the public proxies of earlier versions (only if you choose them, with a warning). A badge on the Security button shows the route, and **Test the connection** checks it when you click.
+- **Added:** **Opening links** in **Security**: in your default browser (as before), in an isolated window inside Furgaris (no cookies or accounts, no downloads, cleared when closed, on your network route), or copy only.
+- **Added:** **Check for updates** in **Security**. Only when you click, it asks GitHub for the newest release and shows the SHA-256 of each of its files. It installs nothing.
+- **Security:** Starting the app no longer contacts Google Fonts or cdnjs: the fonts and icons are built in.
+
+**AI**
+
+- **Security:** The Anthropic API key is kept by the desktop app, not the page: the page can set or clear it but never read it back. **Remember on this computer** keeps it protected by your Windows account; otherwise it is forgotten when the app closes.
+- **Security:** Cloud AI follows the case's TLP marking. A TLP:RED case is never sent to a cloud AI (use a local model); TLP:AMBER asks first and shows where the text goes and exactly what leaves. Each cloud send goes into the case's audit log (`AI_EGRESS`) with the SHA-256 of the exact text sent. Local models are never blocked.
+- **Added (Ask an AI):** **Stop** for a local model, and the request stops by itself after 10 minutes without an answer.
+- **Added (Ask an AI):** **Save as note**. With a case open, the answer goes into the case notes (tag *AI*) with the real values in place of the labels, marked as an AI draft, with where it was sent, the masking level, the date and your question.
+- **Added (Ask an AI):** Phone numbers and IBANs are masked at **Private data only** and **Full** (`PHONE-1`, `IBAN-1`). Phone numbers are recognised in international form, in the usual Spanish, US, UK and French layouts, and after a word such as Tel or Phone; an IBAN only when its check digits are valid.
+
+**Data protection (GDPR)**
+
+- **Added:** Optional data-protection fields in the case dialogs: purpose, lawful basis (Art. 6), special categories or criminal data (Art. 9 / 10), categories of data subjects, a review date, a DPIA reference and a legal hold. At start-up, cases past their review date and not on hold are listed; nothing is deleted automatically.
+- **Added:** A **Data protection** dialog: the record of processing activities (Art. 30) as CSV or JSON, a search of every case for one person (for access and erasure requests), and a wipe of the whole workspace that destroys the database key first. Cases past their review date can be exported sealed and deleted.
+
+**Desktop app**
+
+- **Changed:** Electron 44.11.6 → 45.6.1 (with Electron Forge 8 and Fuses 2 for the installer).
+- **Security:** Browser permissions are refused except clipboard writes, screen capture, file access and storage; camera and microphone requests are refused. DevTools and Reload are off in the installed app. Only one copy of the app runs at a time (two copies wrote to the same database).
+- **Security:** A stricter content security policy: the page's styles are pinned by hash, like its script, so injected styles and inline event handlers are refused. Downloaded HTML reports carry a policy that allows no script and no network.
+- **Security:** Values from API replies and from analysed content are now escaped inside attributes too, and links from API replies are checked before they become clickable.
+- **Changed:** Texts in the app and the user guide now describe where the API key is kept, how pages are fetched, and how the data is stored; more messages are translated into Catalan and Spanish.
+
+**Release files**
+
+- **Added:** Each release lists the SHA-256 of every file in `SHA256SUMS.txt` and includes a software bill of materials (`furgaris-<version>.cdx.json`, CycloneDX) and `Furgaris_Verifier.html`. The installer is still not code-signed: compare its SHA-256 before you run it.
+
+**Known limits:** The browser copy (`Furgaris.html` on a local web server) has none of the desktop protections: its cases are not encrypted, there is no Security button, pages go through the public proxies and the AI key is kept in the browser session. Script Analyzer's Docker Hub lookups still go out directly from the page, not through your network route. In direct mode the address is checked before the connection is made, and the connection looks the name up again. Masking does not catch names, street addresses, phone numbers in unusual layouts, bank account numbers that are not IBANs, or secrets shorter than 20 characters. AI Reports' own requests to a local model have no time limit.
+
+**Why:** Investigators hold personal data and evidence. A security review of Furgaris in November 2026 found that cases, case files and the API key could be read by anything with access to the computer or its backups, that page checks went through third parties, and that an audit log could be quietly shortened. 5.22 protects the data at rest, sends nothing unless you act, records what leaves, and makes the evidence trail checkable by someone else.
+
 ## v5.21.1 — Ask an AI, with masking
 
 *29 November 2026*
