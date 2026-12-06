@@ -12,7 +12,7 @@ Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older
 
 **CLI Toolbox**
 
-- **Fixed:** Setting up pipx failed on Windows: right after pipx is installed, `pipx ensurepath` is not found. The beginner's guide now gives `py -m pip install --user pipx`, then `py -m pipx ensurepath` on Windows, `brew install pipx` on Mac and `sudo apt install pipx` on Linux.
+- **Fixed:** Setting up pipx failed on Windows: right after pipx is installed, `pipx ensurepath` is not found. The beginner's guide now gives `py -m pip install --user pipx`, then `py -m pipx ensurepath` on Windows, `brew install pipx` on Mac and `sudo apt install pipx` on Linux. For the same reason, uv is installed on Windows with `py -m pipx install uv`; without it, the tools downloaded as a folder failed with "'uv' is not recognized".
 - **Fixed:** SpiderFoot, Recon-ng and theHarvester could not be installed with the commands shown: they are not on PyPI, or only as an empty placeholder. These three, Photon and Blackbird are now downloaded with `git clone` and run with `uv`, which sets up their Python libraries in an environment of their own. Blackbird points to its new repository.
 - **Fixed:** PhoneInfoga is installed from its release download (Windows, Linux) or with Homebrew (Mac); its card says the project is no longer maintained. Amass uses its version 5 commands (passive is the default; `-active` for active checks). ExifTool shows the right installer for each system (winget, Homebrew, apt).
 - **Fixed:** Maigret's card says it checks more than 10,000 sites (the top 500 unless you add `-a`); h8mail's `-bc` option and Holehe's last release (2022) are described correctly.
