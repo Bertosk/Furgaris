@@ -6,11 +6,17 @@ This file is the only changelog. It is not part of the application file that is 
 
 Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older entries keep the names used at the time.
 
-## Unreleased — fixes since v5.22.4
+## v5.22.5 — Privacy notice: every AI destination, in three languages
 
-*12 December 2026. In the files on this repository; the installer gets them with the next release.*
+*12 December 2026*
 
-- **Fixed:** The privacy notice shown at first start named only Anthropic for the AI features. It now also names Proton Lumo (Ask an AI copies the prompt and opens Lumo in your browser), says that a local model keeps everything on your computer and that you choose the masking in Ask an AI, and that a case marked TLP:RED never goes to a cloud AI.
+**Privacy notice**
+
+- **Fixed:** The notice shown at first start named only Anthropic for the AI features. It now also names Proton Lumo (Ask an AI copies the prompt and opens Lumo in your browser), says that a local model keeps everything on your computer and that you choose the masking in Ask an AI, and that a case marked TLP:RED never goes to a cloud AI.
+- **Fixed:** The notice was in English whatever language you chose. It is now in Catalan and Spanish too.
+
+**Web copy and repository**
+
 - **Fixed:** The web copy links a web app manifest, but `manifest.json` and `icon.svg` were missing from this repository, so the link answered 404. Both are here now.
 - **Added:** `tools/csp-hash.py`, the script section 1.4 of the user guide points to. `python tools/csp-hash.py --check Furgaris.html` checks the file's seal; without `--check` it renews the seal after you edit your own copy.
 

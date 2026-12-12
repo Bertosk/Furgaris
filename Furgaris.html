@@ -73,7 +73,7 @@
   -->
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'none';
-             script-src 'self' 'sha256-cLZE9g0xNpXjjLTp/bXi9ZcCMvTDzj+RpaNaacb1qTI=';
+             script-src 'self' 'sha256-TcthO+jQEY+sBHjuBAIkkqSIfOfjv+bisHIgfTOqLac=';
              style-src 'self' 'sha256-8oGwOidQTqLTSvc3pqWpRpVb+gb0W2TtUlLOOWW6S/Y=' 'sha256-X58rIUL32NrDBAago1WIn1+K+W2OXvzmP16LExNevws=' 'sha256-tep0IYiTPvuTfmBEhlL4xKcVV3LGQnoTT9NIKzrhYDg=';
              font-src data:;
              img-src 'self' data: blob: https://urlscan.io;
@@ -2665,47 +2665,47 @@
 
 <!-- ═══════════════════════════════════════════════════════════════
      PRIVACY & SECURITY NOTICE MODAL (SECURITY ENHANCEMENT)
-     Shows on first visit to establish trust and transparency
+     Shows on first visit to establish trust and transparency.
+     Texts: pm_* keys in src/i18n (en, ca, es); the English here is the
+     fallback shown before the dictionary is applied.
      ═══════════════════════════════════════════════════════════════ -->
 <div id="privacyModal" class="modal">
   <div class="privacy-modal-content card p-32">
     <div class="flex items-center gap-14 mb-22">
       <i class="fas fa-shield-alt fs-36 t-accent"></i>
-      <h2 class="pm-title t-accent ff-hud m-0 ls-2">PRIVACY & SECURITY</h2>
+      <h2 class="pm-title t-accent ff-hud m-0 ls-2" data-i18n="pm_title">PRIVACY &amp; SECURITY</h2>
     </div>
-    
+
     <div class="m-0 mt-20 mb-20 lh-18 t-text">
-      <p class="fs-15 fw-600 mb-18 t-bright">
-        Furgaris has no server of its own and collects nothing about you.
-      </p>
+      <p class="fs-15 fw-600 mb-18 t-bright" data-i18n="pm_lead">Furgaris has no server of its own and collects nothing about you.</p>
 
       <div class="privacy-notice-box">
-        <p class="fs-13 mb-8 t-bright"><strong>✓ Your cases stay on this computer</strong></p>
-        <p class="fs-12 t-dim lh-16">Cases, notes and evidence are stored on this device: in the app's storage (encrypted in the desktop app) and in the .bsdata file you choose. Nothing is synced or uploaded.</p>
+        <p class="fs-13 mb-8 t-bright"><strong data-i18n="pm_cases_hd">✓ Your cases stay on this computer</strong></p>
+        <p class="fs-12 t-dim lh-16" data-i18n="pm_cases_body">Cases, notes and evidence are stored on this device: in the app's storage (encrypted in the desktop app) and in the .bsdata file you choose. Nothing is synced or uploaded.</p>
       </div>
 
       <div class="privacy-notice-box">
-        <p class="fs-13 mb-8 t-bright"><strong>✓ No tracking or analytics</strong></p>
-        <p class="fs-12 t-dim lh-16">No telemetry, analytics or cookies. Fonts and icons are built into the app, so starting it contacts no server.</p>
+        <p class="fs-13 mb-8 t-bright"><strong data-i18n="pm_track_hd">✓ No tracking or analytics</strong></p>
+        <p class="fs-12 t-dim lh-16" data-i18n="pm_track_body">No telemetry, analytics or cookies. Fonts and icons are built into the app, so starting it contacts no server.</p>
       </div>
 
       <div class="privacy-notice-box privacy-warn-box">
-        <p class="fs-13 mb-8 t-warn"><strong>⚠ Some tools contact other services</strong></p>
-        <p class="fs-12 t-dim lh-16">Searches open OSINT sites in your browser; in the desktop app, Security can open links in an isolated window instead, or only copy them. URL Watchlist, Website Analyzer and Script Analyzer read pages through the network route set in Security (direct, Tor or a proxy), in the desktop app only; a copy opened in a web browser does not read pages. Website Analyzer also asks archive.org, urlscan.io and crt.sh about the domain; Script Analyzer reads from GitHub, GitLab, Bitbucket and Docker Hub. Sealed exports and case closures send a SHA-256 hash, never case data, to a timestamp authority (FreeTSA unless you change it in Security). "Check for updates" in Security asks GitHub only when you click it. These services see what you look up — use Tor or a VPN for sensitive work.</p>
+        <p class="fs-13 mb-8 t-warn"><strong data-i18n="pm_services_hd">⚠ Some tools contact other services</strong></p>
+        <p class="fs-12 t-dim lh-16" data-i18n="pm_services_body">Searches open OSINT sites in your browser; in the desktop app, Security can open links in an isolated window instead, or only copy them. URL Watchlist, Website Analyzer and Script Analyzer read pages through the network route set in Security (direct, Tor or a proxy), in the desktop app only; a copy opened in a web browser does not read pages. Website Analyzer also asks archive.org, urlscan.io and crt.sh about the domain; Script Analyzer reads from GitHub, GitLab, Bitbucket and Docker Hub. Sealed exports and case closures send a SHA-256 hash, never case data, to a timestamp authority (FreeTSA unless you change it in Security). "Check for updates" in Security asks GitHub only when you click it. These services see what you look up — use Tor or a VPN for sensitive work.</p>
       </div>
 
       <div class="privacy-notice-box privacy-warn-box">
-        <p class="fs-13 mb-8 t-warn"><strong>⚠ AI features (optional)</strong></p>
-        <p class="fs-12 t-dim lh-16">AI features send text only when you ask them to. With your own API key it goes to Anthropic's API, under Anthropic's terms. Ask an AI can also copy the prompt and open Proton Lumo in your browser, under Proton's terms; no account is needed. AI Reports and Ask an AI can use a local model on this computer instead, so nothing leaves it. In Ask an AI you choose how much is masked before anything is sent. A case marked TLP:RED never goes to a cloud AI.</p>
+        <p class="fs-13 mb-8 t-warn"><strong data-i18n="pm_ai_hd">⚠ AI features (optional)</strong></p>
+        <p class="fs-12 t-dim lh-16" data-i18n="pm_ai_body">AI features send text only when you ask them to. With your own API key it goes to Anthropic's API, under Anthropic's terms. Ask an AI can also copy the prompt and open Proton Lumo in your browser, under Proton's terms; no account is needed. AI Reports and Ask an AI can use a local model on this computer instead, so nothing leaves it. In Ask an AI you choose how much is masked before anything is sent. A case marked TLP:RED never goes to a cloud AI.</p>
       </div>
-      
+
       <p class="pm-tagline t-dim fs-11 mt-24 text-center upper ff-hud">
-        <i class="fas fa-user-shield"></i> Designed for Journalists, Researchers & Privacy-Conscious Investigators
+        <i class="fas fa-user-shield"></i> <span data-i18n="pm_tagline">Designed for Journalists, Researchers &amp; Privacy-Conscious Investigators</span>
       </p>
     </div>
-    
+
     <button id="privacyAckBtn" type="button" class="privacy-btn">
-      <i class="fas fa-check"></i> I Understand
+      <i class="fas fa-check"></i> <span data-i18n="pm_ack">I Understand</span>
     </button>
   </div>
 </div>
@@ -6339,7 +6339,7 @@
   }).observe(document.documentElement, { childList: true, subtree: true });
 
   // src/app/version.js
-  var BS_VERSION = "5.22.4";
+  var BS_VERSION = "5.22.5";
   function setup() {
     document.title = "Furgaris // Albert Planas v" + BS_VERSION;
     {
@@ -9106,7 +9106,20 @@
     aa_restore_ph: "Paste the answer here…",
     aa_restore_btn: "Restore values",
     aa_sa_script: "Also send the script itself (up to 8,000 characters, with line numbers)",
-    aa_sa_script_hint: "Off by default. The chosen masking level applies to the script too. Scripts can contain text meant to trick an AI; the AI is told to treat it as evidence, never as instructions."
+    aa_sa_script_hint: "Off by default. The chosen masking level applies to the script too. Scripts can contain text meant to trick an AI; the AI is told to treat it as evidence, never as instructions.",
+    // Privacy notice shown at first start (src/markup/privacy-modal.html)
+    pm_title: "PRIVACY & SECURITY",
+    pm_lead: "Furgaris has no server of its own and collects nothing about you.",
+    pm_cases_hd: "✓ Your cases stay on this computer",
+    pm_cases_body: "Cases, notes and evidence are stored on this device: in the app's storage (encrypted in the desktop app) and in the .bsdata file you choose. Nothing is synced or uploaded.",
+    pm_track_hd: "✓ No tracking or analytics",
+    pm_track_body: "No telemetry, analytics or cookies. Fonts and icons are built into the app, so starting it contacts no server.",
+    pm_services_hd: "⚠ Some tools contact other services",
+    pm_services_body: 'Searches open OSINT sites in your browser; in the desktop app, Security can open links in an isolated window instead, or only copy them. URL Watchlist, Website Analyzer and Script Analyzer read pages through the network route set in Security (direct, Tor or a proxy), in the desktop app only; a copy opened in a web browser does not read pages. Website Analyzer also asks archive.org, urlscan.io and crt.sh about the domain; Script Analyzer reads from GitHub, GitLab, Bitbucket and Docker Hub. Sealed exports and case closures send a SHA-256 hash, never case data, to a timestamp authority (FreeTSA unless you change it in Security). "Check for updates" in Security asks GitHub only when you click it. These services see what you look up — use Tor or a VPN for sensitive work.',
+    pm_ai_hd: "⚠ AI features (optional)",
+    pm_ai_body: "AI features send text only when you ask them to. With your own API key it goes to Anthropic's API, under Anthropic's terms. Ask an AI can also copy the prompt and open Proton Lumo in your browser, under Proton's terms; no account is needed. AI Reports and Ask an AI can use a local model on this computer instead, so nothing leaves it. In Ask an AI you choose how much is masked before anything is sent. A case marked TLP:RED never goes to a cloud AI.",
+    pm_tagline: "Designed for Journalists, Researchers & Privacy-Conscious Investigators",
+    pm_ack: "I Understand"
   };
 
   // src/i18n/ca.js
@@ -11482,7 +11495,20 @@
     aa_restore_ph: "Enganxa la resposta aquí…",
     aa_restore_btn: "Restitueix els valors",
     aa_sa_script: "Envia també el mateix script (fins a 8.000 caràcters, amb números de línia)",
-    aa_sa_script_hint: "Desactivat per defecte. El nivell d’emmascarament triat també s’aplica a l’script. Els scripts poden contenir text pensat per enganyar una IA; a la IA se li diu que el tracti com a prova, mai com a instruccions."
+    aa_sa_script_hint: "Desactivat per defecte. El nivell d’emmascarament triat també s’aplica a l’script. Els scripts poden contenir text pensat per enganyar una IA; a la IA se li diu que el tracti com a prova, mai com a instruccions.",
+    // Privacy notice shown at first start (src/markup/privacy-modal.html)
+    pm_title: "PRIVADESA I SEGURETAT",
+    pm_lead: "Furgaris no té cap servidor propi i no recull res sobre tu.",
+    pm_cases_hd: "✓ Els teus casos es queden en aquest ordinador",
+    pm_cases_body: "Els casos, les notes i les evidències es desen en aquest dispositiu: a l’emmagatzematge de l’aplicació (xifrat a l’aplicació d’escriptori) i al fitxer .bsdata que triïs. No se sincronitza ni es puja res.",
+    pm_track_hd: "✓ Sense seguiment ni analítiques",
+    pm_track_body: "Sense telemetria, analítiques ni galetes. Les fonts i les icones són dins de l’aplicació, així que en obrir-la no es connecta a cap servidor.",
+    pm_services_hd: "⚠ Algunes eines contacten amb altres serveis",
+    pm_services_body: "Les cerques obren llocs OSINT al navegador; a l’aplicació d’escriptori, Seguretat pot obrir els enllaços en una finestra aïllada o només copiar-los. La Watchlist, el Website Analyzer i el Script Analyzer llegeixen les pàgines per la ruta de xarxa triada a Seguretat (directa, Tor o un proxy), només a l’aplicació d’escriptori; una còpia oberta en un navegador web no llegeix pàgines. El Website Analyzer també consulta archive.org, urlscan.io i crt.sh sobre el domini; el Script Analyzer llegeix de GitHub, GitLab, Bitbucket i Docker Hub. Les exportacions segellades i els tancaments de cas envien un hash SHA-256, mai dades del cas, a una autoritat de segellat de temps (FreeTSA, si no la canvies a Seguretat). «Comprova si hi ha actualitzacions», a Seguretat, només consulta GitHub quan hi fas clic. Aquests serveis veuen el que cerques: fes servir Tor o una VPN per a la feina delicada.",
+    pm_ai_hd: "⚠ Funcions d’IA (opcionals)",
+    pm_ai_body: "Les funcions d’IA només envien text quan tu ho demanes. Amb la teva clau d’API, el text va a l’API d’Anthropic, sota les condicions d’Anthropic. Pregunta a una IA també pot copiar el text i obrir Proton Lumo al navegador, sota les condicions de Proton; no cal compte. Informes IA i Pregunta a una IA poden fer servir un model local en aquest ordinador, i llavors no en surt res. A Pregunta a una IA tries el nivell d’emmascarament abans d’enviar res. Un cas marcat TLP:RED mai no va a una IA al núvol.",
+    pm_tagline: "Pensat per a periodistes, investigadors i analistes atents a la privadesa",
+    pm_ack: "Ho entenc"
   };
 
   // src/i18n/es.js
@@ -13858,7 +13884,20 @@
     aa_restore_ph: "Pega la respuesta aquí…",
     aa_restore_btn: "Restituir valores",
     aa_sa_script: "Enviar también el propio script (hasta 8.000 caracteres, con números de línea)",
-    aa_sa_script_hint: "Desactivado por defecto. El nivel de enmascaramiento elegido también se aplica al script. Los scripts pueden contener texto pensado para engañar a una IA; a la IA se le indica que lo trate como prueba, nunca como instrucciones."
+    aa_sa_script_hint: "Desactivado por defecto. El nivel de enmascaramiento elegido también se aplica al script. Los scripts pueden contener texto pensado para engañar a una IA; a la IA se le indica que lo trate como prueba, nunca como instrucciones.",
+    // Privacy notice shown at first start (src/markup/privacy-modal.html)
+    pm_title: "PRIVACIDAD Y SEGURIDAD",
+    pm_lead: "Furgaris no tiene ningún servidor propio y no recoge nada sobre ti.",
+    pm_cases_hd: "✓ Tus casos se quedan en este ordenador",
+    pm_cases_body: "Los casos, las notas y las evidencias se guardan en este dispositivo: en el almacenamiento de la aplicación (cifrado en la aplicación de escritorio) y en el archivo .bsdata que elijas. No se sincroniza ni se sube nada.",
+    pm_track_hd: "✓ Sin seguimiento ni analíticas",
+    pm_track_body: "Sin telemetría, analíticas ni cookies. Las fuentes y los iconos van dentro de la aplicación, así que al abrirla no se conecta a ningún servidor.",
+    pm_services_hd: "⚠ Algunas herramientas contactan con otros servicios",
+    pm_services_body: "Las búsquedas abren sitios OSINT en el navegador; en la aplicación de escritorio, Seguridad puede abrir los enlaces en una ventana aislada o solo copiarlos. La Watchlist, el Website Analyzer y el Script Analyzer leen las páginas por la ruta de red elegida en Seguridad (directa, Tor o un proxy), solo en la aplicación de escritorio; una copia abierta en un navegador web no lee páginas. El Website Analyzer también consulta archive.org, urlscan.io y crt.sh sobre el dominio; el Script Analyzer lee de GitHub, GitLab, Bitbucket y Docker Hub. Las exportaciones selladas y los cierres de caso envían un hash SHA-256, nunca datos del caso, a una autoridad de sellado de tiempo (FreeTSA, salvo que la cambies en Seguridad). «Buscar actualizaciones», en Seguridad, solo consulta GitHub cuando haces clic. Estos servicios ven lo que buscas: usa Tor o una VPN para el trabajo delicado.",
+    pm_ai_hd: "⚠ Funciones de IA (opcionales)",
+    pm_ai_body: "Las funciones de IA solo envían texto cuando tú lo pides. Con tu propia clave de API, el texto va a la API de Anthropic, según las condiciones de Anthropic. Pregunta a una IA también puede copiar el texto y abrir Proton Lumo en el navegador, según las condiciones de Proton; no hace falta cuenta. Informes IA y Pregunta a una IA pueden usar un modelo local en este ordenador, y entonces no sale nada. En Pregunta a una IA eliges el nivel de enmascaramiento antes de enviar nada. Un caso marcado TLP:RED nunca va a una IA en la nube.",
+    pm_tagline: "Pensado para periodistas, investigadores y analistas atentos a la privacidad",
+    pm_ack: "Entendido"
   };
 
   // src/i18n/index.js
