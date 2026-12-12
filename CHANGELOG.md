@@ -6,6 +6,28 @@ This file is the only changelog. It is not part of the application file that is 
 
 Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older entries keep the names used at the time.
 
+## v5.22.6 — Safe to run from source; licence summary and tool links corrected
+
+*12 December 2026*
+
+**Running from this repository**
+
+- **Fixed:** A copy started from source (`npm start`) used the same data folder as an installed Furgaris, `%AppData%\browsersentinel`, so a developer could open, and with a different version convert, the real cases of the installed app. Run from source, Furgaris now keeps its data in `%AppData%\browsersentinel-dev`. The installed app is unchanged.
+- **Changed:** This repository's `package.json` has only `npm start` (`electron .`). The `package` and `make` scripts are gone: they needed the build configuration, which isn't published, so they could not build a working installer.
+
+**About & Legal**
+
+- **Fixed:** The licence summary contradicted LICENSE.md. It said that keeping modifications private needs the commercial licence, and that anyone distributing a modified version must credit the project, while LICENSE.md lets you modify your own copy for private study and doesn't allow distributing a modified copy at all. The summary now says what LICENSE.md says, in English, Catalan and Spanish: commercial use needs the commercial licence; you may read and study the code, modify your own copy for private study, and pass on the original file unchanged with its licence. The licence itself is unchanged.
+- **Fixed:** About & Legal and the user guide said "166+" OSINT resources in 14 categories. The OSINT Tools page lists 159 in 15. They now say more than 150, in 15.
+
+**Verification**
+
+- **Fixed:** Four tool links no longer worked. YouTube Data Viewer (its site is gone) is replaced by MW Metadata, which shows a video's exact upload time and its thumbnails for reverse search. The meteoblue weather archive moved to a new address. Deepware's scanner no longer answers and Jeffrey's Exif Viewer has an invalid certificate, so both are removed: Hive and AI or Not remain for AI detection, and FotoForensics for EXIF.
+
+**Releases**
+
+- **Fixed:** `SHA256SUMS.txt` listed two update files that are not attached to the release (`RELEASES` and the `.nupkg`), so `sha256sum -c` reported them missing. It now lists only the attached files.
+
 ## v5.22.5 — Privacy notice: every AI destination, in three languages
 
 *12 December 2026*

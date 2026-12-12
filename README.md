@@ -60,6 +60,10 @@ The result must match the checksum in `SHA256SUMS.txt` exactly. If it doesn't, d
 
 Download [furgaris-demo-cases.json](https://bertosk.github.io/Furgaris/testing-guide/furgaris-demo-cases.json) (right-click, **Save link as…**), then in Furgaris go to **Cases → Import JSON** and choose the file. Ten fictional cases load, with indicators shared between them, so you can try the dashboard, the links between cases and the AI tools without real data. Delete them afterwards with the bin button on each row.
 
+### Run it from this repository
+
+To watch the desktop code run, clone the repository, then run `npm install` and `npm start`. From 5.22.6 on, a copy started this way keeps its data in `%AppData%\browsersentinel-dev`, apart from an installed Furgaris (`%AppData%\browsersentinel`), so it can't open or change your real cases. An older `main.js` uses the installed copy's folder: don't run one on a computer where Furgaris is installed. Installers can't be built from this repository; use the ones on the [Releases](https://github.com/Bertosk/Furgaris/releases) page.
+
 ---
 
 ## Your data

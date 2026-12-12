@@ -19,7 +19,10 @@ if (require('electron-squirrel-startup')) app.quit();
 // Electron names its data folder after "productName" (now "Furgaris").
 // Without this line the app would open a new, empty folder and existing
 // cases would seem to disappear. Must run before the app is ready.
-app.setPath('userData', path.join(app.getPath('appData'), 'browsersentinel'));
+// Run from source (npm start), the app uses a folder of its own instead, so
+// a development copy never opens, or converts, the cases of a Furgaris
+// installed on the same computer (as happened on 5 December 2026).
+app.setPath('userData', path.join(app.getPath('appData'), app.isPackaged ? 'browsersentinel' : 'browsersentinel-dev'));
 
 // One running copy at a time. Two copies would write the same case database
 // and the same open case file at once, and one would overwrite the other's
