@@ -6,6 +6,13 @@ This file is the only changelog. It is not part of the application file that is 
 
 Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older entries keep the names used at the time.
 
+## Unreleased — fixes since v5.22.4
+
+*12 December 2026. In the files on this repository; the installer gets them with the next release.*
+
+- **Fixed:** The privacy notice shown at first start named only Anthropic for the AI features. It now also names Proton Lumo (Ask an AI copies the prompt and opens Lumo in your browser), says that a local model keeps everything on your computer and that you choose the masking in Ask an AI, and that a case marked TLP:RED never goes to a cloud AI.
+- **Fixed:** The web copy links a web app manifest, but `manifest.json` and `icon.svg` were missing from this repository, so the link answered 404. Both are here now.
+
 ## v5.22.4 — Fixes from the tester's guide
 
 *7 December 2026*
@@ -25,7 +32,7 @@ Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older
 
 **Testing**
 
-- **Added:** `tools/demo-cases.mjs` writes ten fictional demo cases for testers (Cases → Import JSON), with indicators shared between cases and intact audit logs. The tester's guide on GitHub Pages uses them in Session 7.
+- **Added:** Ten fictional demo cases for testers, `testing-guide/furgaris-demo-cases.json` (Cases → Import JSON), with indicators shared between cases and intact audit logs. The tester's guide on GitHub Pages uses them in Session 7.
 
 ## v5.22.3 — Public proxies removed; clear reasons when a page cannot be read
 
@@ -140,7 +147,7 @@ Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older
 
 - **Added:** Each release lists the SHA-256 of every file in `SHA256SUMS.txt` and includes a software bill of materials (`furgaris-<version>.cdx.json`, CycloneDX) and `Furgaris_Verifier.html`. The installer is still not code-signed: compare its SHA-256 before you run it.
 
-**Known limits:** The browser copy (`Furgaris.html` on a local web server) has none of the desktop protections: its cases are not encrypted, there is no Security button, pages go through the public proxies and the AI key is kept in the browser session. Script Analyzer's Docker Hub lookups still go out directly from the page, not through your network route. In direct mode the address is checked before the connection is made, and the connection looks the name up again. Masking does not catch names, street addresses, phone numbers in unusual layouts, bank account numbers that are not IBANs, or secrets shorter than 20 characters. AI Reports' own requests to a local model have no time limit.
+**Known limits:** The browser copy (`Furgaris.html` on a local web server) has none of the desktop protections: its cases are not encrypted, there is no Security button, pages go through the public proxies and the AI key is kept in the browser session. (Since 5.22.3 the browser copy reads no pages, and the public proxies are gone.) Script Analyzer's Docker Hub lookups still go out directly from the page, not through your network route. In direct mode the address is checked before the connection is made, and the connection looks the name up again. Masking does not catch names, street addresses, phone numbers in unusual layouts, bank account numbers that are not IBANs, or secrets shorter than 20 characters. AI Reports' own requests to a local model have no time limit.
 
 **Why:** Investigators hold personal data and evidence. A security review of Furgaris in November 2026 found that cases, case files and the API key could be read by anything with access to the computer or its backups, that page checks went through third parties, and that an audit log could be quietly shortened. 5.22 protects the data at rest, sends nothing unless you act, records what leaves, and makes the evidence trail checkable by someone else.
 

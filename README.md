@@ -46,19 +46,19 @@ The result must match the checksum in `SHA256SUMS.txt` exactly. If it doesn't, d
 
 **Upgrading from 5.21 or earlier?** The first start of 5.22 encrypts and converts your case database, and older versions can't open it afterwards. Before you upgrade, save your cases to a file (**Save As…** or **Export JSON**) and keep that copy until you've checked your cases in 5.22.
 
+**Why does it say "browsersentinel"?** Furgaris was called BrowserSentinel until version 5.20. The installer's package name and the data folder (`%AppData%\browsersentinel`) keep that name on purpose, so updates find your existing install and your cases.
+
 **About the Windows warning.** The installer isn't code-signed yet, so Windows may show *"Windows protected your PC"*. That's expected for unsigned software from an individual developer. Click **More info**, then **Run anyway**. If you'd rather not, that's a reasonable choice, and the option below doesn't need an installer.
 
-**No installer?** You can also run `Furgaris.html` in Chrome, Edge or Brave from a local web server (section 13 of the user guide shows how). That copy has none of the desktop protections: its cases aren't encrypted, and there is no Security button. Firefox and Safari aren't supported.
+**No installer?** Open the web copy at https://bertosk.github.io/Furgaris/Furgaris.html, or run `Furgaris.html` from a local web server (section 13 of the user guide shows how). It runs in Chrome, Edge, Brave and Firefox; Firefox can't save straight to a case file, so use **Export JSON** and **Import JSON** there. Safari isn't tested. A web copy has none of the desktop protections: its cases aren't encrypted, it doesn't read web pages, and there is no Security button.
 
 **User guide:** `Furgaris_User_Guide.html`, in English, Catalan and Spanish. Download it and open it in your browser.
 
 **Verifier:** `Furgaris_Verifier.html` checks sealed case exports and audit logs, offline. It's attached to each release.
 
-<!-- Demo cases: add back once the demo data is regenerated with real fingerprints.
 ### Try it with demo cases
 
-Download `Furgaris_Demo_20_cases.bsdata`, then in Furgaris go to **Cases → Import JSON** and choose the file. Twenty fictional cases load, so you can explore everything without real data.
--->
+Download [furgaris-demo-cases.json](https://bertosk.github.io/Furgaris/testing-guide/furgaris-demo-cases.json) (right-click, **Save link as…**), then in Furgaris go to **Cases → Import JSON** and choose the file. Ten fictional cases load, with indicators shared between them, so you can try the dashboard, the links between cases and the AI tools without real data. Delete them afterwards with the bin button on each row.
 
 ---
 
@@ -77,6 +77,7 @@ This is why the project is public. I want to know where Furgaris helps you, wher
 
 - **On GitHub:** open an issue using the **Bug report** or **Usability feedback** template.
 - **Not a GitHub user?** Email albertplanas@albertplanas.eu.
+- **Want to test it properly?** The [tester's guide](https://bertosk.github.io/Furgaris/testing-guide/) takes you through every part in short sessions.
 <!-- Replace the line above with the feedback form link once the form exists. -->
 
 > **Never post real case data.** Issues on GitHub are public. Don't include names, personal data, real indicators from live investigations, API keys, or screenshots of real cases. Use the demo cases to show a problem.
@@ -87,7 +88,7 @@ Found a security vulnerability? Please don't open a public issue. See [SECURITY.
 
 ## Licence
 
-Furgaris is **source-available, not open source**. You can read, audit and study all of the code.
+Furgaris is **source-available, not open source**. You can read, audit and study all the code that runs: `Furgaris.html` is the whole app in one unminified file, and `main.js` and `electron/` are the desktop side. The development sources, the tests and the build tools are kept private.
 
 It is **free** for personal use, self-learning, academic research and teaching, portfolio use, non-profit journalism in the public interest, and published security research.
 

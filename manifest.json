@@ -1,0 +1,19 @@
+{
+  "name": "Furgaris",
+  "short_name": "Furgaris",
+  "description": "OSINT Investigation & Case Management",
+  "start_url": "./Furgaris.html",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "orientation": "landscape-primary",
+  "categories": ["productivity", "security"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
