@@ -4,7 +4,7 @@ Furgaris is used in investigations, so security problems matter more than usual.
 
 ## Supported versions
 
-Only the newest release gets security fixes. **Security** → **Check for updates** in the desktop app shows whether a newer version exists.
+No new features are planned: 5.22.7 is meant to be the last feature release. A serious security problem would still get a fix release. Only the newest release gets fixes, so install a fix release when one comes out. **Security** → **Check for updates** in the desktop app shows whether a newer version exists.
 
 ## How to report a vulnerability
 
@@ -20,7 +20,7 @@ Please use demo data only. Don't send real case data.
 ## What happens next
 
 - I'll acknowledge your report within **7 days**.
-- I'll keep you informed while I work on a fix.
+- I'll tell you whether the problem needs a fix release, and keep you informed while I work on one.
 - Once a fix is released, I'll credit you in the changelog, unless you'd rather not be named.
 
 Furgaris is built and maintained by one person alongside a full-time job, so please allow reasonable time for a fix before publishing details.
