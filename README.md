@@ -88,7 +88,7 @@ Found a security vulnerability? Please don't open a public issue. See [SECURITY.
 
 ## Licence
 
-Furgaris is **source-available, not open source**. You can read, audit and study all the code that runs: `Furgaris.html` is the whole app in one unminified file, and `main.js` and `electron/` are the desktop side. The development sources, the tests and the build tools are kept private.
+Furgaris is **source-available, not open source**. You can read, audit and study all the code that runs: `Furgaris.html` is the whole app in one unminified file, and `main.js` and `electron/` are the desktop side. The development sources, the tests and the build tools are kept private, except `tools/csp-hash.py`: `python tools/csp-hash.py --check Furgaris.html` checks the file's seal (section 1.4 of the user guide).
 
 It is **free** for personal use, self-learning, academic research and teaching, portfolio use, non-profit journalism in the public interest, and published security research.
 

@@ -12,6 +12,7 @@ Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older
 
 - **Fixed:** The privacy notice shown at first start named only Anthropic for the AI features. It now also names Proton Lumo (Ask an AI copies the prompt and opens Lumo in your browser), says that a local model keeps everything on your computer and that you choose the masking in Ask an AI, and that a case marked TLP:RED never goes to a cloud AI.
 - **Fixed:** The web copy links a web app manifest, but `manifest.json` and `icon.svg` were missing from this repository, so the link answered 404. Both are here now.
+- **Added:** `tools/csp-hash.py`, the script section 1.4 of the user guide points to. `python tools/csp-hash.py --check Furgaris.html` checks the file's seal; without `--check` it renews the seal after you edit your own copy.
 
 ## v5.22.4 — Fixes from the tester's guide
 
