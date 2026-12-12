@@ -73,7 +73,7 @@
   -->
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'none';
-             script-src 'self' 'sha256-HvPa/9IEL4lmmfxXCZmLobNSjaPg29JMObmgishk+3g=';
+             script-src 'self' 'sha256-vhLtV+O1hQp3LWoUpgiivUU+xM/o/iVty+AVniqg+xc=';
              style-src 'self' 'sha256-8oGwOidQTqLTSvc3pqWpRpVb+gb0W2TtUlLOOWW6S/Y=' 'sha256-X58rIUL32NrDBAago1WIn1+K+W2OXvzmP16LExNevws=' 'sha256-tep0IYiTPvuTfmBEhlL4xKcVV3LGQnoTT9NIKzrhYDg=';
              font-src data:;
              img-src 'self' data: blob: https://urlscan.io;
@@ -4078,9 +4078,9 @@
               <div class="meta-tool-icon"><i class="fas fa-fingerprint"></i></div>
               <div><div class="meta-tool-name">TinEye</div><div class="meta-tool-desc" data-i18n="ii_desc_tineye">Best for finding exact copies and modified versions. Indexes 60B+ images.</div></div>
             </a>
-            <a href="https://images.google.com/" data-img-tpl="https://images.google.com/searchbyimage?image_url={q}" target="_blank" rel="noopener noreferrer" class="meta-tool-link">
+            <a href="https://lens.google.com/" data-img-tpl="https://lens.google.com/uploadbyurl?url={q}" target="_blank" rel="noopener noreferrer" class="meta-tool-link">
               <div class="meta-tool-icon"><i class="fab fa-google"></i></div>
-              <div><div class="meta-tool-name">Google Images</div><div class="meta-tool-desc" data-i18n="ii_desc_google_img">Broadest index. Use "Search by image" → paste URL. Good for context.</div></div>
+              <div><div class="meta-tool-name">Google Lens</div><div class="meta-tool-desc" data-i18n="ii_desc_google_img">Broadest index. Upload the image or paste its address. Good for context.</div></div>
             </a>
             <a href="https://yandex.com/images/" data-img-tpl="https://yandex.com/images/search?rpt=imageview&url={q}" target="_blank" rel="noopener noreferrer" class="meta-tool-link">
               <div class="meta-tool-icon ii-c-red"><i class="fas fa-search"></i></div>
@@ -5478,7 +5478,7 @@
 
         <div class="ak-note mt-16 p-10-12 fs-11 t-text lh-16">
           <i class="fas fa-info-circle t-accent2"></i>
-          <strong class="t-accent2"><span data-i18n="ak_get_key_label"> Get a key:</span></strong> <a href="https://console.anthropic.com/" target="_blank" rel="noopener noreferrer" class="t-accent">console.anthropic.com</a>. <span data-i18n="ak_get_key_hint">Set a usage cap there to control spending. See User Guide §8.4 for per-feature cost estimates.</span>
+          <strong class="t-accent2"><span data-i18n="ak_get_key_label"> Get a key:</span></strong> <a href="https://platform.claude.com/" target="_blank" rel="noopener noreferrer" class="t-accent">platform.claude.com</a>. <span data-i18n="ak_get_key_hint">Set a usage cap there to control spending. See User Guide §8.4 for per-feature cost estimates.</span>
         </div>
       </div>
     </div>
@@ -5567,7 +5567,7 @@
               <div class="meta-tool-icon op-c-purple"><i class="fas fa-circle"></i></div>
               <div><div class="meta-tool-name" data-i18n="op_tool_tor_name">Tor Browser</div><div class="meta-tool-desc" data-i18n="op_tool_tor_desc">Route traffic through the Tor network. Required for .onion access.</div></div>
             </a>
-            <a href="https://tails.boum.org/" target="_blank" rel="noopener noreferrer" class="meta-tool-link">
+            <a href="https://tails.net/" target="_blank" rel="noopener noreferrer" class="meta-tool-link">
               <div class="meta-tool-icon op-c-blue"><i class="fas fa-compact-disc"></i></div>
               <div><div class="meta-tool-name" data-i18n="op_tool_tails_name">Tails OS</div><div class="meta-tool-desc" data-i18n="op_tool_tails_desc">Amnesic live OS — leaves no trace on the computer after shutdown (RAM is wiped). Includes Tor Browser, MAT2, and secure communications tools. Note: your ISP still sees that you connected to Tor.</div></div>
             </a>
@@ -5641,17 +5641,17 @@
           </div>
           <div class="banner bn-warn mb-14">
             <i class="fas fa-info-circle"></i>
-            <div data-i18n="op_torsearch_banner">Links open in your default browser. You must have Tor Browser set as default, or copy the .onion URL manually into Tor Browser.</div>
+            <div data-i18n="op_torsearch_banner">Each button copies your search term and opens Ahmia: paste the term into Ahmia’s search box. Links open in your default browser; for the .onion address, set Tor Browser as default or copy the address into Tor Browser.</div>
           </div>
           <div class="fg">
             <label data-i18n="op_torsearch_lbl">Search Term</label>
             <input type="text" id="opsec-torQuery" maxlength="300" data-i18n-placeholder="op_torsearch_ph" placeholder="e.g. ransomware group, leaked database, threat actor alias...">
           </div>
           <div class="flex gap-8 flex-wrap mt-4">
-            <button class="btn btn-pri btn-sm opsec-tor-btn" data-url="http://juhanurmihxlp77nkq76byazcldy2hlmovfu2epvl5ankdibsot4csyd.onion/search/?q={q}">
+            <button class="btn btn-pri btn-sm opsec-tor-btn" data-url="http://juhanurmihxlp77nkq76byazcldy2hlmovfu2epvl5ankdibsot4csyd.onion/">
               <i class="fas fa-circle op-c-purple"></i> <span data-i18n="op_btn_ahmia_onion">Ahmia .onion</span>
             </button>
-            <button class="btn btn-sec btn-sm opsec-tor-btn" data-url="https://ahmia.fi/search/?q={q}">
+            <button class="btn btn-sec btn-sm opsec-tor-btn" data-url="https://ahmia.fi/">
               <i class="fas fa-globe"></i> <span data-i18n="op_btn_ahmia_clear">Ahmia Clearnet</span>
             </button>
           </div>
@@ -5683,7 +5683,7 @@
         <div class="p-10-12-12 flex flex-col gap-6">
           <a href="https://www.incibe.es/incibe-cert" target="_blank" rel="noopener noreferrer" class="flex items-center gap-8 p-8-10 r-6 bd t-text fs-13 no-underline"><i class="fas fa-external-link-alt fs-10 t-accent"></i> INCIBE-CERT (ES)</a>
           <a href="https://www.ccn-cert.cni.es/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-8 p-8-10 r-6 bd t-text fs-13 no-underline"><i class="fas fa-external-link-alt fs-10 t-accent"></i> CCN-CERT (ES)</a>
-          <a href="https://www.gdt.guardiacivil.es/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-8 p-8-10 r-6 bd t-text fs-13 no-underline"><i class="fas fa-external-link-alt fs-10 t-accent"></i> GDT Guardia Civil (ES)</a>
+          <a href="https://web.guardiacivil.es/es/tramites/denuncias/denuncia-electronica/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-8 p-8-10 r-6 bd t-text fs-13 no-underline"><i class="fas fa-external-link-alt fs-10 t-accent"></i> Guardia Civil — online report (ES)</a>
           <a href="https://www.aepd.es/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-8 p-8-10 r-6 bd t-text fs-13 no-underline"><i class="fas fa-external-link-alt fs-10 t-accent"></i> AEPD — Breach (ES)</a>
         </div>
       </div>
@@ -5701,7 +5701,7 @@
           <a href="https://www.cert.br/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-8 p-8-10 r-6 bd t-text fs-13 no-underline"><i class="fas fa-external-link-alt fs-10 t-accent"></i> CERT.br (BR)</a>
           <a href="https://csirt.gob.cl/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-8 p-8-10 r-6 bd t-text fs-13 no-underline"><i class="fas fa-external-link-alt fs-10 t-accent"></i> CSIRT Chile (CL)</a>
           <a href="https://www.colcert.gov.co/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-8 p-8-10 r-6 bd t-text fs-13 no-underline"><i class="fas fa-external-link-alt fs-10 t-accent"></i> ColCERT (CO)</a>
-          <a href="https://www.argentina.gob.ar/cert" target="_blank" rel="noopener noreferrer" class="flex items-center gap-8 p-8-10 r-6 bd t-text fs-13 no-underline"><i class="fas fa-external-link-alt fs-10 t-accent"></i> CERT Argentina (AR)</a>
+          <a href="https://www.argentina.gob.ar/ciberseguridad/certar" target="_blank" rel="noopener noreferrer" class="flex items-center gap-8 p-8-10 r-6 bd t-text fs-13 no-underline"><i class="fas fa-external-link-alt fs-10 t-accent"></i> CERT Argentina (AR)</a>
           <a href="https://www.gov.br/anpd/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-8 p-8-10 r-6 bd t-text fs-13 no-underline"><i class="fas fa-external-link-alt fs-10 t-accent"></i> ANPD (BR/LGPD)</a>
           <a href="https://www.sic.gov.co/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-8 p-8-10 r-6 bd t-text fs-13 no-underline"><i class="fas fa-external-link-alt fs-10 t-accent"></i> SIC (CO)</a>
         </div>
@@ -6338,7 +6338,7 @@
   }).observe(document.documentElement, { childList: true, subtree: true });
 
   // src/app/version.js
-  var BS_VERSION = "5.22.6";
+  var BS_VERSION = "5.22.7";
   function setup() {
     document.title = "Furgaris // Albert Planas v" + BS_VERSION;
     {
@@ -7839,7 +7839,7 @@
     op_dw_ddg_desc: "DuckDuckGo’s onion service. Searches the clearnet privately from inside Tor — does not index .onion sites, but useful for OSINT pivots without leaving Tor.",
     // Tor search card
     op_torsearch_title: "Launch Tor Search",
-    op_torsearch_banner: "Links open in your default browser. You must have Tor Browser set as default, or copy the .onion URL manually into Tor Browser.",
+    op_torsearch_banner: "Each button copies your search term and opens Ahmia: paste the term into Ahmia’s search box. Links open in your default browser; for the .onion address, set Tor Browser as default or copy the address into Tor Browser.",
     op_torsearch_lbl: "Search Term",
     op_torsearch_ph: "e.g. ransomware group, leaked database, threat actor alias...",
     op_btn_ahmia_onion: "Ahmia .onion",
@@ -7847,7 +7847,7 @@
     // JS toasts
     op_toast_reset: "Checklist reset",
     op_toast_no_query: "Enter a search term!",
-    op_toast_tor_open: "Opening — ensure Tor Browser is active for .onion links",
+    op_toast_tor_open: "Search term copied — paste it into Ahmia’s search box. Use Tor Browser for .onion links.",
     // ── OPSEC checklist items — Phase 1.9b ───────────────────────────────
     // 11 items × (labelI18n + subI18n) = 22 keys — all semantic slugs
     op_chk_cover_label: "Operational cover established",
@@ -8198,7 +8198,7 @@
     ii_card_tips: "Investigator Tips",
     // Tool descriptions — Exact Copy Detection card
     ii_desc_tineye: "Best for finding exact copies and modified versions. Indexes 60B+ images.",
-    ii_desc_google_img: "Broadest index. Use “Search by image” → paste URL. Good for context.",
+    ii_desc_google_img: "Broadest index. Upload the image or paste its address. Good for context.",
     ii_desc_yandex: "Best for facial recognition and Eastern European/Russian sources. Often finds matches Google misses.",
     ii_desc_bing: "Strong on product images and stock photos. Unique index from Microsoft.",
     // Tool descriptions — Face Search card
@@ -8839,7 +8839,6 @@
     qv_ft_any: "Any",
     qv_shodan_banner: '<strong class="t-bright">Login recommended.</strong> Some Shodan queries require an authenticated session to return full results. It is advisable to <a href="https://account.shodan.io/login" target="_blank" rel="noopener noreferrer" class="t-accent">log in to Shodan</a> before running queries. <span class="t-dim">Shodan accounts are free.</span>',
     qv_censys_banner: '<strong class="t-bright">Login recommended.</strong> Some Censys queries require an authenticated session to return full results. It is advisable to <a href="https://accounts.censys.io/login" target="_blank" rel="noopener noreferrer" class="t-accent">log in to Censys</a> before running queries. <span class="t-dim">Censys accounts are free.</span>',
-    qv_g_ref_cache: "Cached version",
     qv_g_ref_site: "Limit to domain",
     qv_g_ref_inurl: "Keyword in URL",
     qv_g_ref_intitle: "Keyword in title",
@@ -8856,7 +8855,6 @@
     qv_c_ref_bool: "Booleans",
     qv_c_ref_exists: "Field exists",
     // Query views Google+Shodan query descriptions (Phase 4.1c-iii) — qv_ prefix, descI18n seam
-    qv_g_desc_cache: "Cached version",
     qv_g_desc_allintext: "All words in body",
     qv_g_desc_allintitle: "All words in title",
     qv_g_desc_allinurl: "All words in URL",
@@ -8864,7 +8862,6 @@
     qv_g_desc_intitle: "Keyword in title",
     qv_g_desc_intext: "Keyword in body",
     qv_g_desc_site: "Limit to site",
-    qv_g_desc_related: "Related sites",
     qv_g_desc_pdf: "PDF files",
     qv_g_desc_doc: "DOC files",
     qv_g_desc_xls: "XLS files",
@@ -8984,7 +8981,7 @@
     vw_lbl_id_disinfo_history: "Check for known disinformation history",
     vw_sub_id_disinfo_history: "Has this source spread false content before? Check fact-checker databases.",
     vw_lbl_con_reverse_image: "Run reverse image search across multiple engines",
-    vw_sub_con_reverse_image: "Use TinEye, Yandex, Google Images, and Bing. Look for earlier appearances and context mismatches.",
+    vw_sub_con_reverse_image: "Use TinEye, Yandex, Google Lens, and Bing. Look for earlier appearances and context mismatches.",
     vw_lbl_con_exif: "Analyse image metadata (EXIF)",
     vw_sub_con_exif: "Check GPS coordinates, camera model, software used, and creation timestamp. Inconsistencies are evidence of manipulation.",
     vw_lbl_con_ai_deepfake: "Check for AI generation / deepfake indicators",
@@ -10417,14 +10414,14 @@
     op_dw_haystak_desc: "Cercador comercial de la dark web. Nivell gratuït per cerca de paraules clau; el nivell Pro de pagament afegeix operadors booleans, filtres de data, resultats més profunds. Índex gran reclamat.",
     op_dw_ddg_desc: "El servei onion de DuckDuckGo. Cerca la clearnet de manera privada des de dins de Tor — no indexa llocs .onion, però útil per a pivotatges OSINT sense sortir de Tor.",
     op_torsearch_title: "Llença Cerca a Tor",
-    op_torsearch_banner: "Els enllaços s’obren al navegador per defecte. Has de tenir Tor Browser configurat com a predeterminat, o copiar manualment l’URL .onion a Tor Browser.",
+    op_torsearch_banner: "Cada botó copia el terme de cerca i obre Ahmia: enganxa’l al quadre de cerca d’Ahmia. Els enllaços s’obren al navegador per defecte; per a l’adreça .onion, configura Tor Browser com a predeterminat o copia-hi l’adreça.",
     op_torsearch_lbl: "Terme de Cerca",
     op_torsearch_ph: "p. ex. grup de ransomware, base de dades filtrada, àlies d’actor d’amenaces...",
     op_btn_ahmia_onion: "Ahmia .onion",
     op_btn_ahmia_clear: "Ahmia Clearnet",
     op_toast_reset: "Llista de verificació reiniciada",
     op_toast_no_query: "Introdueix un terme de cerca!",
-    op_toast_tor_open: "S’està obrint — assegura’t que Tor Browser estigui actiu per als enllaços .onion",
+    op_toast_tor_open: "Terme de cerca copiat — enganxa’l al quadre de cerca d’Ahmia. Fes servir Tor Browser per als enllaços .onion.",
     op_chk_cover_label: "Cobertura operacional establerta",
     op_chk_cover_sub: "Utilitza un compte/dispositiu d’investigació dedicat — no personal",
     op_chk_vpn_label: "VPN activa i verificada",
@@ -10704,7 +10701,7 @@
     ii_card_video: "Verificació de Vídeo",
     ii_card_tips: "Consells per a Investigadors",
     ii_desc_tineye: "El millor per trobar còpies exactes i versions modificades. Indexa més de 60 mil milions d’imatges.",
-    ii_desc_google_img: "Índex més ampli. Utilitza “Cerca per imatge” → enganxa l’URL. Bo per al context.",
+    ii_desc_google_img: "Índex més ampli. Puja la imatge o enganxa’n l’adreça. Bo per al context.",
     ii_desc_yandex: "El millor per a reconeixement facial i fonts d’Europa de l’Est/russes. Sovint troba coincidències que Google passa per alt.",
     ii_desc_bing: "Fort en imatges de producte i fotos d’estoc. Índex propi de Microsoft.",
     ii_desc_pimeyes: "El millor cercador facial gratuït. Mostra on apareix una cara a internet. Pujada directa.",
@@ -11228,7 +11225,6 @@
     qv_ft_any: "Qualsevol",
     qv_shodan_banner: '<strong class="t-bright">Es recomana iniciar sessió.</strong> Algunes consultes de Shodan requereixen una sessió autenticada per retornar resultats complets. És aconsellable <a href="https://account.shodan.io/login" target="_blank" rel="noopener noreferrer" class="t-accent">iniciar sessió a Shodan</a> abans d’executar consultes. <span class="t-dim">Els comptes de Shodan són gratuïts.</span>',
     qv_censys_banner: '<strong class="t-bright">Es recomana iniciar sessió.</strong> Algunes consultes de Censys requereixen una sessió autenticada per retornar resultats complets. És aconsellable <a href="https://accounts.censys.io/login" target="_blank" rel="noopener noreferrer" class="t-accent">iniciar sessió a Censys</a> abans d’executar consultes. <span class="t-dim">Els comptes de Censys són gratuïts.</span>',
-    qv_g_ref_cache: "Versió en memòria cau",
     qv_g_ref_site: "Limita al domini",
     qv_g_ref_inurl: "Paraula clau a l’URL",
     qv_g_ref_intitle: "Paraula clau al títol",
@@ -11245,7 +11241,6 @@
     qv_c_ref_bool: "Booleans",
     qv_c_ref_exists: "El camp existeix",
     // Query views Google+Shodan query descriptions (Phase 4.1c-iii) — qv_ prefix, descI18n seam
-    qv_g_desc_cache: "Versió en memòria cau",
     qv_g_desc_allintext: "Totes les paraules al cos",
     qv_g_desc_allintitle: "Totes les paraules al títol",
     qv_g_desc_allinurl: "Totes les paraules a l’URL",
@@ -11253,7 +11248,6 @@
     qv_g_desc_intitle: "Paraula clau al títol",
     qv_g_desc_intext: "Paraula clau al cos",
     qv_g_desc_site: "Limita al lloc",
-    qv_g_desc_related: "Llocs relacionats",
     qv_g_desc_pdf: "Fitxers PDF",
     qv_g_desc_doc: "Fitxers DOC",
     qv_g_desc_xls: "Fitxers XLS",
@@ -11373,7 +11367,7 @@
     vw_lbl_id_disinfo_history: "Comprovar l’historial de desinformació conegut",
     vw_sub_id_disinfo_history: "Aquesta font ha difós contingut fals abans? Consulta les bases de dades de verificadors de fets.",
     vw_lbl_con_reverse_image: "Fer una cerca inversa d’imatges en diversos motors",
-    vw_sub_con_reverse_image: "Usa TinEye, Yandex, Google Images i Bing. Busca aparicions anteriors i incongruències de context.",
+    vw_sub_con_reverse_image: "Usa TinEye, Yandex, Google Lens i Bing. Busca aparicions anteriors i incongruències de context.",
     vw_lbl_con_exif: "Analitzar les metadades de la imatge (EXIF)",
     vw_sub_con_exif: "Comprova les coordenades GPS, el model de càmera, el programari utilitzat i la marca de temps de creació. Les incoherències són evidència de manipulació.",
     vw_lbl_con_ai_deepfake: "Comprovar indicadors de generació per IA / deepfake",
@@ -12806,14 +12800,14 @@
     op_dw_haystak_desc: "Buscador comercial de la dark web. Nivel gratuito para búsqueda por palabras clave; el nivel Pro de pago añade operadores booleanos, filtros de fecha, resultados más profundos. Índice grande reclamado.",
     op_dw_ddg_desc: "El servicio onion de DuckDuckGo. Busca en la clearnet de manera privada desde dentro de Tor — no indexa sitios .onion, pero útil para pivotes OSINT sin salir de Tor.",
     op_torsearch_title: "Lanzar Búsqueda en Tor",
-    op_torsearch_banner: "Los enlaces se abren en el navegador predeterminado. Debes tener Tor Browser configurado como predeterminado, o copiar manualmente la URL .onion en Tor Browser.",
+    op_torsearch_banner: "Cada botón copia el término de búsqueda y abre Ahmia: pégalo en el cuadro de búsqueda de Ahmia. Los enlaces se abren en el navegador predeterminado; para la dirección .onion, configura Tor Browser como predeterminado o copia en él la dirección.",
     op_torsearch_lbl: "Término de Búsqueda",
     op_torsearch_ph: "p. ej. grupo de ransomware, base de datos filtrada, alias de actor de amenazas...",
     op_btn_ahmia_onion: "Ahmia .onion",
     op_btn_ahmia_clear: "Ahmia Clearnet",
     op_toast_reset: "Lista de verificación reiniciada",
     op_toast_no_query: "¡Introduce un término de búsqueda!",
-    op_toast_tor_open: "Abriendo — asegúrate de que Tor Browser esté activo para los enlaces .onion",
+    op_toast_tor_open: "Término de búsqueda copiado — pégalo en el cuadro de búsqueda de Ahmia. Usa Tor Browser para los enlaces .onion.",
     op_chk_cover_label: "Cobertura operacional establecida",
     op_chk_cover_sub: "Utiliza una cuenta/dispositivo de investigación dedicado — no personal",
     op_chk_vpn_label: "VPN activa y verificada",
@@ -13093,7 +13087,7 @@
     ii_card_video: "Verificación de Vídeo",
     ii_card_tips: "Consejos para Investigadores",
     ii_desc_tineye: "Lo mejor para encontrar copias exactas y versiones modificadas. Indexa más de 60 mil millones de imágenes.",
-    ii_desc_google_img: "Índice más amplio. Utiliza “Buscar por imagen” → pega la URL. Bueno para el contexto.",
+    ii_desc_google_img: "Índice más amplio. Sube la imagen o pega su dirección. Bueno para el contexto.",
     ii_desc_yandex: "Lo mejor para reconocimiento facial y fuentes de Europa del Este/rusas. A menudo encuentra coincidencias que Google pasa por alto.",
     ii_desc_bing: "Fuerte en imágenes de producto y fotos de stock. Índice propio de Microsoft.",
     ii_desc_pimeyes: "El mejor buscador facial gratuito. Muestra dónde aparece una cara en internet. Subida directa.",
@@ -13617,7 +13611,6 @@
     qv_ft_any: "Cualquiera",
     qv_shodan_banner: '<strong class="t-bright">Se recomienda iniciar sesión.</strong> Algunas consultas de Shodan requieren una sesión autenticada para devolver resultados completos. Es aconsejable <a href="https://account.shodan.io/login" target="_blank" rel="noopener noreferrer" class="t-accent">iniciar sesión en Shodan</a> antes de ejecutar consultas. <span class="t-dim">Las cuentas de Shodan son gratuitas.</span>',
     qv_censys_banner: '<strong class="t-bright">Se recomienda iniciar sesión.</strong> Algunas consultas de Censys requieren una sesión autenticada para devolver resultados completos. Es aconsejable <a href="https://accounts.censys.io/login" target="_blank" rel="noopener noreferrer" class="t-accent">iniciar sesión en Censys</a> antes de ejecutar consultas. <span class="t-dim">Las cuentas de Censys son gratuitas.</span>',
-    qv_g_ref_cache: "Versión en caché",
     qv_g_ref_site: "Limitar al dominio",
     qv_g_ref_inurl: "Palabra clave en la URL",
     qv_g_ref_intitle: "Palabra clave en el título",
@@ -13634,7 +13627,6 @@
     qv_c_ref_bool: "Booleanos",
     qv_c_ref_exists: "El campo existe",
     // Query views Google+Shodan query descriptions (Phase 4.1c-iii) — qv_ prefix, descI18n seam
-    qv_g_desc_cache: "Versión en caché",
     qv_g_desc_allintext: "Todas las palabras en el cuerpo",
     qv_g_desc_allintitle: "Todas las palabras en el título",
     qv_g_desc_allinurl: "Todas las palabras en la URL",
@@ -13642,7 +13634,6 @@
     qv_g_desc_intitle: "Palabra clave en el título",
     qv_g_desc_intext: "Palabra clave en el cuerpo",
     qv_g_desc_site: "Limitar al sitio",
-    qv_g_desc_related: "Sitios relacionados",
     qv_g_desc_pdf: "Archivos PDF",
     qv_g_desc_doc: "Archivos DOC",
     qv_g_desc_xls: "Archivos XLS",
@@ -13762,7 +13753,7 @@
     vw_lbl_id_disinfo_history: "Comprobar el historial de desinformación conocido",
     vw_sub_id_disinfo_history: "¿Ha difundido esta fuente contenido falso antes? Consulta las bases de datos de verificadores de hechos.",
     vw_lbl_con_reverse_image: "Realizar una búsqueda inversa de imágenes en varios motores",
-    vw_sub_con_reverse_image: "Usa TinEye, Yandex, Google Images y Bing. Busca apariciones anteriores e incongruencias de contexto.",
+    vw_sub_con_reverse_image: "Usa TinEye, Yandex, Google Lens y Bing. Busca apariciones anteriores e incongruencias de contexto.",
     vw_lbl_con_exif: "Analizar los metadatos de la imagen (EXIF)",
     vw_sub_con_exif: "Comprueba las coordenadas GPS, el modelo de cámara, el software utilizado y la marca de tiempo de creación. Las incoherencias son evidencia de manipulación.",
     vw_lbl_con_ai_deepfake: "Comprobar indicadores de generación por IA / deepfake",
@@ -21315,7 +21306,7 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
       { name: "Robtex", url: "https://www.robtex.com/ip-lookup/{q}" },
       { name: "DNSlytics", url: "https://search.dnslytics.com/ip/{q}" },
       { name: "Spamhaus", url: "https://check.spamhaus.org/listed/?searchterm={q}" },
-      { name: "FOFA", url: "https://fofa.info/result?qbase64={q}" },
+      { name: "FOFA", url: "https://fofa.info/result?qbase64={b64}" },
       { name: "IntelX", url: "https://intelx.io/?s={q}" }
     ] },
     username: { name: "Username", icon: "fa-user", labelI18n: "os_cat_username", items: [
@@ -21329,9 +21320,9 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
       { name: "Keybase", url: "https://keybase.io/{q}" },
       { name: "Telegram", url: "https://t.me/{q}" },
       { name: "Steam", url: "https://steamcommunity.com/id/{q}" },
-      { name: "Instagram (Imginn)", url: "https://imginn.com/profile/{q}" },
+      { name: "Instagram (Imginn)", url: "https://imginn.com/{q}/" },
       { name: "HudsonRock", url: "https://cavalier.hudsonrock.com/api/json/v2/osint-tools/search-by-username?username={q}" },
-      { name: "BreachDirectory", url: "https://breachdirectory.org/search?query={q}" }
+      { name: "BreachDirectory", url: "https://breachdirectory.org/" }
     ] },
     domain: { name: "Domain", icon: "fa-link", labelI18n: "os_cat_domain", items: [
       { name: "Who.is", url: "https://who.is/whois/{q}" },
@@ -21344,11 +21335,11 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
       { name: "SecurityTrails", url: "https://securitytrails.com/domain/{q}" },
       { name: "BuiltWith", url: "https://builtwith.com/{q}" },
       { name: "Netcraft", url: "https://sitereport.netcraft.com/?url={q}" },
-      { name: "CheckPhish", url: "https://checkphish.ai/domain/{q}" },
+      { name: "CheckPhish", url: "https://checkphish.bolster.ai/domain/{q}" },
       { name: "Wayback Machine", url: "https://web.archive.org/web/*/{q}" },
       { name: "Whoxy", url: "https://www.whoxy.com/{q}" },
       { name: "MXToolbox", url: "https://mxtoolbox.com/SuperTool.aspx?action=mx%3a{q}" },
-      { name: "FOFA", url: "https://fofa.info/result?qbase64=aG9zdD17cX0=" },
+      { name: "FOFA", url: "https://fofa.info/result?qbase64={b64}" },
       { name: "AnalyzeID", url: "https://analyzeid.com/?q={q}" },
       { name: "Hunter (similar)", url: "https://hunter.io/find-similar-companies?domain={q}" },
       { name: "IntelX", url: "https://intelx.io/?s={q}" }
@@ -21358,7 +21349,7 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
       { name: "Epieos", url: "https://epieos.com/?q={q}" },
       { name: "Hunter.io", url: "https://hunter.io/verify/{q}" },
       { name: "IntelX", url: "https://intelx.io/?s={q}" },
-      { name: "LeakCheck", url: "https://leakcheck.io/search?query={q}" },
+      { name: "LeakCheck", url: "https://leakcheck.io/" },
       { name: "HudsonRock", url: "https://cavalier.hudsonrock.com/api/json/v2/osint-tools/search-by-email?email={q}" },
       { name: "Snov.io", url: "https://snov.io/email-verifier?email={q}" },
       { name: "Spycloud", url: "https://spycloud.com/check-your-exposure/?search={q}" }
@@ -21367,7 +21358,7 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
       // ── International ──────────────────────────────────────────────
       { name: "Sync.me", url: "https://sync.me/search/?number={q}" },
       { name: "Google (exact)", url: "https://www.google.com/search?q=%22{q}%22" },
-      { name: "Carrier lookup", url: "https://www.textmagic.com/free-tools/carrier-lookup?number={q}" },
+      { name: "Carrier lookup", url: "https://freetools.textmagic.com/carrier-lookup?number={q}" },
       // ── Spain / Catalonia / Latin America ──────────────────────────
       { name: "ListaSpam", url: "https://www.listaspam.com/busca.php?Telefono={q}" },
       { name: "Tellows", url: "https://www.tellows.es/num/{q}" },
@@ -21379,7 +21370,7 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
       { name: "OpenCorporates", url: "https://opencorporates.com/companies?q={q}" },
       { name: "SEC Edgar", url: "https://www.sec.gov/cgi-bin/browse-edgar?company={q}" },
       { name: "UK Companies", url: "https://find-and-update.company-information.service.gov.uk/search?q={q}" },
-      { name: "Crunchbase", url: "https://www.crunchbase.com/organization/{q}" },
+      { name: "Crunchbase", url: "https://www.crunchbase.com/organization/{slug}" },
       { name: "GLEIF", url: "https://search.gleif.org/#/search/simpleSearch={q}&fulltextFilterId=LEIREC_FULLTEXT&currentPage=1&perPage=15&expertMode=false#search-form" },
       { name: "OpenOwnership", url: "https://register.openownership.org/search?q={q}" },
       { name: "EU VAT", url: "https://ec.europa.eu/taxation_customs/vies/#/vat-validation" },
@@ -21395,9 +21386,9 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
     people: { name: "People", icon: "fa-users", labelI18n: "os_cat_people", items: [
       // ── United States ─────────────────────────────────────────────
       { name: "Whitepages", url: "https://www.whitepages.com/name/{Slug}?fs=1&searchedName={q}" },
-      { name: "411.com", url: "https://www.411.com/person-search/{slug}" },
+      { name: "411.com", url: "https://www.411.com/person-search/{Slug}" },
       { name: "Spokeo", url: "https://www.spokeo.com/search?q={q}" },
-      { name: "ThatsThem", url: "https://thatsthem.com/name/{q}" },
+      { name: "ThatsThem", url: "https://thatsthem.com/name/{Slug}" },
       // ── Spain / Catalonia / Latin America ──────────────────────────
       { name: "BOE (ES)", url: "https://www.google.com/search?q=site:boe.es+%22{q}%22" },
       { name: "DOGC (Catalunya)", url: "https://www.google.com/search?q=site:dogc.gencat.cat+%22{q}%22" },
@@ -21434,10 +21425,10 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
       { name: "Mempool.space", url: "https://mempool.space/address/{q}" },
       { name: "BSCScan", url: "https://bscscan.com/search?q={q}" },
       { name: "Polygonscan", url: "https://polygonscan.com/search?q={q}" },
-      { name: "Solscan", url: "https://solscan.io/search?keyword={q}" },
-      { name: "TronScan", url: "https://tronscan.org/#/search/{q}" },
+      { name: "Solscan", url: "https://solscan.io/account/{q}" },
+      { name: "TronScan", url: "https://tronscan.org/#/address/{q}" },
       { name: "Dune Analytics", url: "https://dune.com/search?q={q}" },
-      { name: "CryptoScamDB", url: "https://cryptoscamdb.org/search/{q}" },
+      { name: "CryptoScamDB", url: "https://cryptoscamdb.org/search" },
       { name: "IntelX", url: "https://intelx.io/?s={q}" }
     ] },
     transport: { name: "Transport", icon: "fa-plane", labelI18n: "os_cat_transport", items: [
@@ -21455,9 +21446,9 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
       { name: "MalwareBazaar", url: "https://bazaar.abuse.ch/browse.php?search={q}" },
       { name: "URLhaus", url: "https://urlhaus.abuse.ch/browse.php?search={q}" },
       { name: "ThreatFox", url: "https://threatfox.abuse.ch/browse.php?search={q}" },
-      { name: "Malpedia", url: "https://malpedia.caad.fkie.fraunhofer.de/search?term={q}" },
-      { name: "MITRE ATT&CK", url: "https://attack.mitre.org/search/?query={q}" },
-      { name: "VX Underground", url: "https://vx-underground.org/?q={q}" },
+      { name: "Malpedia", url: "https://malpedia.caad.fkie.fraunhofer.de/families?search={q}" },
+      { name: "MITRE ATT&CK", url: "https://www.google.com/search?q=site:attack.mitre.org+{q}" },
+      { name: "VX Underground", url: "https://vx-underground.org/" },
       { name: "Any.run", url: "https://app.any.run/tasks/?q={q}" },
       { name: "Triage Sandbox", url: "https://tria.ge/s?q={q}" },
       // ── Ransomware ────────────────────────────────────────────────
@@ -21467,7 +21458,7 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
     social: { name: "Social Media", icon: "fa-hashtag", labelI18n: "os_cat_social", items: [
       { name: "Social Searcher", url: "https://www.social-searcher.com/?q={q}" },
       { name: "Reddit Search", url: "https://www.reddit.com/search/?q={q}" },
-      { name: "Social Blade", url: "https://socialblade.com/search/search?query={q}" },
+      { name: "Social Blade (YouTube)", url: "https://socialblade.com/youtube/handle/{q}" },
       { name: "Boardreader", url: "https://boardreader.com/s/{q}.html" },
       { name: "Twitter Advanced", url: "https://x.com/search?q={q}&f=live" },
       // ── Username / handle / email OSINT (free & open-source) ──────────────
@@ -21481,9 +21472,9 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
       { name: "NVD CVE Search", url: "https://nvd.nist.gov/vuln/search/results?query={q}" },
       { name: "Exploit-DB", url: "https://www.exploit-db.com/search?cve={q}" },
       { name: "Vulners", url: "https://vulners.com/search?query={q}" },
-      { name: "OpenCVE", url: "https://www.opencve.io/cve?search={q}" },
+      { name: "OpenCVE", url: "https://app.opencve.io/cve/?search={q}" },
       { name: "CVEdetails", url: "https://www.cvedetails.com/google-search-results.php?q={q}" },
-      { name: "Packet Storm", url: "https://packetstormsecurity.com/search/?q={q}" },
+      { name: "Packet Storm", url: "https://packetstorm.news/search/?q={q}" },
       { name: "Snyk Vuln DB", url: "https://security.snyk.io/vuln?search={q}" },
       { name: "GitHub Advisory", url: "https://github.com/advisories?query={q}" }
     ] },
@@ -21498,8 +21489,7 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
       { name: "crt.sh Certs", url: "https://crt.sh/?q={q}" },
       { name: "MXToolbox", url: "https://mxtoolbox.com/SuperTool.aspx?action=dns%3A{q}" },
       { name: "DomainTools Whois", url: "https://whois.domaintools.com/{q}" },
-      { name: "Similar Web", url: "https://www.similarweb.com/website/{q}" },
-      { name: "Google related:", url: "https://www.google.com/search?q=related:{q}" }
+      { name: "Similar Web", url: "https://www.similarweb.com/website/{q}" }
     ] }
   };
   var Q = {
@@ -21515,14 +21505,12 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
           <option value="xls">XLS</option><option value="sql">SQL</option><option value="log">LOG</option>
           <option value="txt">TXT</option><option value="env">ENV</option><option value="conf">CONF</option>
         </select></div>`,
-      refHtml: `<p><code class="meta-c-vt">cache:</code> <span data-i18n="qv_g_ref_cache">Cached version</span></p>
-               <p><code class="meta-c-vt">site:</code> <span data-i18n="qv_g_ref_site">Limit to domain</span></p>
+      refHtml: `<p><code class="meta-c-vt">site:</code> <span data-i18n="qv_g_ref_site">Limit to domain</span></p>
                <p><code class="meta-c-vt">inurl:</code> <span data-i18n="qv_g_ref_inurl">Keyword in URL</span></p>
                <p><code class="meta-c-vt">intitle:</code> <span data-i18n="qv_g_ref_intitle">Keyword in title</span></p>
                <p><code class="meta-c-vt">filetype:</code> <span data-i18n="qv_g_ref_filetype">File type filter</span></p>
                <p><code class="meta-c-vt">intext:</code> <span data-i18n="qv_g_ref_intext">Keyword in page body</span></p>`,
       queries: [
-        { name: "cache:", desc: "Cached version", descI18n: "qv_g_desc_cache", tpl: "cache:{q}" },
         { name: "allintext:", desc: "All words in body", descI18n: "qv_g_desc_allintext", tpl: "allintext:{q}" },
         { name: "allintitle:", desc: "All words in title", descI18n: "qv_g_desc_allintitle", tpl: "allintitle:{q}" },
         { name: "allinurl:", desc: "All words in URL", descI18n: "qv_g_desc_allinurl", tpl: "allinurl:{q}" },
@@ -21530,7 +21518,6 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
         { name: "intitle:", desc: "Keyword in title", descI18n: "qv_g_desc_intitle", tpl: "intitle:{q}" },
         { name: "intext:", desc: "Keyword in body", descI18n: "qv_g_desc_intext", tpl: "intext:{q}" },
         { name: "site:", desc: "Limit to site", descI18n: "qv_g_desc_site", tpl: "site:{q}" },
-        { name: "related:", desc: "Related sites", descI18n: "qv_g_desc_related", tpl: "related:{q}" },
         { name: "filetype:pdf", desc: "PDF files", descI18n: "qv_g_desc_pdf", tpl: "{q} filetype:pdf" },
         { name: "filetype:doc", desc: "DOC files", descI18n: "qv_g_desc_doc", tpl: "{q} filetype:doc" },
         { name: "filetype:xls", desc: "XLS files", descI18n: "qv_g_desc_xls", tpl: "{q} filetype:xls" },
@@ -21709,9 +21696,10 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
       q: encodeURIComponent(query),
       slug: words.map((w) => encodeURIComponent(w.toLowerCase())).join("-"),
       Slug: words.map((w) => encodeURIComponent(w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())).join("-"),
-      handle: query.trim().replace(/^@+/, "").split("@").map(encodeURIComponent).join("@")
+      handle: query.trim().replace(/^@+/, "").split("@").map(encodeURIComponent).join("@"),
+      b64: encodeURIComponent(btoa(Array.from(new TextEncoder().encode(query), (b) => String.fromCharCode(b)).join("")))
     };
-    return template.replace(/\{(q|slug|Slug|handle)\}/g, (_, k) => values[k]);
+    return template.replace(/\{(q|slug|Slug|handle|b64)\}/g, (_, k) => values[k]);
   }
   function bindSearch() {
     document.getElementById("launchBtn").addEventListener("click", launchSearch);
@@ -25040,8 +25028,8 @@ ${SEP}`);
           toast(t("op_toast_no_query"), true);
           return;
         }
-        const url = btn.dataset.url.replace("{q}", encodeURIComponent(q));
-        safeOpen(url);
+        copyText(q);
+        safeOpen(btn.dataset.url);
         logEntry("note", { note: "Tor search: " + q + " via " + btn.textContent.trim() });
         toast(t("op_toast_tor_open"));
       });
@@ -25461,7 +25449,7 @@ ${SEP}`);
     { id: "opensanctions", cat: "corporate", label: "OpenSanctions", badge: "free", region: "*", url: (c) => `https://www.opensanctions.org/search/?q=${aisEnc(c.name)}` },
     { id: "vies", cat: "corporate", label: "VIES VAT check (EU)", badge: "free", region: "EU", url: () => `https://ec.europa.eu/taxation_customs/vies/` },
     { id: "ejustice", cat: "corporate", label: "e-Justice business register (EU)", badge: "free", region: "EU", url: () => `https://e-justice.europa.eu/489/EN/business_registers__search_for_a_company_in_the_eu` },
-    { id: "borme", cat: "corporate", label: "BORME / Registro Mercantil (ES)", badge: "free", region: "ES", url: () => `https://www.boe.es/borme/` },
+    { id: "borme", cat: "corporate", label: "BORME / Registro Mercantil (ES)", badge: "free", region: "ES", url: () => `https://www.boe.es/diario_borme/` },
     { id: "gnews", cat: "media", label: "Google News dork", badge: "free", region: "*", url: (c) => `https://www.google.com/search?tbm=nws&q=${aisEnc('"' + c.name + '" (fraud OR dispute OR lawsuit OR insolvency OR sanción)')}` },
     { id: "bingnews", cat: "media", label: "Bing News", badge: "free", region: "*", url: (c) => `https://www.bing.com/news/search?q=${aisEnc('"' + c.name + '"')}` },
     { id: "gdelt", cat: "media", label: "GDELT news index", badge: "free", region: "*", url: () => `https://www.gdeltproject.org/` },
@@ -27400,8 +27388,7 @@ Respond ONLY with a valid JSON object (no markdown, no preamble) with this exact
           sub: "When and where did this content first appear? Identify the original poster/publisher.",
           subI18n: "vw_sub_prov_first_appearance",
           tools: [
-            { name: "Wayback Machine", url: "https://web.archive.org/web/*/{q}" },
-            { name: "Google Cache", url: "https://www.google.com/search?q=cache:{q}" }
+            { name: "Wayback Machine", url: "https://web.archive.org/web/*/{q}" }
           ],
           applicable: ["image", "video", "claim", "document"]
         },
@@ -27448,7 +27435,7 @@ Respond ONLY with a valid JSON object (no markdown, no preamble) with this exact
           subI18n: "vw_sub_id_account_history",
           tools: [
             { name: "Wayback Machine (profile)", url: "https://web.archive.org/web/*/{q}" },
-            { name: "Social Blade", url: "https://socialblade.com/search/search?query={q}" }
+            { name: "Social Blade", url: "https://socialblade.com/" }
           ],
           applicable: ["account", "claim", "image", "video"]
         },
@@ -27478,9 +27465,9 @@ Respond ONLY with a valid JSON object (no markdown, no preamble) with this exact
           sub: "Has this source spread false content before? Check fact-checker databases.",
           subI18n: "vw_sub_id_disinfo_history",
           tools: [
-            { name: "Snopes", url: "https://www.snopes.com/?s={q}" },
+            { name: "Snopes", url: "https://www.snopes.com/search/?q={q}" },
             { name: "PolitiFact", url: "https://www.politifact.com/search/?q={q}" },
-            { name: "FactCheck.org", url: "https://www.factcheck.org/?s={q}" }
+            { name: "FactCheck.org", url: "https://www.factcheck.org/search/?q={q}" }
           ]
         }
       ]
@@ -27494,12 +27481,12 @@ Respond ONLY with a valid JSON object (no markdown, no preamble) with this exact
         {
           label: "Run reverse image search across multiple engines",
           labelI18n: "vw_lbl_con_reverse_image",
-          sub: "Use TinEye, Yandex, Google Images, and Bing. Look for earlier appearances and context mismatches.",
+          sub: "Use TinEye, Yandex, Google Lens, and Bing. Look for earlier appearances and context mismatches.",
           subI18n: "vw_sub_con_reverse_image",
           tools: [
             { name: "TinEye", url: "https://tineye.com/search?url={q}" },
             { name: "Yandex Images", url: "https://yandex.com/images/search?rpt=imageview&url={q}" },
-            { name: "Google Images", url: "https://images.google.com/searchbyimage?image_url={q}" }
+            { name: "Google Lens", url: "https://lens.google.com/uploadbyurl?url={q}" }
           ],
           applicable: ["image", "video"]
         },
@@ -27632,7 +27619,7 @@ Respond ONLY with a valid JSON object (no markdown, no preamble) with this exact
           sub: "Has the claim been confirmed or denied by the relevant authority, organisation, or directly involved party?",
           subI18n: "vw_sub_xref_official",
           tools: [
-            { name: "Reuters", url: "https://www.reuters.com/search/news?query={q}" },
+            { name: "Reuters", url: "https://www.reuters.com/site-search/?query={q}" },
             { name: "AP News", url: "https://apnews.com/search?q={q}" }
           ]
         },
@@ -27642,9 +27629,9 @@ Respond ONLY with a valid JSON object (no markdown, no preamble) with this exact
           sub: "Has this specific claim or image already been investigated by professional fact-checkers?",
           subI18n: "vw_sub_xref_factcheckers",
           tools: [
-            { name: "Snopes", url: "https://www.snopes.com/?s={q}" },
+            { name: "Snopes", url: "https://www.snopes.com/search/?q={q}" },
             { name: "PolitiFact", url: "https://www.politifact.com/search/?q={q}" },
-            { name: "AFP Fact Check", url: "https://factcheck.afp.com/?q={q}" },
+            { name: "AFP Fact Check", url: "https://www.google.com/search?q=site:factcheck.afp.com+{q}" },
             { name: "Full Fact", url: "https://fullfact.org/search/?q={q}" }
           ]
         },
@@ -27672,7 +27659,7 @@ Respond ONLY with a valid JSON object (no markdown, no preamble) with this exact
           subI18n: "vw_sub_doc_archive_url",
           tools: [
             { name: "Archive.today", url: "https://archive.today/?run=1&url={q}" },
-            { name: "Wayback Machine Save", url: "https://web.archive.org/save/{q}" }
+            { name: "Wayback Machine Save", url: "https://web.archive.org/save" }
           ]
         },
         {
@@ -29254,7 +29241,6 @@ Respond ONLY with valid JSON (no markdown, no preamble):
         dorks.push({ label: "Same content on Bing", q: `"${probe}"`, url: "https://www.bing.com/search?q=" + encodeURIComponent(`"${probe}" -site:${domain}`) });
         dorks.push({ label: "Same content on Yandex", q: `"${probe}"`, url: "https://yandex.com/search/?text=" + encodeURIComponent(`"${probe}" -site:${domain}`) });
       }
-      dorks.push({ q: `related:${domain}`, label: "Google similar pages" });
       dorks.push({ q: `"${bareDomain}" -site:${domain}`, label: "Brand name across the web" });
       let favHash = null;
       try {

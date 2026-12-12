@@ -1,4 +1,4 @@
-# Furgaris 5.22.6 — Tester's guide
+# Furgaris 5.22.7 — Tester's guide
 
 *Updated 12 December 2026*
 
@@ -6,7 +6,7 @@ Follow the seven test sessions below in order, type exactly the inputs given, an
 
 ## Before you start
 
-- **The link:** [bertosk.github.io/Furgaris/Furgaris.html](https://bertosk.github.io/Furgaris/Furgaris.html) opens Furgaris 5.22.6 in your web browser. Check that the top-left corner says **Furgaris v5.22.6**. If it shows an older version, reload the page with Ctrl+F5.
+- **The link:** [bertosk.github.io/Furgaris/Furgaris.html](https://bertosk.github.io/Furgaris/Furgaris.html) opens Furgaris 5.22.7 in your web browser. Check that the top-left corner says **Furgaris v5.22.7**. If it shows an older version, reload the page with Ctrl+F5.
 - **Browser:** a current Chrome, Edge or Firefox on a computer. Phones and tablets are not part of this test.
 - **Made-up data only.** Use the test inputs in this guide or invent your own. Never enter real names, cases, addresses or anything confidential: the web copy does not encrypt what you type.
 - **What the web copy is:** a trial version. It keeps your test cases in this browser only. It has no Security settings, no encryption, no network route and no file saving, and it cannot read other websites. The desktop app has all of these; see the next section.
@@ -20,11 +20,11 @@ Follow the seven test sessions below in order, type exactly the inputs given, an
 
 The desktop app is Furgaris built with Electron: the same tools, plus page reading, encryption and the Security settings. Everything is downloaded from the Furgaris repository on GitHub.
 
-1. Open the [Furgaris releases page](https://github.com/Bertosk/Furgaris/releases) and find **Furgaris 5.22.6** (marked **Latest**).
-2. Under **Assets**, click `Furgaris-5.22.6-Setup.exe` (149 MB) and `SHA256SUMS.txt` to download them.
-3. Check the download. Open PowerShell in your Downloads folder and run `Get-FileHash .\Furgaris-5.22.6-Setup.exe`.
-    - The hash must be `E5C2A00371C71667AF326EFECB0607FC700466BA30EA5052C91B91E197EFFAA4` (PowerShell shows it in capitals; `SHA256SUMS.txt` has it in lower case). If it differs, do not run the file: report it.
-4. Double-click `Furgaris-5.22.6-Setup.exe`. The installer is not code-signed, so Windows may show "Windows protected your PC": click **More info**, then **Run anyway**.
+1. Open the [Furgaris releases page](https://github.com/Bertosk/Furgaris/releases) and find **Furgaris 5.22.7** (marked **Latest**).
+2. Under **Assets**, click `Furgaris-5.22.7-Setup.exe` (149 MB) and `SHA256SUMS.txt` to download them.
+3. Check the download. Open PowerShell in your Downloads folder and run `Get-FileHash .\Furgaris-5.22.7-Setup.exe`.
+    - The hash must be `837F9A2E1ABF2EF4AEE1D1815521F3FC9606433584EFAAFD4E167AB30C0E89DE` (PowerShell shows it in capitals; `SHA256SUMS.txt` has it in lower case). If it differs, do not run the file: report it.
+4. Double-click `Furgaris-5.22.7-Setup.exe`. The installer is not code-signed, so Windows may show "Windows protected your PC": click **More info**, then **Run anyway**.
     - Furgaris installs for your Windows user only and opens. Later, start it from the Start menu: **Furgaris**.
 5. Follow the first screens and click **I Understand** on the privacy notice.
     - The top bar has a **Security** button with a route badge, **Direct** by default.
@@ -96,7 +96,7 @@ Open **OSINT Tools**, then the tool named in each step. The expected results are
 ### Session 4 — Search, map and log (10 min)
 
 1. **OSINT Search:** type `johndoe`, click **None**, then tick any three sites and click **Launch Search**.
-    - Each ticked site opens in a new tab with `johndoe` in its search. If only one opens, allow pop-ups for the site.
+    - Each ticked site opens in a new tab, most with `johndoe` already in their search. A few sites, such as BreachDirectory, only offer a search box, so they open there for you to type it. If only one tab opens, allow pop-ups for the site.
 2. **Entity Canvas:** choose **Domain**, type `examp1e-login.test` and click **Add Node**. Then choose **IP Address**, type `203.0.113.5` and click **Add Node**.
     - Two nodes appear. Click **Link Mode**, then click one node and the other: a line joins them.
 3. On the canvas, click **Export SVG**.
@@ -174,10 +174,12 @@ Do not report these: they are expected in the web copy, or already known and bei
 | Website Analyzer | "URLScan lookup unavailable" | Expected in the web copy: urlscan.io does not answer pages opened in a browser. |
 | CLI Toolbox, in Català or Español | Tool cards in English | Known limit of 5.22. |
 | Any link or report that opens a new tab | Nothing opens | Your browser blocked a pop-up: allow pop-ups for bertosk.github.io. |
+| OSINT Search and other tool links | The site shows a check such as "Verify you are human", asks you to sign in, or asks you to accept its terms first | Expected: the site protects itself from automated traffic (FOFA, Packet Storm, Censys and others). Furgaris opened the right page. |
+| OPSEC & Dark Web, Launch Tor Search | Ahmia opens without your search term | Expected: Ahmia no longer takes a search term in the link. Furgaris copies the term; paste it into Ahmia's search box. |
 
 ## How to report
 
-Send one report per problem, using the template below, as a [GitHub issue](https://github.com/Bertosk/Furgaris/issues/new) or to the person who shared this guide. A report that names the session and step can be checked in minutes.
+Send one report per problem, using the template below, as a [GitHub issue](https://github.com/Bertosk/Furgaris/issues/new/choose) or to the person who shared this guide. A report that names the session and step can be checked in minutes.
 
 - **Include:** the session and step number, what you typed, what happened, what you expected, and a screenshot.
 - **Error text:** copy it exactly, or include it in the screenshot.

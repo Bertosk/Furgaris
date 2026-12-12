@@ -6,6 +6,51 @@ This file is the only changelog. It is not part of the application file that is 
 
 Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older entries keep the names used at the time.
 
+## v5.22.7 — Every tool link checked and working
+
+*12 December 2026*
+
+Every address Furgaris can open was tested with real sample values, more than 350 of them, from the OSINT Tools catalogue, the verification steps, the business pivots, the image search, the dark web and CERT pages, the maps and the Website Analyzer. The ones below were broken, had moved, or no longer did what their name says.
+
+**OSINT Tools**
+
+- **Fixed:** Six searches had stopped working, and now use the address the site takes today: Malpedia, Solscan, TronScan (address pages), Crunchbase (company names with hyphens, as Crunchbase spells them), ThatsThem and 411.com (First-Last, as those sites spell them).
+- **Fixed:** Instagram (Imginn) opened a page that doesn't exist; it now opens the profile.
+- **Fixed:** FOFA never searched for what you typed: the domain search always sent the literal text `{q}`, and the IP search sent the address where FOFA expects Base64. Both now send your query in Base64.
+- **Changed:** MITRE ATT&CK has no search address any more, so its search is a Google search limited to attack.mitre.org. Social Blade only takes a YouTube handle in its address, so it's now Social Blade (YouTube).
+- **Changed:** LeakCheck, BreachDirectory, VX Underground and CryptoScamDB no longer take a search term in the address. They open their search page, where you type it.
+- **Changed:** OpenCVE, Packet Storm, CheckPhish and TextMagic's carrier lookup moved to new addresses; the links go straight there.
+- **Removed:** Google `related:` and `cache:`. Google retired both operators (2023 and 2024), so they returned ordinary search results. Gone from the website tools, the Google Dorks builder and its reference card, and the Website Analyzer's dorks.
+
+**Verification**
+
+- **Fixed:** Snopes and FactCheck.org returned "not found" when the subject was a web address. Their links use the sites' current search.
+- **Fixed:** Google's image search address stopped working; the reverse image search step uses Google Lens.
+- **Changed:** Reuters search uses its current address. AFP Fact Check has no search address, so it's a Google search limited to factcheck.afp.com. Social Blade opens its home page. The Wayback Machine's save link opens Save Page Now, where you paste the address.
+- **Removed:** Google Cache (retired by Google). The Wayback Machine stays for the first known appearance.
+
+**Image search**
+
+- **Fixed:** The Google entry used an address that no longer works. It is now Google Lens, with the image address filled in.
+
+**OPSEC & Dark Web**
+
+- **Fixed:** Ahmia no longer takes a search term in the link, so Launch Tor Search opened Ahmia's home page and lost the term. The buttons now copy the term to the clipboard and open Ahmia's search page: paste it there. The note above the buttons says so, in English, Catalan and Spanish.
+- **Fixed:** Tails moved to tails.net.
+
+**CERT and reporting contacts**
+
+- **Fixed:** CERT Argentina moved to argentina.gob.ar/ciberseguridad/certar.
+- **Changed:** The Guardia Civil's GDT site no longer exists. The entry is now Guardia Civil — online report, its page for reporting a crime online.
+
+**Business pivots**
+
+- **Fixed:** BORME moved to boe.es/diario_borme.
+
+**API key**
+
+- **Changed:** Anthropic's console moved to platform.claude.com; the "Get a key" link and the user guide go there.
+
 ## v5.22.6 — Safe to run from source; licence summary and tool links corrected
 
 *12 December 2026*

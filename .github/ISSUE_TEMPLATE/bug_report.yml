@@ -14,7 +14,7 @@ body:
     attributes:
       label: Furgaris version
       description: Shown at the top left of the window, after the name.
-      placeholder: "e.g. 5.22.5"
+      placeholder: "e.g. 5.22.7"
     validations:
       required: true
   - type: dropdown
