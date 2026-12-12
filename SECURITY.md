@@ -13,7 +13,7 @@ Only the newest release gets security fixes. **Security** → **Check for update
 - what the problem is, and where it is (the file, feature or screen);
 - how to reproduce it, step by step;
 - what an attacker could do with it;
-- the Furgaris version (shown in **About & Legal**).
+- the Furgaris version (shown at the top left of the window, after the name).
 
 Please use demo data only. Don't send real case data.
 

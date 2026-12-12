@@ -34,7 +34,7 @@ It won’t investigate for you, and it doesn’t replace your judgement. It keep
 
 ## Download and install
 
-**Windows:** download the installer from [Releases](../../releases).
+**Windows:** download the installer from [Releases](https://github.com/Bertosk/Furgaris/releases).
 
 Each release lists the SHA-256 checksum of every file in `SHA256SUMS.txt`. To check that the file you downloaded hasn't been tampered with, open PowerShell in your Downloads folder and run this, using the name of the file you downloaded:
 
@@ -42,7 +42,7 @@ Each release lists the SHA-256 checksum of every file in `SHA256SUMS.txt`. To ch
 Get-FileHash ".\<installer file name>" -Algorithm SHA256
 ```
 
-The result must match the checksum in `SHA256SUMS.txt` exactly. If it doesn't, don't run the file. Once installed, **Security → Check for updates** shows whether a newer release exists, with its checksums.
+The result must match the checksum in `SHA256SUMS.txt` exactly. If it doesn't, don't run the file. (In 5.22.0 to 5.22.5, `SHA256SUMS.txt` also lists two update files that aren't attached, `RELEASES` and a `.nupkg`; ignore those two lines.) Once installed, **Security → Check for updates** shows whether a newer release exists, with its checksums.
 
 **Upgrading from 5.21 or earlier?** The first start of 5.22 encrypts and converts your case database, and older versions can't open it afterwards. Before you upgrade, save your cases to a file (**Save As…** or **Export JSON**) and keep that copy until you've checked your cases in 5.22.
 
@@ -66,7 +66,7 @@ Download [furgaris-demo-cases.json](https://bertosk.github.io/Furgaris/testing-g
 
 - Cases are stored **only on your computer**. In the desktop app they are encrypted, protected by your Windows account and, if you set one, an app passphrase. There is no Furgaris server, and I never see your data.
 - Back up with **Save As** or **Export JSON** on the Cases dashboard; the file is encrypted with a passphrase you choose. If you lose your computer without a backup, your cases are gone.
-- Data only leaves your machine when **you** act: when you use the AI features with a cloud provider (the app shows what is sent), when you open an external OSINT tool, when a tool checks a web page (directly, or through Tor or a proxy you set in **Security**), when a sealed export or a closed case gets a timestamp (only a fingerprint is sent), or when you check for updates. Those websites see your searches and your IP address, like any website does. Episode 6 of the video series covers how to work safely.
+- Data only leaves your machine when **you** act: when you use the AI features with a cloud provider (the app shows what is sent), when you open an external OSINT tool, when a tool checks a web page (directly, or through Tor or a proxy you set in **Security**), when a sealed export or a closed case gets a timestamp (only a fingerprint is sent), or when you check for updates. Those websites see your searches and your IP address, like any website does.
 
 
 ---
@@ -75,10 +75,9 @@ Download [furgaris-demo-cases.json](https://bertosk.github.io/Furgaris/testing-g
 
 This is why the project is public. I want to know where Furgaris helps you, where it gets in your way, and what's missing.
 
-- **On GitHub:** open an issue using the **Bug report** or **Usability feedback** template.
+- **On GitHub:** [open an issue](https://github.com/Bertosk/Furgaris/issues/new/choose) using the **Bug report** or **Usability feedback** template.
 - **Not a GitHub user?** Email albertplanas@albertplanas.eu.
 - **Want to test it properly?** The [tester's guide](https://bertosk.github.io/Furgaris/testing-guide/) takes you through every part in short sessions.
-<!-- Replace the line above with the feedback form link once the form exists. -->
 
 > **Never post real case data.** Issues on GitHub are public. Don't include names, personal data, real indicators from live investigations, API keys, or screenshots of real cases. Use the demo cases to show a problem.
 

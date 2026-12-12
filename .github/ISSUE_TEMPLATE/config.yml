@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/Bertosk/Furgaris/blob/main/SECURITY.md
+    about: Please report vulnerabilities privately, not in a public issue.
+  - name: Not a GitHub user? Email instead
+    url: mailto:albertplanas@albertplanas.eu
+    about: The same feedback, by email.

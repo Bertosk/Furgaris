@@ -62,7 +62,7 @@ Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older
 
 ## v5.22.2 — Security fixes: page fetcher, backups, verifier
 
-*6 December 2026*
+*6 December 2026. Tagged, but not published as a release; these changes ship in v5.22.3 and later.*
 
 **Security**
 
@@ -182,7 +182,7 @@ Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older
 
 ## v5.20.5 — Agent and Intel Search on their own pages; code review fixes
 
-*28 November 2026*
+*28 November 2026. Tagged, but not published as a release; these changes ship in v5.21.1 and later.*
 
 **AI tools**
 
@@ -207,7 +207,7 @@ Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older
 
 ## v5.20.4 — OSINT links cleaned up; safer case files
 
-*28 November 2026*
+*28 November 2026. Tagged, but not published as a release; these changes ship in v5.21.1 and later.*
 
 **OSINT search**
 
