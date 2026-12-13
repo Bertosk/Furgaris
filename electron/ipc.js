@@ -102,7 +102,15 @@ function registerIpc({ mainWindow, vault, ai, fetcher, links, wiper, fileBackups
   handle('ai:status', () => ai.status());
   handle('ai:setKey', (_e, value, remember) => ai.setKey(optString(value, 400), remember === true));
   handle('ai:clearKey', () => ai.clearKey());
-  handle('ai:request', async (_e, body, beta) => ai.request(body, optString(beta, 100)));
+  // A streamed request sends its reply to the page that asked, as it arrives,
+  // on 'ai:chunk' with the request id (the whole reply still comes back here).
+  handle('ai:request', async (e, body, beta, requestId) => {
+    const id = optString(requestId, 64);
+    const onChunk = body && body.stream === true && id
+      ? chunk => { if (!e.sender.isDestroyed()) e.sender.send('ai:chunk', id, chunk); } : null;
+    return ai.request(body, optString(beta, 100), id, onChunk);
+  });
+  handle('ai:abort', (_e, requestId) => ai.abort(optString(requestId, 64)));
 
   // The page fetcher and network profile (electron/fetcher.js). GET only;
   // the fetcher checks every URL and redirect hop itself.

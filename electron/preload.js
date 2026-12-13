@@ -67,7 +67,16 @@ contextBridge.exposeInMainWorld('furgarisDesktop', Object.freeze({
     status: () => call('ai:status'),
     setKey: (value, remember) => call('ai:setKey', String(value), remember === true),
     clearKey: () => call('ai:clearKey'),
-    request: (body, beta) => call('ai:request', body, beta == null ? null : String(beta)),
+    request: (body, beta, requestId) => call('ai:request', body, beta == null ? null : String(beta), requestId == null ? null : String(requestId)),
+    abort: requestId => call('ai:abort', String(requestId)),
+    // A streamed reply as it arrives: listener(requestId, text). Returns the
+    // function that stops listening.
+    onChunk: listener => {
+      if (typeof listener !== 'function') return () => {};
+      const f = (_e, id, chunk) => listener(String(id), String(chunk));
+      ipcRenderer.on('ai:chunk', f);
+      return () => ipcRenderer.removeListener('ai:chunk', f);
+    },
   }),
   net: Object.freeze({
     getProfile: () => call('net:getProfile'),

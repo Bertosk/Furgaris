@@ -39,6 +39,12 @@ const SIGNING_LABEL = 'furgaris-signing-key-v1';
 const SCRYPT = { N: 131072, r: 8, p: 1, maxmem: 256 * 1024 * 1024 };
 const MIN_PASSPHRASE = 12;
 const DEFAULT_IDLE_MINUTES = 15;
+// Wrong passphrase or recovery key: the first FREE_TRIES in a row cost
+// nothing extra; after that each try has to wait, from 30 s doubling up to
+// 15 minutes. The count is kept in a small file next to the vault
+// (furgaris-vault-attempts.json), so restarting the app does not reset it;
+// a right answer or a wipe clears it.
+const FREE_TRIES = 5, FIRST_WAIT_MS = 30000, MAX_WAIT_MS = 15 * 60000;
 // Recovery keys: 160 random bits in Crockford base32, 8 groups of 4.
 const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
@@ -89,7 +95,7 @@ class VaultError extends Error {
   constructor(code) { super(code); this.code = code; }
 }
 
-function createVault({ file, protect, unprotect, now = () => new Date().toISOString() }) {
+function createVault({ file, protect, unprotect, now = () => new Date().toISOString(), clock = () => Date.now() }) {
   if (!file || typeof protect !== 'function' || typeof unprotect !== 'function') throw new Error('createVault: file, protect and unprotect are required');
 
   function read() {
@@ -134,6 +140,30 @@ function createVault({ file, protect, unprotect, now = () => new Date().toISOStr
     if (p.length > 1024) throw new VaultError('passphrase-too-long');
   }
 
+  const triesFile = file.replace(/\.json$/i, '') + '-attempts.json';
+  function readTries() {
+    try {
+      const o = JSON.parse(fs.readFileSync(triesFile, 'utf8'));
+      return { fails: Number.isInteger(o.fails) && o.fails > 0 ? o.fails : 0, last: Number(o.last) || 0 };
+    } catch (_) { return { fails: 0, last: 0 }; }
+  }
+  const waitAfter = fails => (fails < FREE_TRIES ? 0 : Math.min(MAX_WAIT_MS, FIRST_WAIT_MS * 2 ** (fails - FREE_TRIES)));
+  async function guarded(fn) {
+    const t = readTries();
+    const left = t.last + waitAfter(t.fails) - clock();
+    if (left > 0) { const e = new VaultError('too-many-attempts'); e.retryAfter = Math.ceil(left / 1000); throw e; }
+    try {
+      const r = await fn();
+      if (t.fails) fs.rmSync(triesFile, { force: true });
+      return r;
+    } catch (e) {
+      if (e && (e.code === 'wrong-passphrase' || e.code === 'wrong-recovery-key')) {
+        try { fs.writeFileSync(triesFile, JSON.stringify({ fails: t.fails + 1, last: clock() })); } catch (_) { /* the wait is best effort */ }
+      }
+      throw e;
+    }
+  }
+
   // The DEK for the current mode. Windows mode needs no secret; passphrase
   // mode needs the passphrase.
   async function dekFrom(v, passphrase) {
@@ -147,19 +177,23 @@ function createVault({ file, protect, unprotect, now = () => new Date().toISOStr
       if (typeof passphrase !== 'string' || !passphrase) throw new VaultError('passphrase-required');
       let inner;
       try { inner = JSON.parse(unprotect(unb64(v.passphrase))); } catch (_) { throw new VaultError('windows-key-unavailable'); }
-      const kek = await scryptAsync(passphrase, unb64(inner.salt));
-      let dek;
-      try { dek = open(kek, inner, 'furgaris-vault-v1|passphrase'); } catch (_) { throw new VaultError('wrong-passphrase'); }
-      return verified(v, dek);
+      return guarded(async () => {
+        const kek = await scryptAsync(passphrase, unb64(inner.salt));
+        let dek;
+        try { dek = open(kek, inner, 'furgaris-vault-v1|passphrase'); } catch (_) { throw new VaultError('wrong-passphrase'); }
+        return verified(v, dek);
+      });
     }
     throw new VaultError('vault-damaged');
   }
   async function dekFromRecovery(v, recoveryKey) {
     if (!v.recovery) throw new VaultError('no-recovery-key');
-    const kek = await scryptAsync(normaliseRecoveryKey(recoveryKey), unb64(v.recovery.salt));
-    let dek;
-    try { dek = open(kek, v.recovery, 'furgaris-vault-v1|recovery'); } catch (_) { throw new VaultError('wrong-recovery-key'); }
-    return verified(v, dek);
+    return guarded(async () => {
+      const kek = await scryptAsync(normaliseRecoveryKey(recoveryKey), unb64(v.recovery.salt));
+      let dek;
+      try { dek = open(kek, v.recovery, 'furgaris-vault-v1|recovery'); } catch (_) { throw new VaultError('wrong-recovery-key'); }
+      return verified(v, dek);
+    });
   }
 
   return {
@@ -203,6 +237,7 @@ function createVault({ file, protect, unprotect, now = () => new Date().toISOStr
         } catch (_) { /* best effort; deleted below */ }
         fs.rmSync(f, { force: true });
       }
+      fs.rmSync(triesFile, { force: true });
       return this.init({ wiped });
     },
     status() {

@@ -1,12 +1,12 @@
-# Furgaris 5.22.7 — Tester's guide
+# Furgaris 5.23.0 — Tester's guide
 
-*Updated 12 December 2026*
+*Updated 13 December 2026*
 
 Follow the seven test sessions below in order, type exactly the inputs given, and report anything that differs from "What should happen". It takes about an hour, and each session can be done on its own.
 
 ## Before you start
 
-- **The link:** [bertosk.github.io/Furgaris/Furgaris.html](https://bertosk.github.io/Furgaris/Furgaris.html) opens Furgaris 5.22.7 in your web browser. Check that the top-left corner says **Furgaris v5.22.7**. If it shows an older version, reload the page with Ctrl+F5.
+- **The link:** [bertosk.github.io/Furgaris/Furgaris.html](https://bertosk.github.io/Furgaris/Furgaris.html) opens Furgaris 5.23.0 in your web browser. Check that the top-left corner says **Furgaris v5.23.0**. If it shows an older version, reload the page with Ctrl+F5.
 - **Browser:** a current Chrome, Edge or Firefox on a computer. Phones and tablets are not part of this test.
 - **Made-up data only.** Use the test inputs in this guide or invent your own. Never enter real names, cases, addresses or anything confidential: the web copy does not encrypt what you type.
 - **What the web copy is:** a trial version. It keeps your test cases in this browser only. It has no Security settings, no encryption, no network route and no file saving, and it cannot read other websites. The desktop app has all of these; see the next section.
@@ -20,11 +20,11 @@ Follow the seven test sessions below in order, type exactly the inputs given, an
 
 The desktop app is Furgaris built with Electron: the same tools, plus page reading, encryption and the Security settings. Everything is downloaded from the Furgaris repository on GitHub.
 
-1. Open the [Furgaris releases page](https://github.com/Bertosk/Furgaris/releases) and find **Furgaris 5.22.7** (marked **Latest**).
-2. Under **Assets**, click `Furgaris-5.22.7-Setup.exe` (149 MB) and `SHA256SUMS.txt` to download them.
-3. Check the download. Open PowerShell in your Downloads folder and run `Get-FileHash .\Furgaris-5.22.7-Setup.exe`.
-    - The hash must be `837F9A2E1ABF2EF4AEE1D1815521F3FC9606433584EFAAFD4E167AB30C0E89DE` (PowerShell shows it in capitals; `SHA256SUMS.txt` has it in lower case). If it differs, do not run the file: report it.
-4. Double-click `Furgaris-5.22.7-Setup.exe`. The installer is not code-signed, so Windows may show "Windows protected your PC": click **More info**, then **Run anyway**.
+1. Open the [Furgaris releases page](https://github.com/Bertosk/Furgaris/releases) and find **Furgaris 5.23.0** (marked **Latest**).
+2. Under **Assets**, click `Furgaris-5.23.0-Setup.exe` (149 MB) and `SHA256SUMS.txt` to download them.
+3. Check the download. Open PowerShell in your Downloads folder and run `Get-FileHash .\Furgaris-5.23.0-Setup.exe`.
+    - The hash must be `CAFCE64F18CEADA8692064A9D0746C8E3499EADA8A6FFBD0210BF7764327ACC4` (PowerShell shows it in capitals; `SHA256SUMS.txt` has it in lower case). If it differs, do not run the file: report it.
+4. Double-click `Furgaris-5.23.0-Setup.exe`. The installer is not code-signed, so Windows may show "Windows protected your PC": click **More info**, then **Run anyway**.
     - Furgaris installs for your Windows user only and opens. Later, start it from the Start menu: **Furgaris**.
 5. Follow the first screens and click **I Understand** on the privacy notice.
     - The top bar has a **Security** button with a route badge, **Direct** by default.
@@ -120,7 +120,7 @@ These checks should end in a clear message, not a crash or a blank screen. The m
 ### Session 6 — Languages, theme and reload (5 min)
 
 1. Click **CA**, then **ES**, at the top of the page.
-    - Menus, buttons, messages and the tools change language. Note any text left in English (except the tool cards in CLI Toolbox, which are English in all languages).
+    - Menus, buttons, messages and the tools change language. Note any text left in English (tool names and commands stay as they are).
 2. Click the theme button next to the language buttons.
     - The page switches between dark and light. Everything stays readable in both.
 3. Reload the page.
@@ -172,9 +172,9 @@ Do not report these: they are expected in the web copy, or already known and bei
 | --- | --- | --- |
 | URL Watchlist, Website Analyzer page, Script Analyzer raw URL | "Reading web pages needs the Furgaris desktop app…" with a download link | Expected: a web browser does not let a page read other sites. |
 | Website Analyzer | "URLScan lookup unavailable" | Expected in the web copy: urlscan.io does not answer pages opened in a browser. |
-| CLI Toolbox, in Català or Español | Tool cards in English | Known limit of 5.22. |
 | Any link or report that opens a new tab | Nothing opens | Your browser blocked a pop-up: allow pop-ups for bertosk.github.io. |
 | OSINT Search and other tool links | The site shows a check such as "Verify you are human", asks you to sign in, or asks you to accept its terms first | Expected: the site protects itself from automated traffic (FOFA, Packet Storm, Censys and others). Furgaris opened the right page. |
+| Agent, App lookups, in the web copy | Some lookups say "Not available in a copy opened in a browser (only in the desktop app)." | Expected: some registries do not answer pages opened in a browser. The desktop app asks them all. |
 | OPSEC & Dark Web, Launch Tor Search | Ahmia opens without your search term | Expected: Ahmia no longer takes a search term in the link. Furgaris copies the term; paste it into Ahmia's search box. |
 
 ## How to report

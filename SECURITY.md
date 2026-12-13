@@ -4,7 +4,7 @@ Furgaris is used in investigations, so security problems matter more than usual.
 
 ## Supported versions
 
-No new features are planned: 5.22.7 is meant to be the last feature release. A serious security problem would still get a fix release. Only the newest release gets fixes, so install a fix release when one comes out. **Security** → **Check for updates** in the desktop app shows whether a newer version exists.
+A serious security problem would still get a fix release. Only the newest release gets fixes, so install a fix release when one comes out. **Security** → **Check for updates** in the desktop app shows whether a newer version exists.
 
 ## How to report a vulnerability
 

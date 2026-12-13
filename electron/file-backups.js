@@ -6,12 +6,17 @@
 // no earlier version. So the page sends, at the first write to a file and
 // then at most every ten minutes, the text it has just written, and it is
 // kept here:
-//   <userData>/file-backups/<file name>/<UTC time>.bsdata
-// the newest KEEP per file. Only encrypted files: the text must be the
+//   <userData>/file-backups/<file name> (<file id>)/<UTC time>.bsdata
+// the newest KEEP per file. The file id is the first 8 hex digits of the
+// SHA-256 of the file's own random salt (kdf.salt in the envelope), so two
+// different files with the same name get separate sets; the salt is not
+// secret. An envelope without a salt keeps the folder named after the file
+// alone, as before 5.23. Only encrypted files: the text must be the
 // encrypted envelope (cases/file-crypto.js), so a backup is as safe as the
 // file itself (its passphrase opens it, with Open). Unencrypted files are not
 // copied. This side never sees the contents. Wiping the workspace deletes
 // them all (electron/wipe.js).
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -33,6 +38,13 @@ function folderFor(name) {
 }
 
 // 2026-12-05T09:08:07.006Z → '20261205-090807-006'
+// The salt, read from the start of the compact envelope, where kdf is.
+const SALT = /"kdf":\{[^}]*"salt":"([A-Za-z0-9+/=_-]{8,128})"/;
+function fileId(text) {
+  const m = SALT.exec(text.slice(0, 4096));
+  return m ? crypto.createHash('sha256').update(m[1]).digest('hex').slice(0, 8) : '';
+}
+
 function stamp(d) {
   const p = (n, w = 2) => String(n).padStart(w, '0');
   return d.getUTCFullYear() + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + '-' + p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + '-' + p(d.getUTCMilliseconds(), 3);
@@ -48,7 +60,8 @@ function createFileBackups({ userData, keep = KEEP, now = () => new Date() }) {
       if (typeof name !== 'string' || !name || name.length > 255) throw codeError('bad-argument');
       if (typeof text !== 'string' || text.length > MAX_CHARS) throw codeError('bad-argument');
       if (!text.startsWith(ENVELOPE) || !text.includes('"ciphertext":"')) throw codeError('not-encrypted');
-      const folder = folderFor(name);
+      const id = fileId(text);
+      const folder = id ? folderFor(name).slice(0, 69) + ' (' + id + ')' : folderFor(name);
       const dir = path.join(root, folder);
       fs.mkdirSync(dir, { recursive: true });
       let base = stamp(now());

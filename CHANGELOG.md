@@ -6,6 +6,44 @@ This file is the only changelog. It is not part of the application file that is 
 
 Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older entries keep the names used at the time.
 
+## v5.23.0 — Relationships between entities; Claude runs you can check
+
+*13 December 2026*
+
+Two pieces of work, released together. A case's entities can now be related to each other, each relationship with the source it rests on, and the Entity Canvas can be drawn from them. And every feature that uses Claude was reviewed: each run shows what it used and cost, Intel Search works in checked stages, and the app, not the AI, works out how likely each risk is. Old cases, canvases and reports open and display as before.
+
+**Relationships between entities** (user guide 6.17)
+
+- **Added:** Relationships between two of a case's entities, with a type and a direction: 18 types in seven groups, such as *resolves to*, *is hosted on*, *is a director of*, *paid*, *is the same as*. The form offers only the types that fit the two entities. A relationship can rest on a basis, an evidence item, a note or one line of a note's structured version, which the form quotes. Every addition, change and deletion goes to the audit log (`RELATION`). Deleting an entity deletes its relationships; a deleted or changed basis shows as such.
+- **Added:** Person, Organisation and Location entity types, so people, companies and places can be related. They are names, and names match badly between cases, so cross-case correlation leaves them out.
+- **Added:** **Propose with AI.** Claude or the local model reads the case's entities, the lines of its current structured notes and its evidence descriptions, and proposes relationships. Each one is checked before it is kept: both entities in the case, a type that fits them, a basis that was sent and hasn't changed since, and nothing the case already has or you rejected. What passes is saved as *proposed*; nothing is confirmed without you, and a rejected proposal is not proposed again. Claude is not offered for a TLP:RED case, and TLP:AMBER shows what will be sent and asks first.
+- **Added:** **Build canvas from case** in the Entity Canvas draws the case's related entities and their relationships: confirmed ones solid, proposed ones dashed. What you drew by hand stays as it was, and building again moves only the nodes it adds. The board follows the case: a relationship deleted there shows dotted until you build again. In Link Mode, linking two nodes drawn from the case adds a relationship to the case.
+- **Added:** The AI Reports fact sheet has a Relationships section with the confirmed relationships and their basis. Its canvas section lists only what was drawn by hand, as links without a source.
+- **Fixed:** **Send to Active Case** on a canvas node never sent anything: the menu forgot the node before the send read it. It now works for every node type except Note, Person, Organisation, Location, Bitcoin address, ASN, URL and Other included. A value the case already has links the node to that entity instead of being dropped.
+
+**Claude: cost, sources and method**
+
+- **Added:** Every Claude run shows the tokens it used, its web searches, an estimated cost and the model that answered, and records them in the case (`AI_USAGE`). The case Audit Log shows the total; older cases say their AI use was not measured.
+- **Changed:** The model is Claude Opus 5.5 (`claude-opus-5-5`), cheaper than Claude Opus 5, with the effort set per feature: high for the Agent, Intel Search and AI Reports, lower for the short tasks. The Agent and Intel Search use prompt caching. If Anthropic retires the model, the app says so in plain words.
+- **Added:** The Agent, Intel Search and AI Reports stream: a live line shows the search, the page being read or the text received. Stop ends the request in flight, in the desktop app too. A rate limit that asks for a short wait is retried once. Research runs can read pages as well as search (at most 10 per run).
+- **Added:** **App lookups** in the Agent, on by default. For a domain, an IP address or the domain of an email, Furgaris itself asks the registry (RDAP), Google DNS (dns.google) and crt.sh, and gives Claude the replies as labelled data it can cite. These services see the target: untick App lookups to leave them out. The first-start privacy notice, the Agent's privacy line and the user guide say so.
+- **Changed:** The Agent no longer makes up a reputation score, and shows "Blacklisted: No" only when a link the run returned backs it; otherwise "Not checked". Its section reads "Observables" unless the verdict is suspicious or malicious. The report lists the pages the AI read, and exports to HTML and to Word / LibreOffice.
+- **Changed:** Intel Search works in stages. It first checks who the subject is and waits for you to confirm or correct it (`IDENTITY`). It then researches in one stage (Standard) or one per area (Deep), within a spending cap you can change (US$3 and US$10 by default), and writes up with a structured output. Each stage is in the audit log with the SHA-256 of what was sent.
+- **Changed:** Intel Search's likelihood is worked out by the app from the findings that count (tied to the subject, from a page the run saw), not given by the AI: scoring method 2, in the words of the US ICD 203 scale (for example "High — likely (55–80%)"), with its working shown. Many weak findings don't add up to a high risk, and a low likelihood caps the level at moderate. Findings are numbered and every risk cites its own. A search log can go below the report. **Clear** resets the form, and **Export Word / LibreOffice** joins Export HTML.
+- **Added:** A note assistant: Claude or the local model drafts a structured version of a note (observed, source, assessment, open questions), shown next to the original with the doubtful lines marked, for you to accept or reject (`NOTE_STRUCTURED`). Notes can be linked to evidence items; deleting an item removes it from them.
+- **Added:** AI Reports checks the facts before writing: repeated statements, and, if you ask, contradictions and statements without a source found by AI (`AI_CHECK`). Fact sheet version 2 gives one fact per observed line of a structured note.
+- **Changed:** Prompt Builder has a purpose and a length, uses the same ICD 203 scale, puts the material in tags, and its templates come in three languages with documentation values only.
+
+**Other changes**
+
+- **Security:** In the desktop app, after five wrong passphrases or recovery keys in a row, each new try waits, 30 seconds at first and doubling up to 15 minutes. Restarting doesn't reset the count; a right answer does.
+- **Added:** The Indicator Pivot shows each case's type, counts the cases of each type and colours the timeline by type.
+- **Changed:** Automatic backups are kept per file, so two case files with the same name no longer share a backup folder.
+- **Changed:** Every Agent and Intel Search report export writes an `EXPORT` entry in the case audit log, and every new case gets a `CASE` entry, whichever tool created it.
+- **Fixed:** Export file names turn accented letters into plain ones: "Fundació Àlex Núñez" was `fundaci-lex-n-ez`, now `fundacio-alex-nunez`.
+- **Fixed:** The note assistant can be stopped while it drafts.
+- **Changed:** The CLI Toolbox descriptions and tips are in Catalan and Spanish too.
+
 ## v5.22.7 — Every tool link checked and working
 
 *12 December 2026*
