@@ -6,6 +6,20 @@ This file is the only changelog. It is not part of the application file that is 
 
 Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older entries keep the names used at the time.
 
+## v5.23.1 — Entity Canvas readable in the light theme; demo cases with relationships
+
+*14 December 2026*
+
+**Entity Canvas**
+
+- **Fixed:** In the light theme, node labels were dark text on dark chips and hard to read, and the dark nodes and shading made the board hard to follow. The labels now sit on light chips, nodes are light circles tinted with their type's colour, lines are firmer, link names sit on white, and the shading at the edges is much fainter. The dark theme is unchanged.
+- **Fixed:** Nodes were placed too close together, so labels and the names of the links between them overlapped. The layout now leaves about twice the space.
+- **Fixed:** A case with entities but no relationships was drawn with no lines and no explanation when **Include entities that have no relationship** was ticked, while the legend for confirmed and proposed lines still showed. In place of the legend, the canvas now says the case has no relationships yet, with **Add them under Entities** to open the case's Entities. The message after **Build canvas from case** says so too. The note goes as soon as a relationship is added.
+
+**Testing**
+
+- **Changed:** Four of the ten demo cases for testers (`testing-guide/furgaris-demo-cases.json`) now have relationships between their entities: OSINT-0101, 0102, 0105 and 0106, 16 in all, each with its entry in the audit log. Two are proposals, with *demo data* as the model (no AI run made them), so testers can confirm or reject them. The tester's guide has a step that builds the canvas from OSINT-0105. The file's dates now count from 14 December 2026. If you imported the demo cases before, delete them first: importing the file again adds nothing to cases that are already there.
+
 ## v5.23.0 — Relationships between entities; Claude runs you can check
 
 *13 December 2026*

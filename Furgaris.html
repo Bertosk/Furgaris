@@ -78,8 +78,8 @@
   -->
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'none';
-             script-src 'self' 'sha256-GsV5WPQWdAADGNxqeHiERVbU8pvZNVsPMUuHulDU2+M=';
-             style-src 'self' 'sha256-8oGwOidQTqLTSvc3pqWpRpVb+gb0W2TtUlLOOWW6S/Y=' 'sha256-MrBMnslLVoNNzMzmUnwfgavMWdzvxiGkPlPO32/OjgI=' 'sha256-tep0IYiTPvuTfmBEhlL4xKcVV3LGQnoTT9NIKzrhYDg=';
+             script-src 'self' 'sha256-oI5AFi9UJM3vvBtbzwSpjNHX9v3YX9lTwg4QacEKPkM=';
+             style-src 'self' 'sha256-8oGwOidQTqLTSvc3pqWpRpVb+gb0W2TtUlLOOWW6S/Y=' 'sha256-SCXZ/jKQ5dbNMp8TMw9Lim0XPSgqPjiioHcLZQprfi4=' 'sha256-tep0IYiTPvuTfmBEhlL4xKcVV3LGQnoTT9NIKzrhYDg=';
              font-src data:;
              img-src 'self' data: blob: https://urlscan.io;
              connect-src https://api.anthropic.com
@@ -1381,6 +1381,21 @@
     #cv-linkLabelBar.cv-rel-mode .cv-free-only{display:none}
     .cv-rel-line{margin-bottom:4px}
     #cv-buildCase:disabled{opacity:.5;cursor:not-allowed}
+    /* Light theme (5.23.1): the board was drawn for a dark background, so in
+       the light theme the labels were dark text on dark chips. Here: light
+       chips, node fills tinted with the type's colour (--cv-c, set on each
+       node), firmer lines, label pills on white, a faint vignette and lighter
+       shadows. The dark theme is unchanged. */
+    :root:not([data-theme="dark"]) .cv-node-circle{fill:color-mix(in srgb, var(--cv-c, var(--accent)) 16%, #fff)}
+    :root:not([data-theme="dark"]) .cv-node-chip{fill:rgba(255,255,255,.94);stroke:var(--border)}
+    :root:not([data-theme="dark"]) .cv-link{stroke:color-mix(in srgb, var(--accent) 60%, transparent)}
+    :root:not([data-theme="dark"]) .cv-link-case{stroke:var(--accent);stroke-width:2.2}
+    :root:not([data-theme="dark"]) .cv-link-proposed{stroke:var(--warn)}
+    :root:not([data-theme="dark"]) .cv-link-gone{stroke:var(--text-dim)}
+    :root:not([data-theme="dark"]) .cv-link-label-bg{fill:var(--panel)}
+    :root:not([data-theme="dark"]) #cv-dots circle{fill:rgba(90,106,122,.22)}
+    :root:not([data-theme="dark"]) #cv-vignette stop:last-child{stop-color:rgba(20,30,45,.06)}
+    :root:not([data-theme="dark"]) #cv-shadow feDropShadow{flood-color:rgba(20,30,45,.2)}
 
     /* ── Report Generator ── */
     .rpt-section{margin-bottom:24px}
@@ -4607,7 +4622,9 @@
           <button class="btn btn-sec btn-sm" id="cv-buildCase"><i class="fas fa-sitemap"></i> <span data-i18n="ec_btn_build">Build canvas from case</span></button>
           <label class="fs-11 t-dim flex gap-6 items-center"><input type="checkbox" id="cv-buildAll"> <span data-i18n="ec_build_all">Include entities that have no relationship</span></label>
           <label class="fs-11 t-dim flex gap-6 items-center" id="cv-buildHiddenWrap"><input type="checkbox" id="cv-buildHidden"> <span data-i18n="ec_build_hidden">Show entities removed from the board again</span> (<span id="cv-buildHiddenN">0</span>)</label>
-          <span class="fs-11 t-dim ml-auto cv-build-legend"><span class="cv-legend-solid"></span> <span data-i18n="ec_legend_confirmed">confirmed</span> <span class="cv-legend-dashed"></span> <span data-i18n="ec_legend_proposed">proposed</span></span>
+          <span class="fs-11 t-dim ml-auto cv-build-legend" id="cv-buildLegend"><span class="cv-legend-solid"></span> <span data-i18n="ec_legend_confirmed">confirmed</span> <span class="cv-legend-dashed"></span> <span data-i18n="ec_legend_proposed">proposed</span></span>
+          <!-- A case with no relationships (5.23.1): said in place of the legend -->
+          <span class="fs-11 t-warn ml-auto flex gap-6 items-center" id="cv-noRels" data-start-hidden><i class="fas fa-info-circle"></i> <span data-i18n="ec_no_rels">This case has no relationships yet, so no lines are drawn.</span> <button class="btn btn-sec btn-sm" id="cv-noRelsOpen"><span data-i18n="ec_no_rels_open">Add them under Entities</span></button></span>
         </div>
         <!-- Mode indicator -->
         <div id="cv-modeBar" class="mt-8 p-6-10 bg bd ff-hud fs-10 ls-1 t-dim flex gap-10 items-center">
@@ -6521,7 +6538,7 @@
   }).observe(document.documentElement, { childList: true, subtree: true });
 
   // src/app/version.js
-  var BS_VERSION = "5.23.0";
+  var BS_VERSION = "5.23.1";
   function setup() {
     document.title = "Furgaris // Albert Planas v" + BS_VERSION;
     {
@@ -8677,6 +8694,9 @@
     ec_toast_built_removed: "{n} no longer in the case taken off.",
     ec_toast_built_hidden: "{n} removed by you left out.",
     ec_toast_built_none: "The case has no relationships yet: add them under Entities, or tick “Include entities that have no relationship”.",
+    ec_toast_built_none_all: "The case has no relationships yet, so the board shows its entities without lines: add relationships under Entities → Relationships, by hand or with “Propose with AI”.",
+    ec_no_rels: "This case has no relationships yet, so no lines are drawn.",
+    ec_no_rels_open: "Add them under Entities",
     ec_toast_build_empty: "The case has no entities yet.",
     ec_toast_rel_added: "Relationship added to the case.",
     rel_by_analyst: "the analyst",
@@ -11548,6 +11568,9 @@
     ec_toast_built_removed: "{n} que ja no són al cas, tretes.",
     ec_toast_built_hidden: "{n} tretes per vós, deixades fora.",
     ec_toast_built_none: "El cas encara no té relacions: afegiu-les a Entitats, o marqueu «Inclou les entitats sense cap relació».",
+    ec_toast_built_none_all: "El cas encara no té relacions, i per això el tauler mostra les entitats sense línies: afegiu-les a Entitats → Relacions, a mà o amb «Proposa amb IA».",
+    ec_no_rels: "Aquest cas encara no té relacions, i per això no es dibuixa cap línia.",
+    ec_no_rels_open: "Afegiu-les a Entitats",
     ec_toast_build_empty: "El cas encara no té entitats.",
     ec_toast_rel_added: "Relació afegida al cas.",
     rel_by_analyst: "l’analista",
@@ -14358,6 +14381,9 @@
     ec_toast_built_removed: "{n} que ya no están en el caso, quitadas.",
     ec_toast_built_hidden: "{n} quitadas por ti, dejadas fuera.",
     ec_toast_built_none: "El caso aún no tiene relaciones: añádelas en Entidades, o marca «Incluir las entidades sin ninguna relación».",
+    ec_toast_built_none_all: "El caso aún no tiene relaciones, por eso el tablero muestra las entidades sin líneas: añádelas en Entidades → Relaciones, a mano o con «Proponer con IA».",
+    ec_no_rels: "Este caso aún no tiene relaciones, así que no se dibuja ninguna línea.",
+    ec_no_rels_open: "Añádelas en Entidades",
     ec_toast_build_empty: "El caso aún no tiene entidades.",
     ec_toast_rel_added: "Relación añadida al caso.",
     rel_by_analyst: "el analista",
@@ -25651,6 +25677,7 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
         stroke: st.stroke,
         "stroke-width": 2
       });
+      circle.style.setProperty("--cv-c", st.stroke);
       const iconTxt = cvEl("text", { y: -6, "font-size": 15, "text-anchor": "middle", "dominant-baseline": "middle", "pointer-events": "none" });
       iconTxt.textContent = st.icon;
       const label = cvEl("text", { class: "cv-node-text", y: R + 15, "font-size": 10 });
@@ -25749,7 +25776,7 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
     const W = svgEl && svgEl.clientWidth || 800;
     const H = svgEl && svgEl.clientHeight || 600;
     const cx = W / 2, cy = H / 2;
-    const K_REP = 5200, K_SPR = 0.02, REST = 130, CENTER = 6e-3, DAMP = 0.85, VMAX = 28, MAX = 200;
+    const K_REP = 16e3, K_SPR = 0.02, REST = 210, CENTER = 6e-3, DAMP = 0.85, VMAX = 28, MAX = 200;
     let frame = 0;
     const step = () => {
       const ns = CV.nodes;
@@ -26069,6 +26096,10 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
     if (hid) hid.textContent = String(CV.hidden.length);
     const wrap = document.getElementById("cv-buildHiddenWrap");
     if (wrap) wrap.style.display = CV.hidden.length ? "" : "none";
+    const none = !!CV.caseId && !cvCaseRels().size;
+    const legend = document.getElementById("cv-buildLegend"), note = document.getElementById("cv-noRels");
+    if (legend) legend.style.display = none ? "none" : "";
+    if (note) note.style.display = none ? "" : "none";
   }
   function cvBuildFromCase() {
     const c = CV.caseId ? cm.getCase(CV.caseId) : null;
@@ -26099,7 +26130,7 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
     cvRender();
     cvBuildState();
     if (r.added.length) cvLayout(true, new Set(r.added));
-    toast((same2 ? t("ec_toast_built_same") : t("ec_toast_built")).replace("{n}", r.added.length).replace("{m}", r.links) + (r.removed ? " " + t("ec_toast_built_removed").replace("{n}", r.removed) : "") + (CV.hidden.length ? " " + t("ec_toast_built_hidden").replace("{n}", CV.hidden.length) : "") + (!r.links && !all ? " " + t("ec_toast_built_none") : ""));
+    toast((same2 ? t("ec_toast_built_same") : t("ec_toast_built")).replace("{n}", r.added.length).replace("{m}", r.links) + (r.removed ? " " + t("ec_toast_built_removed").replace("{n}", r.removed) : "") + (CV.hidden.length ? " " + t("ec_toast_built_hidden").replace("{n}", CV.hidden.length) : "") + (!relationsOf(c).length ? " " + t(all ? "ec_toast_built_none_all" : "ec_toast_built_none") : ""));
   }
   function cvAdoptLegacyBoard(caseId) {
     if (!caseId || !cm || !cm.getCase) return false;
@@ -26253,12 +26284,17 @@ AVÍS FINAL OBLIGATORI — Acaba l'informe amb el següent avís literal en una 
       }
     });
     onStoreChange(() => {
-      if (!CV.caseId || !CV.links.some((l) => l.relId) || !document.getElementById("cv-svg")) return;
+      if (!CV.caseId || !document.getElementById("cv-svg")) return;
+      cvBuildState();
+      if (!CV.links.some((l) => l.relId)) return;
       if (cvRelSignature(cvCaseRels()) !== cvRelSig) cvRender();
     });
     cvBuildState();
     document.getElementById("cv-buildCase").addEventListener("click", cvBuildFromCase);
     document.getElementById("cv-relInfoClose").addEventListener("click", cvHideRelInfo);
+    document.getElementById("cv-noRelsOpen").addEventListener("click", () => {
+      if (CV.caseId) itOpenCase(CV.caseId, "entities");
+    });
     document.getElementById("cv-relInfoEdit").addEventListener("click", () => {
       const id = CV.caseId;
       cvHideRelInfo();

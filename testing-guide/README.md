@@ -1,12 +1,12 @@
-# Furgaris 5.23.0 — Tester's guide
+# Furgaris 5.23.1 — Tester's guide
 
-*Updated 13 December 2026*
+*Updated 14 December 2026*
 
 Follow the seven test sessions below in order, type exactly the inputs given, and report anything that differs from "What should happen". It takes about an hour, and each session can be done on its own.
 
 ## Before you start
 
-- **The link:** [bertosk.github.io/Furgaris/Furgaris.html](https://bertosk.github.io/Furgaris/Furgaris.html) opens Furgaris 5.23.0 in your web browser. Check that the top-left corner says **Furgaris v5.23.0**. If it shows an older version, reload the page with Ctrl+F5.
+- **The link:** [bertosk.github.io/Furgaris/Furgaris.html](https://bertosk.github.io/Furgaris/Furgaris.html) opens Furgaris 5.23.1 in your web browser. Check that the top-left corner says **Furgaris v5.23.1**. If it shows an older version, reload the page with Ctrl+F5.
 - **Browser:** a current Chrome, Edge or Firefox on a computer. Phones and tablets are not part of this test.
 - **Made-up data only.** Use the test inputs in this guide or invent your own. Never enter real names, cases, addresses or anything confidential: the web copy does not encrypt what you type.
 - **What the web copy is:** a trial version. It keeps your test cases in this browser only. It has no Security settings, no encryption, no network route and no file saving, and it cannot read other websites. The desktop app has all of these; see the next section.
@@ -20,11 +20,11 @@ Follow the seven test sessions below in order, type exactly the inputs given, an
 
 The desktop app is Furgaris built with Electron: the same tools, plus page reading, encryption and the Security settings. Everything is downloaded from the Furgaris repository on GitHub.
 
-1. Open the [Furgaris releases page](https://github.com/Bertosk/Furgaris/releases) and find **Furgaris 5.23.0** (marked **Latest**).
-2. Under **Assets**, click `Furgaris-5.23.0-Setup.exe` (149 MB) and `SHA256SUMS.txt` to download them.
-3. Check the download. Open PowerShell in your Downloads folder and run `Get-FileHash .\Furgaris-5.23.0-Setup.exe`.
-    - The hash must be `CAFCE64F18CEADA8692064A9D0746C8E3499EADA8A6FFBD0210BF7764327ACC4` (PowerShell shows it in capitals; `SHA256SUMS.txt` has it in lower case). If it differs, do not run the file: report it.
-4. Double-click `Furgaris-5.23.0-Setup.exe`. The installer is not code-signed, so Windows may show "Windows protected your PC": click **More info**, then **Run anyway**.
+1. Open the [Furgaris releases page](https://github.com/Bertosk/Furgaris/releases) and find **Furgaris 5.23.1** (marked **Latest**).
+2. Under **Assets**, click `Furgaris-5.23.1-Setup.exe` (149 MB) and `SHA256SUMS.txt` to download them.
+3. Check the download. Open PowerShell in your Downloads folder and run `Get-FileHash .\Furgaris-5.23.1-Setup.exe`.
+    - The hash must be `370B4BF26D4653C0FEC065126B5E60D702925C4B2EEEC910F4B8945529864C4A` (PowerShell shows it in capitals; `SHA256SUMS.txt` has it in lower case). If it differs, do not run the file: report it.
+4. Double-click `Furgaris-5.23.1-Setup.exe`. The installer is not code-signed, so Windows may show "Windows protected your PC": click **More info**, then **Run anyway**.
     - Furgaris installs for your Windows user only and opens. Later, start it from the Start menu: **Furgaris**.
 5. Follow the first screens and click **I Understand** on the privacy notice.
     - The top bar has a **Security** button with a route badge, **Direct** by default.
@@ -131,7 +131,7 @@ These checks should end in a clear message, not a crash or a blank screen. The m
 Use a private (incognito) window for this session, so the figures below are not mixed with your own test cases from Session 1. The demo file holds 10 fictional cases (OSINT-0101 to OSINT-0110): phishing, invoice fraud, ransomware, a data leak, an investment scam and more. Several share indicators, as real cases do. Every name, company, number and address in it is invented, so it is safe to send to an AI.
 
 1. Right-click this link and choose **Save link as…**: [furgaris-demo-cases.json](https://bertosk.github.io/Furgaris/testing-guide/furgaris-demo-cases.json).
-    - A file of about 300 KB is saved.
+    - A file of about 330 KB is saved.
 2. Open **Cases**, click **Import JSON** and choose the file.
     - A message says **Imported 10 new case(s)**, with 0 skipped. The ten cases appear in the list, each tagged **demo**.
 3. Look at the tiles above the list and the figures below it.
@@ -141,15 +141,17 @@ Use a private (incognito) window for this session, so the figures below are not 
     - Nine cases remain. OSINT-0109 (the due-diligence check) is the only case with no links.
 5. Open **OSINT-0105** (Operation Garbí).
     - **Linked cases** shows OSINT-0102 (4 shared), OSINT-0101 (3 shared), OSINT-0103 and OSINT-0107 (1 shared each).
-6. Open **Indicator Pivot**, type `203.0.113.45` and click **Pivot**.
+6. With OSINT-0105 still open, open **OSINT Tools**, then **Entity Canvas**, and click **Build canvas from case**.
+    - Six nodes and five solid lines: four domains point to 203.0.113.45 (**resolves to**), and 203.0.113.45 points to AS64500 (**is hosted on**). Labels are readable in both the light and the dark theme. OSINT-0101 and OSINT-0106 also have a proposed relationship, drawn dashed.
+7. Open **Indicator Pivot**, type `203.0.113.45` and click **Pivot**.
     - 3 cases: OSINT-0102, OSINT-0101 and OSINT-0105, with first-seen and last-seen dates and the indicators they share.
-7. Open **Cases** and type `203.0.113.45` in the search box above the list.
+8. Open **Cases** and type `203.0.113.45` in the search box above the list.
     - The same 3 cases are listed: the search also looks in each case's Entities.
-8. Open any demo case and click **Log**.
+9. Open any demo case and click **Log**.
     - **Hash chain intact**, and **Not signed**. Imported cases are not signed until the desktop app adds an entry: that is expected.
-9. Open **OSINT-0103** (the ransomware case), click **⬡ Threat Analysis**, then **Ask an AI**. Choose **Copy and open Lumo** (no account or key needed) or **Claude** (needs your own key in **API Key**). Click **Show what will be sent** first.
+10. Open **OSINT-0103** (the ransomware case), click **⬡ Threat Analysis**, then **Ask an AI**. Choose **Copy and open Lumo** (no account or key needed) or **Claude** (needs your own key in **API Key**). Click **Show what will be sent** first.
     - The preview starts with "Case OSINT-0103 — Ransomware at Clíniques Dentals Maresme (LockFjord)". Send it: the answer should discuss this case, its indicators and its links to OSINT-0104 and OSINT-0106. Report an error, an empty answer or an answer about something else.
-10. When you have finished, you can delete the demo cases with the bin button on each row.
+11. When you have finished, you can delete the demo cases with the bin button on each row.
 
 ## Desktop app tests (Windows, 20 min)
 
