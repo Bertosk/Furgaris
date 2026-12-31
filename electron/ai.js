@@ -14,7 +14,7 @@
 // protect/unprotect and fetch are injected, so the unit tests need nothing
 // from Electron.
 const fs = require('fs');
-const path = require('path');
+const { writeFileAtomic } = require('./atomic-write');
 
 const API_URL = 'https://api.anthropic.com/v1/messages';
 const API_VERSION = '2023-06-01';
@@ -43,6 +43,7 @@ function codeError(code) { const e = new Error(code); e.code = code; return e; }
 function createAiRelay({ keyFile, protect, unprotect, fetch, apiUrl = API_URL }) {
   let key = '';
   let remembered = false;
+  let unreadable = false;       // a remembered key that does not open
   const inFlight = new Map();   // request id -> stop function
   const cancelled = new Set();  // ids stopped before their request arrived
 
@@ -50,27 +51,27 @@ function createAiRelay({ keyFile, protect, unprotect, fetch, apiUrl = API_URL })
   if (keyFile && fs.existsSync(keyFile) && protect && unprotect) {
     try { key = unprotect(fs.readFileSync(keyFile)); remembered = true; }
     catch (e) { console.error('[ai] remembered key unreadable; ignored'); key = ''; }
-    if (key && !KEY_SHAPE.test(key)) { key = ''; remembered = false; }
+    if (!KEY_SHAPE.test(key)) { key = ''; remembered = false; unreadable = true; }
   }
 
   function forget() {
     if (keyFile && fs.existsSync(keyFile)) fs.rmSync(keyFile, { force: true });
-    remembered = false;
+    remembered = unreadable = false;
   }
 
   return {
-    status() { return { set: !!key, tail: key ? key.slice(-4) : '', length: key.length, remembered }; },
+    status() { return { set: !!key, tail: key ? key.slice(-4) : '', length: key.length, remembered, ...(unreadable && { unreadable }) }; },
 
     setKey(value, remember) {
       if (typeof value !== 'string' || !KEY_SHAPE.test(value.trim())) throw codeError('bad-key');
       key = value.trim();
       if (remember === true) {
-        if (!keyFile || !protect) throw codeError('cannot-remember');
-        fs.mkdirSync(path.dirname(keyFile), { recursive: true });
-        const tmp = keyFile + '.tmp-' + process.pid;
-        fs.writeFileSync(tmp, protect(key), { mode: 0o600 });
-        fs.renameSync(tmp, keyFile);
+        // The key is in use either way; an older one that stays in the file
+        // would be back at the next start.
+        try { writeFileAtomic(keyFile, protect(key)); }
+        catch (e) { console.error('[ai] key not remembered', e && e.message); try { forget(); } catch (_) { /* said by the code */ } throw codeError('cannot-remember'); }
         remembered = true;
+        unreadable = false;
       } else {
         forget();
       }

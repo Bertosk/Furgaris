@@ -13,6 +13,7 @@
 // page's own scripts run.
 const fs = require('fs');
 const path = require('path');
+const { writeFileAtomic } = require('./atomic-write');
 
 const MAX_KEYS = 500;
 const MAX_TOTAL = 2 * 1024 * 1024;
@@ -57,9 +58,7 @@ function createLocalStorageReset({ userData }) {
     },
     schedule(prefs) {
       if (!validPrefs(prefs)) throw codeError('bad-argument');
-      const tmp = file + '.tmp-' + process.pid;
-      fs.writeFileSync(tmp, JSON.stringify(prefs), { mode: 0o600 });
-      fs.renameSync(tmp, file);
+      writeFileAtomic(file, JSON.stringify(prefs));
     },
     // The preferences to write back (once), or null.
     pending() { return pending; },

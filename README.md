@@ -18,13 +18,15 @@ Furgaris is the tool I built to fix that.
 
 **Evidence you can defend.** Every file gets a SHA-256 fingerprint of its actual bytes, the same value `sha256sum` or any forensic tool produces. Each item keeps its own chain of custody, and every action goes into a hash-chained audit log, so any later change shows. In the desktop app the audit log is signed, and sealed exports and closed cases get a trusted timestamp (RFC 3161). You can also capture part of your screen straight into a case.
 
-**Connecting cases.** When the same IP address, domain, email or file appears in more than one case, Furgaris shows you. The Indicator Pivot and the Entity Canvas help you see how cases relate. Inside a case, you can also record how its entities relate (a domain resolves to an IP, a person directs a company), each relationship with the source it rests on, and draw the case on the Entity Canvas.
+**Connecting cases.** When the same IP address, domain, email or file appears in more than one case, Furgaris shows you. The Indicator Pivot and the Entity Canvas help you see how cases relate. Inside a case, you can also record how its entities relate (a domain resolves to an IP, a person directs a company), each relationship with the source it rests on, and draw the case on the Entity Canvas. Furgaris also suggests where the same person, organisation or phone may have been entered twice; it never merges anything.
+
+**Working with lists.** Import a list of calls, payments, contacts or links (CSV) into a case, see who is connected to whom and through which rows, and add what matters, with the file as its source. In the desktop app, **Batch check** looks up the registration, addresses, mail servers and certificates of up to 100 domains and IP addresses in one go.
 
 **OSINT tools in one place.** A launcher for more than 150 open-source intelligence tools, plus an OPSEC checklist for investigating safely.
 
 **Reports.** Case reports, a sealed export with a SHA-256 fingerprint to record outside your computer, so any later change to the file can be detected, and a structured expert report. Anyone can check a sealed export or an audit log with `Furgaris_Verifier.html`, a single page that works offline.
 
-**Optional AI.** AI features use your own Anthropic API key, which the desktop app keeps out of the page. AI Reports, the note assistant and relationship proposals can also run on a local model (Ollama or LM Studio), so nothing leaves your machine. AI Reports cite the case facts they rely on. Every Claude run shows what it used and its estimated cost, and relationships the AI proposes stay proposals until you confirm them. Most tools also have an **Ask an AI** box that sends a short summary of their results to a local model, to Claude, or to Proton Lumo (copied and opened in your browser, no account needed). Before anything leaves your computer you choose how much is masked: nothing, private data only (emails, phone numbers, IBANs, tokens, query strings, internal IPs), or every IP, email, phone number, IBAN and token; the real values stay on your computer. A case marked TLP:RED never goes to a cloud AI. An answer can be saved to the case as a note. Anything AI writes is a draft for you to check, never a finding.
+**Optional AI.** AI features use your own Anthropic API key, which the desktop app keeps out of the page. AI Reports, the note assistant and relationship proposals can also run on a local model (Ollama or LM Studio), so nothing leaves your machine. AI Reports cite the case facts they rely on. Every Claude run shows what it used and its estimated cost, and relationships the AI proposes stay proposals until you confirm them. **Read with AI** copies the text of an evidence image or PDF and lists what can be seen, with Claude or, for images, a local model; nothing can be masked in an image or PDF, so the app shows what will be sent first. Most tools also have an **Ask an AI** box that sends a short summary of their results to a local model, to Claude, or to Proton Lumo (copied and opened in your browser, no account needed). Before anything leaves your computer you choose how much is masked: nothing, private data only (emails, phone numbers, IBANs, tokens, query strings, internal IPs), or every IP, email, phone number, IBAN and token; the real values stay on your computer. A case marked TLP:RED never goes to a cloud AI. An answer can be saved to the case as a note. Anything AI writes is a draft for you to check, never a finding.
 
 ## What it isn't
 
@@ -54,7 +56,7 @@ The result must match the checksum in `SHA256SUMS.txt` exactly. If it doesn't, d
 
 **User guide:** `Furgaris_User_Guide.html`, in English, Catalan and Spanish. Download it and open it in your browser.
 
-**Verifier:** `Furgaris_Verifier.html` checks sealed case exports and audit logs, offline. It's attached to each release.
+**Verifier:** `Furgaris_Verifier.html` checks sealed case exports and audit logs, offline. It's attached to each release. Use the one from 5.23.2 or later: earlier ones could report a genuine export as not valid, and did not notice an evidence file replaced before sealing.
 
 ### Try it with demo cases
 
@@ -70,7 +72,7 @@ To watch the desktop code run, clone the repository, then run `npm install` and 
 
 - Cases are stored **only on your computer**. In the desktop app they are encrypted, protected by your Windows account and, if you set one, an app passphrase. There is no Furgaris server, and I never see your data.
 - Back up with **Save As** or **Export JSON** on the Cases dashboard; the file is encrypted with a passphrase you choose. If you lose your computer without a backup, your cases are gone.
-- Data only leaves your machine when **you** act: when you use the AI features with a cloud provider (the app shows what is sent), when you open an external OSINT tool, when a tool checks a web page (directly, or through Tor or a proxy you set in **Security**), when a sealed export or a closed case gets a timestamp (only a fingerprint is sent), or when you check for updates. Those websites see your searches and your IP address, like any website does.
+- Data only leaves your machine when **you** act: when you use the AI features with a cloud provider (the app shows what is sent), when you open an external OSINT tool, when a tool checks a web page (directly, or through Tor or a proxy you set in **Security**), when you run a batch check (domain registries, Google DNS and crt.sh see what you ask about), when a sealed export or a closed case gets a timestamp (only a fingerprint is sent), or when you check for updates. Those websites see your searches and your IP address, like any website does.
 
 
 ---
@@ -91,7 +93,7 @@ Found a security vulnerability? Please don't open a public issue. See [SECURITY.
 
 ## Licence
 
-Furgaris is **source-available, not open source**. You can read, audit and study all the code that runs: `Furgaris.html` is the whole app in one unminified file, and `main.js` and `electron/` are the desktop side. The development sources, the tests and the build tools are kept private, except `tools/csp-hash.py`: `python tools/csp-hash.py --check Furgaris.html` checks the file's seal (section 1.4 of the user guide).
+Furgaris is **source-available, not open source**. You can read, audit and study all the code that runs: `Furgaris.html` is the whole app in one unminified file, and `main.js` and `electron/` are the desktop side. The development sources, the tests and the build tools are kept private, except `tools/seal.mjs`: `node tools/seal.mjs --check Furgaris.html` checks the file's seal (section 1.4 of the user guide; it needs Node.js).
 
 It is **free** for personal use, self-learning, academic research and teaching, portfolio use, non-profit journalism in the public interest, and published security research.
 

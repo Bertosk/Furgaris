@@ -1,12 +1,12 @@
-# Furgaris 5.23.1 — Tester's guide
+# Furgaris 5.23.2 — Tester's guide
 
-*Updated 14 December 2026*
+*Updated 31 December 2026*
 
 Follow the seven test sessions below in order, type exactly the inputs given, and report anything that differs from "What should happen". It takes about an hour, and each session can be done on its own.
 
 ## Before you start
 
-- **The link:** [bertosk.github.io/Furgaris/Furgaris.html](https://bertosk.github.io/Furgaris/Furgaris.html) opens Furgaris 5.23.1 in your web browser. Check that the top-left corner says **Furgaris v5.23.1**. If it shows an older version, reload the page with Ctrl+F5.
+- **The link:** [bertosk.github.io/Furgaris/Furgaris.html](https://bertosk.github.io/Furgaris/Furgaris.html) opens Furgaris 5.23.2 in your web browser. Check that the top-left corner says **Furgaris v5.23.2**. If it shows an older version, reload the page with Ctrl+F5.
 - **Browser:** a current Chrome, Edge or Firefox on a computer. Phones and tablets are not part of this test.
 - **Made-up data only.** Use the test inputs in this guide or invent your own. Never enter real names, cases, addresses or anything confidential: the web copy does not encrypt what you type.
 - **What the web copy is:** a trial version. It keeps your test cases in this browser only. It has no Security settings, no encryption, no network route and no file saving, and it cannot read other websites. The desktop app has all of these; see the next section.
@@ -20,11 +20,11 @@ Follow the seven test sessions below in order, type exactly the inputs given, an
 
 The desktop app is Furgaris built with Electron: the same tools, plus page reading, encryption and the Security settings. Everything is downloaded from the Furgaris repository on GitHub.
 
-1. Open the [Furgaris releases page](https://github.com/Bertosk/Furgaris/releases) and find **Furgaris 5.23.1** (marked **Latest**).
-2. Under **Assets**, click `Furgaris-5.23.1-Setup.exe` (149 MB) and `SHA256SUMS.txt` to download them.
-3. Check the download. Open PowerShell in your Downloads folder and run `Get-FileHash .\Furgaris-5.23.1-Setup.exe`.
-    - The hash must be `370B4BF26D4653C0FEC065126B5E60D702925C4B2EEEC910F4B8945529864C4A` (PowerShell shows it in capitals; `SHA256SUMS.txt` has it in lower case). If it differs, do not run the file: report it.
-4. Double-click `Furgaris-5.23.1-Setup.exe`. The installer is not code-signed, so Windows may show "Windows protected your PC": click **More info**, then **Run anyway**.
+1. Open the [Furgaris releases page](https://github.com/Bertosk/Furgaris/releases) and find **Furgaris 5.23.2** (marked **Latest**).
+2. Under **Assets**, click `Furgaris-5.23.2-Setup.exe` (149 MB) and `SHA256SUMS.txt` to download them.
+3. Check the download. Open PowerShell in your Downloads folder and run `Get-FileHash .\Furgaris-5.23.2-Setup.exe`.
+    - The hash must be `DE3891066BB08AEE7B1FED9E1D76048A58B17D922DCE9809348344907DE99044` (PowerShell shows it in capitals; `SHA256SUMS.txt` has it in lower case). If it differs, do not run the file: report it.
+4. Double-click `Furgaris-5.23.2-Setup.exe`. The installer is not code-signed, so Windows may show "Windows protected your PC": click **More info**, then **Run anyway**.
     - Furgaris installs for your Windows user only and opens. Later, start it from the Start menu: **Furgaris**.
 5. Follow the first screens and click **I Understand** on the privacy notice.
     - The top bar has a **Security** button with a route badge, **Direct** by default.
@@ -39,8 +39,8 @@ Each step says what to do, then what should happen. Case numbers and dates on yo
 ### Session 1 — A case from start to finish (15 min)
 
 1. Open **Cases** and click **+ New Case**. Pick **General Investigation** and click **Continue →**.
-    - The form shows Case Title, Priority, Classification (TLP 2.0), Lead Operator, Description and Tags.
-2. Type the title `TEST — Fake phishing site`, set Priority to **HIGH**, Classification to **TLP:AMBER** and Tags to `test, phishing`. Click **Create Case**.
+    - The form shows Case Title, Priority, Classification (TLP 2.0), Lead Operator, Due date (optional), Description and Tags.
+2. Type the title `TEST — Fake phishing site`, set Priority to **High**, Classification to **TLP:AMBER** and Tags to `test, phishing`. Click **Create Case**.
     - A message says **Case created: OSINT-0001** (or the next number), and the case opens in **Investigation Task** with 6 tasks.
 3. Tick two tasks in **Tasks**.
     - Both stay ticked after you open another tab and come back.
@@ -81,7 +81,7 @@ Open **OSINT Tools**, then the tool named in each step. The expected results are
 
     - 1 line parsed, 1 flagged IP (45.134.20.122), the path `/wp-content/wso.php` marked as a webshell, and the user agent python-requests/2.31.
 2. With the test case open, click **Save to case**.
-    - The result is added to the case (check its **Log**).
+    - A message says **Saved to the case as a note.** Then a list shows the address 45.134.20.122, not ticked. Tick it and add it: it appears in the case's **Entities**.
 3. **Script Analyzer:** keep **Paste / Upload** selected, paste this script and click **Run Static Analysis**:
 
     ```
@@ -96,9 +96,9 @@ Open **OSINT Tools**, then the tool named in each step. The expected results are
 ### Session 4 — Search, map and log (10 min)
 
 1. **OSINT Search:** type `johndoe`, click **None**, then tick any three sites and click **Launch Search**.
-    - Each ticked site opens in a new tab, most with `johndoe` already in their search. A few sites, such as BreachDirectory, only offer a search box, so they open there for you to type it. If only one tab opens, allow pop-ups for the site.
+    - Each ticked site opens in a new tab, most with `johndoe` already in their search. A few tools have a small mark because they cannot receive the name: Launch leaves them out, and a click on one opens its site for you to type it. If only one tab opens, allow pop-ups for the site.
 2. **Entity Canvas:** choose **Domain**, type `examp1e-login.test` and click **Add Node**. Then choose **IP Address**, type `203.0.113.5` and click **Add Node**.
-    - Two nodes appear. Click **Link Mode**, then click one node and the other: a line joins them.
+    - Two nodes appear. Click **Link Mode**, then click one node and the other: a line joins them. With no case open, the board lasts only until you open a case or reload the page.
 3. On the canvas, click **Export SVG**.
     - An `.svg` file downloads and shows both nodes and the link.
 4. **Investigation Log:** type `Testing the log` in the observation box and click **Add**. Then click **Export (.txt)**.
@@ -120,10 +120,12 @@ These checks should end in a clear message, not a crash or a blank screen. The m
 ### Session 6 — Languages, theme and reload (5 min)
 
 1. Click **CA**, then **ES**, at the top of the page.
-    - Menus, buttons, messages and the tools change language. Note any text left in English (tool names and commands stay as they are).
+    - Menus, buttons, messages, dates and the tools change language. Note any text left in English. Product names, commands, the entries of the Investigation Log and the Script Analyzer's rules stay as they are.
 2. Click the theme button next to the language buttons.
     - The page switches between dark and light. Everything stays readable in both.
-3. Reload the page.
+3. Press **Tab** several times, then **Enter**.
+    - A frame shows where you are, and Enter opens the tool or button it is on. The mouse is not needed.
+4. Reload the page.
     - The language and theme you chose are kept, and your test case is still there.
 
 ### Session 7 — Demo cases: dashboard, links and AI (15 min)
@@ -150,7 +152,7 @@ Use a private (incognito) window for this session, so the figures below are not 
 9. Open any demo case and click **Log**.
     - **Hash chain intact**, and **Not signed**. Imported cases are not signed until the desktop app adds an entry: that is expected.
 10. Open **OSINT-0103** (the ransomware case), click **⬡ Threat Analysis**, then **Ask an AI**. Choose **Copy and open Lumo** (no account or key needed) or **Claude** (needs your own key in **API Key**). Click **Show what will be sent** first.
-    - The preview starts with "Case OSINT-0103 — Ransomware at Clíniques Dentals Maresme (LockFjord)". Send it: the answer should discuss this case, its indicators and its links to OSINT-0104 and OSINT-0106. Report an error, an empty answer or an answer about something else.
+    - The preview starts with "Case OSINT-0103 — Ransomware at Clíniques Dentals Maresme (LockFjord)". Send it: Furgaris refuses, with "Not sent: the case is TLP:RED. Choose the local model." Then do the same in **OSINT-0102** (TLP:AMBER): a window shows what will be sent and asks first, and the answer should discuss that case and its indicators. Report an error, an empty answer or an answer about something else.
 11. When you have finished, you can delete the demo cases with the bin button on each row.
 
 ## Desktop app tests (Windows, 20 min)
@@ -159,9 +161,9 @@ Install the desktop app first, as in "Get the desktop app" above. Use made-up da
 
 1. **Security:** look through the network route options (Direct, Tor (SOCKS5), HTTP proxy) and close the dialog without changing anything.
 2. **URL Watchlist:** add `https://example.com`.
-    - Status **OK**, with a baseline saved. **Check All Now** reports no changes.
+    - Status **No Change**, with a baseline saved. **Check All Now** reports no changes.
 3. **URL Watchlist:** add a large public site you know, such as a news or sports site.
-    - Either **OK**, or **ERROR** with a plain reason such as "The site refused automated reading (HTTP 403)". Both are correct results; a crash, a blank entry or "Proxy failed" is not.
+    - Either **No Change**, or **ERROR** with a plain reason such as "The site refused automated reading (HTTP 403)". Both are correct results; a crash, a blank entry or "Proxy failed" is not.
 4. **Website Analyzer:** analyze `https://example.com`.
     - **Fetch method** says the page was fetched by Furgaris on the Direct route, with a SHA-256 hash.
 5. Repeat Sessions 1 to 3 and 7 in the desktop app if you have time. Report desktop results with **Desktop app** in the "Browser and system" line.

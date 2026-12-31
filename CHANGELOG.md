@@ -6,6 +6,172 @@ This file is the only changelog. It is not part of the application file that is 
 
 Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older entries keep the names used at the time.
 
+## v5.23.2 — Evidence no longer lost at a start; imported lists, network analysis, reading images with AI
+
+*31 December 2026*
+
+A case can now hold lists (calls, payments, contacts, links) and show who is connected to whom in them. Domains and IP addresses can be checked in bulk, the same person entered twice is pointed out, and Claude can read an evidence image or PDF. An audit of how Furgaris keeps your data found faults that could lose evidence files; they are fixed, and so are two faults in the check of sealed exports and what audits of the rest of Furgaris found: what it sends out, case management, the tools, and the screens themselves. Old cases open as before, with no database conversion.
+
+**Please update if you use 5.22.0 to 5.23.1.** Those versions could delete evidence files that a case still used, at a normal start with a lot of evidence (seen with 144 MB, not with 72 MB; a slower computer may need less). What is already gone, the update cannot bring back. If Furgaris has told you that records "could not be decrypted", look for the files in your saved case files (.bsdata), in **Security → Case file backups** and in sealed exports: they hold the evidence too.
+
+**If you use sealed exports, replace your copy of the Verifier** with the `Furgaris_Verifier.html` of this release, and give that one to whoever checks your files. The seals you already made stay as they are: only the check was wrong.
+
+**Keeping your cases and evidence**
+
+- **Fixed:** At a start, the clean-up of unused files could begin before all cases were loaded, and delete the evidence files of the others. It now starts only when everything has been read.
+- **Fixed:** One damaged record in the case database hid every case, and after the next new case all evidence files could be deleted. The other cases now open, the damaged record is left alone, and nothing is deleted.
+- **Fixed:** When the case database could not be opened, the app looked empty, as if new, and what you typed was not kept. It now stops and says why.
+- **Fixed:** When the database is read-only, a red bar says that nothing is being saved, which cases are affected and how to go on. Before, a short message was all, and later changes were lost.
+- **Fixed:** "Saved" was shown when saving the case file had failed, and **Open File** could then replace cases that were in no file. It now says that it failed, and asks.
+- **Fixed:** Cancelling the Save window counted as an export, and the retention list then offered to delete the case. An export now counts only when its file is written.
+- **Fixed:** Locking threw away changes that could not be stored, for example with a full disk. They are now kept behind the lock screen and stored as soon as possible.
+- **Fixed:** Evidence could be locked before its file was read, and was then saved without it. A double click saved it twice.
+- **Fixed:** An empty file (0 bytes) was accepted as evidence without a word. It is now refused, with a message.
+- **Fixed:** The recovery key had no place to be typed on a new computer or Windows account. The recovery screen now appears there.
+- **Fixed:** After a clock was set back, one wrong passphrase could lock you out for hours. After too many wrong ones, the app now says how long to wait.
+- **Changed:** The app also keeps a copy of a case file as it was when you opened it, and the last copy of each day for 14 days. Before, the copies reached back less than two hours.
+- **Changed:** A case file that someone else changed, on a shared drive for example, is no longer overwritten without asking.
+- **Changed:** Case files are checked inside before they are opened or imported. Damaged parts are left out and named, and a file from a newer Furgaris is refused.
+- **Changed:** Cases too large for one file: the app now says so. Before, nothing happened.
+- **Changed:** After a crash of the window, Furgaris offers to load it again. Before, it stayed white.
+
+**What leaves your computer**
+
+Everything Furgaris sends out was checked too. If you open links in the isolated window through Tor or a proxy, or have TLP:RED cases that share indicators with other cases, read the first two points.
+
+- **Security:** The isolated window sent pages through the proxy, but a page could start a video-call channel (WebRTC) that went past it and showed your real address. That channel now stays behind the proxy. This was tested with a stand-in proxy, not with the real Tor network.
+- **Security:** AI Reports, and Ask an AI in the Indicator Pivot, could send Claude data of *other* cases that share an indicator, TLP:RED ones included, without asking. RED cases are now left out and only their number is said; for the rest, the strictest marking decides, and every case concerned gets its log entry.
+- **Changed:** The URL Watchlist no longer sends changed pages to Claude by itself. Press **Ask Claude what changed** on a page when you want it.
+- **Security:** Two requests went past the network route you chose: the urlscan.io picture in the Website Analyzer and the Docker Hub lookup in the Script Analyzer. Both now use it. If a proxy cannot be applied, nothing is read.
+- **Security:** The Agent no longer looks up internal addresses and .onion names at outside services.
+- **Security:** Full masking also covers addresses after a slash, IBANs in small letters or with hyphens, e-mails with accents, and values written with `[.]` or `[at]`.
+- **Security:** Two fields of Claude's answer could put a link into the Agent's report. They are now plain text.
+- **Changed:** The Security page says that requests to Claude do not use the network route.
+
+**Results you can rely on**
+
+- **Fixed:** The case report left out what happened in each timeline event: on screen, in the HTML export and in the text one. Only date, type and source were there. Export the reports you still need again.
+- **Fixed:** A new timeline event was saved one or two hours early in Spain, and every edit moved it again. Times already saved are not changed, so check the ones that matter. Events added by the Agent now have their date.
+- **Fixed:** Website Analyzer: "Clean" was shown when urlscan.io had given no verdict, an old site could be reported as new, program code counted as text, and an error page was analysed as if it were the site.
+- **Fixed:** Watchlist: "No change detected" could appear for a page that had changed or could not be read, and a change could be lost. A changed page now stays marked until you press **Seen**.
+- **Fixed:** Intel Search: a match by name only could raise a risk, and one newspaper could count as two independent sources. Scores you already saved stay as they were. It also says when findings were left out, and the spending cap now works for a model without a known price.
+- **Fixed:** Older web pages lost their accents. The first Watchlist check of such a page may report a change once.
+- **Fixed:** Script Analyzer sent Claude only the first 15,000 characters of a script. It now sends up to 200,000, and says so if a longer one was cut.
+- **Fixed:** Finished AI answers could be lost: an Agent run with an unusual answer, an AI report or threat analysis when you opened another case. They are now kept with their case.
+- **Added:** **Stop** while Claude is answering, in AI Reports, Ask an AI and Threat Analysis.
+- **Fixed:** "Copied" was shown when copying had failed, and a link too long for Windows did nothing.
+- **Removed:** In OSINT Search, the *Background tabs* box and the *Delay* field, which had no effect.
+
+**Reports, entities and the rest of a case**
+
+The rest of case management was checked as well. If you have handed over an expert report, or share case reports, read the first three points.
+
+- **Fixed:** The expert report printed the type of each indicator without its value, and "Invalid Date" for the evidence. Check the ones you have handed over, and make them again if needed. It now also has the timeline, relationships, damages and finding, when the case has them.
+- **Changed:** The method text of the expert report said that all case data stays on the analyst's device, also when data had been sent to an AI. It now says that outside services may have been used, and that the log records what went to an AI. The client of the previous case is no longer filled in for the next one.
+- **Fixed:** The case report left out people, organisations and places, relationships, damages, the finding and the chain of custody, without saying so or with a wrong reason. They are in it now, and a line at the end names what is not. Reports get longer and show names they did not show before: read one before you share it.
+- **Fixed:** The printed report was almost unreadable: near-white text on white. It prints in black on white. Exporting it is written to the case log.
+- **Fixed:** Editing a long note cut it to 10,000 characters without a word. A note that is too long is now refused, and nothing is lost.
+- **Fixed:** Text you were typing was lost when the page of the case was drawn again. It is now put back, and leaving a section, a case or the language with unsaved text asks first.
+- **Fixed:** Editing a case with a marking outside the TLP list, such as CONFIDENTIAL, erased the marking. It is kept, and Furgaris asks before sending such a case to an AI.
+- **Changed:** Archiving went around the closing rules. An open case is now closed first.
+- **Fixed:** Two web addresses that differ only in capitals after the site name counted as one, and the same phone or IPv6 address written in two ways as two. Public mail domains, such as gmail.com, linked cases that have nothing in common. Some links between cases will appear and others will go.
+- **Fixed:** Indicators were read wrongly in texts with accents: part of a word could be offered as a domain. A value that does not look like its type now asks before it is saved.
+- **Changed:** What an Agent Search report names enters the case only after you tick it. Before, it went in by itself and could link cases.
+- **Changed:** Threat Analysis sends the case's fact sheet to Claude, as AI Reports does. Before, it sent the three oldest notes, shortened. Answers rest on the whole case, and each request costs more.
+- **Fixed:** Damages: cents are shown, the case's own currency is in the list, a line has a date and can be corrected, and changing the currency asks first.
+- **Fixed:** For evidence without a file, the description is the evidence itself, and it could be rewritten while the old SHA-256 stayed above it. Changing it now asks, and the card and the log say so.
+- **Fixed:** The number of a deleted case could be given to a new one, and a damaged case number could block new cases.
+- **Fixed:** The dashboard counted open cases per week and other currencies wrongly. With hundreds of cases, the search and the Indicator Pivot no longer stall.
+- **Fixed:** The arrow from an entity to the search page opened an empty page.
+- **Security:** A change to a case and its entry in the audit log are now stored together. If Furgaris stopped between the two, the change could be kept without its entry.
+- **Added:** An optional due date for a case. The list had a column for it that could not be filled in.
+- **Changed:** The search for one person shows its progress and names the evidence files whose inside it does not read.
+- **Changed:** The windows to edit a case, and both reports, are also in Catalan and Spanish.
+
+**The tools**
+
+Every tool was checked. If you have used Verification, Document Forensics, the metadata checker or Log Triage in a report, read the first four points. **If you keep an Entity Canvas board outside a case, export it (JSON) or draw it in a case before you update:** the new version deletes it at its first start.
+
+- **Changed:** Verification said "CONFIDENCE: HIGH" from 18 ticks, although a tick only means that you looked. It now says how many checks are done, and you choose the conclusion: genuine, not genuine or inconclusive. The notes of one subject no longer go into the report of the next, they stay after a restart, and a second click takes back a tick.
+- **Fixed:** Metadata: a Word, Excel or PowerPoint file with an author was reported as having none, and a photo's position was not mentioned. The checker now reads position, camera, author, last editor and program in JPEG, PNG, WebP, TIFF, HEIC, PDF and Office files, and says so when it cannot read one.
+- **Fixed:** Document Forensics suspected ordinary photos and documents, and missed real signs such as a second picture hidden behind the first. Scores change; notes already saved keep theirs.
+- **Fixed:** Log Triage marked ordinary visitors as suspicious, could take a browser's version for an address, and saved all of it to the case by itself. It now reads IPv6 addresses and time zones, marks fewer visitors, and adds only the addresses you tick.
+- **Fixed:** Script Analyzer left out addresses on well-known services (Discord, Telegram, GitHub, Amazon) without a word, although malware uses them often. They now have a list of their own, with the risky ones marked. It also recognises more ways to download and run a program.
+- **Security:** A script made for it could freeze Script Analyzer, and the whole app, for most of a minute.
+- **Security:** CLI Toolbox put a value into a command as it was, so one copied from a hostile page could run something else in your terminal. Such values are now refused.
+- **Changed:** An Entity Canvas board that belongs to no case lasts until you open a case or close the app. Before, it was lost at the next start without a word. A link begun in one case can no longer end up in another, adding an element no longer moves the others, and a link can be deleted by itself.
+- **Fixed:** Maltego import reads Maltego's own graph files, names with commas, and the right type of each element. It has not been tried with a file saved by the real program.
+- **Fixed:** OSINT Search with a blockchain chosen also opened the tools it did not show. Tools that cannot receive your search have a mark, and Launch leaves them out.
+- **Fixed:** Searches with Google Dorks, Shodan and Censys, and sites opened from Verification and Agent links, were not in the Investigation Log. The exported log shows its first and last entry, not today's session.
+- **Fixed:** Website Analyzer took a page that only names an AI site builder for one made with it. The deep check now says how much of the page it read.
+- **Changed:** Watchlist: only a change in the text or the links of a page counts as a change. Before, many sites showed as changed at every check.
+- **Fixed:** AI Reports kept the title and reference of one case for the next.
+- **Changed:** Intel Search no longer adds the newspapers and sites it quotes to the case as indicators. They linked cases that have nothing in common.
+- **Fixed:** Timestamp converter: `05/03/2026` is 5 March, not 3 May, and `20260115` is a day. GEOINT refuses places that cannot exist and reads a decimal comma.
+- **Fixed:** The hash of a long text was the hash of its first 50,000 characters. There is no limit any more, and the other fields say when a pasted text was cut.
+- **Changed:** Deleting a log entry, a timeline event or a watched page asks first, and so does replacing a board or a Prompt Builder form.
+- **Added:** **Stop** in Script Analyzer, Website Analyzer and Watchlist while Claude is answering.
+
+**Screens, keyboard and languages**
+
+- **Fixed:** In the window that asks for the passphrase of a sealed export, pressing Enter on **Cancel** made the export.
+- **Fixed:** When one tool failed at the start, everything after it stopped working, Security included. The others now start, and a message names the one that did not.
+- **Fixed:** When the desktop part failed at the start, Furgaris stayed open without a window and could not be opened again. It now says so and closes.
+- **Changed:** An error message stays until you close it. Unexpected errors, which nothing showed before, have a message with **Copy details**; the details hold no case data.
+- **Added:** The side menu, the search categories and the windows can be used with the keyboard alone, and screen readers can name every field.
+- **Changed:** Dates are written in the language you have chosen, and the texts that were still in English in Catalan and Spanish are translated: the side menu, Links of Interest, the meaning of the TLP levels, About, Metadata, Document Forensics and parts of other tools.
+- **Fixed:** `es.linkedin.com`, `m.facebook.com` and addresses that belong to nobody no longer link two cases.
+
+**Sealed exports and the audit log**
+
+- **Security:** The Verifier did not compare an evidence file inside a sealed export with the SHA-256 recorded for it. A file replaced in the case before sealing, its old SHA-256 kept, was reported as valid. The Verifier now recomputes the SHA-256 of each evidence file: one that is not the file recorded makes the seal not valid. A file the export does not hold, or that cannot be checked, is listed as a note.
+- **Fixed:** A genuine sealed export could be reported as **not valid** when its evidence was added with the form or by screen capture, or when an item with a custody event added by hand had been deleted. Versions 5.22.0 to 5.23.1 wrote no log entry of their own for the custody events the app adds by itself (*captured*, *hashed*), and the check called them missing. It now accepts them when they agree with the item's entry in the log, and says what the log does not hold: who captured the item, and the note.
+- **Fixed:** A note added while a sealed export waited for its timestamp made that export **not valid**. The export now holds the case as it was when it began. If you have such a file, export the case again.
+- **Fixed:** The Verifier could go on showing the result of the previous file when a damaged one was opened after it. Every error now ends in a clear answer about the file just chosen.
+- **Security:** The Verifier compares the title and case number with the case itself, and says when the oldest entries of a log are missing.
+- **Changed:** Furgaris shows problems in a case, such as a gap in its log, before it makes a sealed export.
+- **Changed:** A case can be closed only in the closing window, which checks tasks, owner, money and finding and records the date. The edit window and the side panel went around it.
+- **Changed:** New evidence gets a log entry for each of those events (`CUSTODY`), so everything about them is in the signed log.
+- **Security:** The check also catches a removed automatic event, evidence taken out of a case with no deletion in the log, a swapped fingerprint, a backdated custody event, and an evidence item that is in the case twice.
+
+**Data: lists in a case** (user guide 6.18 and 6.19)
+
+- **Added:** A case has a **Data** section. **Import a list** reads a CSV of calls and messages, payments, contacts and accounts, or links, up to 200,000 rows and 20 MB, on your computer. You see and confirm what each column means; where a date, an amount or a number can be read in two ways, the app asks instead of guessing. The file goes to Evidence unchanged, with its SHA-256, and the way it was read goes to the log (`IMPORT`).
+- **Added:** From a list, tick the links or entities that matter and add them to the case. Each relationship rests on the file, with its number of rows and dates, and **Show rows** goes back to the exact lines.
+- **Added:** **Network analysis** joins the lists and confirmed relationships you choose: the most connected, separate networks, suggested groups, bridges, and the shortest path between two entities, down to the rows it rests on. It is worked out on your computer, and nothing is saved. It describes the data, not people's roles.
+- **Added:** A Bank account entity type, and two relationship types, *holds the account* and *has the address* (20 in all). AI proposals can use them too.
+
+**Batch check** (6.20, desktop app only)
+
+- **Added:** Up to 100 domains and IP addresses in one go: who registered them and since when, where they point, their mail servers and their certificates, from the domain registries (RDAP), Google DNS and crt.sh. The exact list, the services and the network route are shown, and written to the log, before anything is sent; a TLP:RED case asks for a second confirmation. The answers become one CSV evidence item. What got no answer says **Not checked**. crt.sh is often overloaded, so expect missing certificates.
+- **Changed:** Google DNS normally tells the name servers of a domain which network a question came from. Furgaris now asks it not to, in the batch check and in the Agent's App lookups.
+
+**The same person or phone twice** (6.21)
+
+- **Added:** **Find duplicates** in a case and **Compare cases** in the list of cases suggest people, organisations and phones that may be the same. Two names are suggested only when they are alike and share a fact, such as a phone, an email or an account. Nothing leaves your computer and nothing is ever merged: in a case, each pair is a proposal for you to confirm or reject.
+
+**Read with AI** (6.22)
+
+- **Added:** **Read with AI** on an evidence image or PDF. Claude, or a local model for images, copies the text, translates it if needed, and lists the objects, logos and flags that can be seen. A PDF gives a summary with its facts and pages, or the full text of up to 5 pages. You correct the reading and save it as a note marked *AI draft*, or reject it; the evidence never changes.
+- **How it is protected:** The window shows what will be sent, where and at what estimated cost. Images are drawn again first, so a photo's position, camera and date stay behind; a PDF goes whole, with its hidden data. Nothing can be masked in an image or PDF. Nothing from a TLP:RED case goes to Claude, TLP:AMBER asks first, and the log records the SHA-256 of each file as sent (`AI_EGRESS`). The AI is told never to say who a person is.
+- **Known limit:** This is a first version. It was tested with prepared answers and tried with the real Claude on a PDF, not yet with a range of real images, and no local model has been tried. Compare every name, number and date with the original.
+
+**Other changes**
+
+- **Fixed:** Closing Furgaris right after a change could lose it. New evidence was kept but its log entries were not, and an open case file missed the last change. Furgaris now finishes saving before it closes, also when Windows shuts down, and asks you first if something cannot be saved.
+- **Changed:** Deleting a note, evidence, an entity, a relationship, a timeline event, a damages line or an ATT&CK technique asks first. There was no question and no undo.
+- **Security:** A crafted case file could put its own content on the Evidence screen. Scripts were already blocked. The picture's address is now checked whole and escaped.
+- **Fixed:** In forms, tick boxes were as wide as text fields. That cut the names in **Link to actors** and spread out the list of evidence linked to a note.
+- **Fixed:** With two windows open, Escape closes the one on top, not both.
+- **Changed:** Adding many entities at once to a case with a long log no longer freezes the app: the log is written once, not once per entry.
+- **Changed:** The search for one person, under Data protection, also looks in imported lists, plain text files, all of the audit log and what the tools keep outside the cases. It finds phone, account and document numbers however they are spaced.
+- **Added:** Under Data protection you can delete the backups on this computer. Deleted cases can still be in them, so do this after an erasure request.
+- **Security:** When the saved network route cannot be read, Furgaris no longer falls back to a direct connection: nothing is sent until you choose a route. The same goes for the timestamp settings.
+- **Changed:** Clearer Catalan and Spanish notes about the chain of custody in the Verifier.
+- **Changed:** A bank account named as an entity is masked as `ACCOUNT-1` in Ask an AI.
+- **Changed:** When a local model's answer was cut short, every AI window says so.
+- **Changed:** The published tool for checking the seal of `Furgaris.html` is now `tools/seal.mjs`, in place of `tools/csp-hash.py`: `node tools/seal.mjs --check Furgaris.html`. It needs Node.js instead of Python.
+
 ## v5.23.1 — Entity Canvas readable in the light theme; demo cases with relationships
 
 *14 December 2026*

@@ -2,18 +2,24 @@ const { app, BrowserWindow, Menu, shell, session, desktopCapturer, dialog, safeS
 const path = require('path');
 const dns = require('dns');
 const { createAiRelay, API_URL } = require('./electron/ai');
+const { createClosing } = require('./electron/closing');
+const { watchDownloads } = require('./electron/downloads');
 const { createFetcher } = require('./electron/fetcher');
 const { createFileBackups } = require('./electron/file-backups');
 const { createLinks } = require('./electron/links');
 const { createLocalStorageReset } = require('./electron/local-storage-reset');
+const { createCrashQuestion } = require('./electron/page-crash');
 const { createSigner } = require('./electron/signer');
+const { textsFor } = require('./electron/texts');
 const { createWiper } = require('./electron/wipe');
 const { createTimestamper } = require('./electron/timestamps');
 const { createVault } = require('./electron/vault');
 const { registerIpc } = require('./electron/ipc');
 
-// Lets the Windows installer create Start Menu and desktop shortcuts.
-if (require('electron-squirrel-startup')) app.quit();
+// The Windows installer runs the app for a moment to create or remove its Start
+// Menu and desktop shortcuts. Then it only quits: no window, and the cases stay
+// closed.
+const installerStep = require('electron-squirrel-startup');
 
 // Keep cases where every earlier version stored them.
 // Electron names its data folder after "productName" (now "Furgaris").
@@ -27,7 +33,7 @@ app.setPath('userData', path.join(app.getPath('appData'), app.isPackaged ? 'brow
 // One running copy at a time. Two copies would write the same case database
 // and the same open case file at once, and one would overwrite the other's
 // changes. A second launch brings the running window to the front instead.
-const isFirstInstance = app.requestSingleInstanceLock();
+const isFirstInstance = !installerStep && app.requestSingleInstanceLock();
 if (!isFirstInstance) app.quit();
 
 // A localStorage rebuild scheduled in the last session runs now, before the
@@ -82,7 +88,7 @@ function isWebLink(url) {
 // browser (also before the choice is loaded), an isolated window, or the
 // clipboard.
 let links = null;
-const openLink = url => { if (links) links.open(url); else shell.openExternal(url); };
+const openLink = url => { if (links) links.open(url); else shell.openExternal(url).catch(err => console.error('[links]', err)); };
 
 // The same rules for every window: the main one and the report windows the
 // app opens (PDF export, case report, expert report).
@@ -124,6 +130,8 @@ app.on('web-contents-created', (_event, contents) => {
 // windows have no access to the vault.
 let mainWindow = null;
 let ipc = null;
+// The page finishes its writes before the window closes (electron/closing.js).
+const closing = createClosing({ app, crashed: createCrashQuestion({ dialog, locale: () => app.getLocale() }) });
 function createWindow () {
   const win = new BrowserWindow({
     width: 1400,
@@ -136,6 +144,7 @@ function createWindow () {
     if (links) links.closeAll();   // isolated windows close with the app
   });
   if (ipc) ipc.forgetOnNavigation(win);
+  closing.watch(win);
 
   // Load the app. Keep this file name the same for every update.
   win.loadFile('Furgaris.html');
@@ -151,7 +160,7 @@ function openVault() {
     const unavailable = () => { const e = new Error('encryption-unavailable'); e.code = 'encryption-unavailable'; throw e; };
     return {
       status: () => ({ mode: 'unavailable', hasRecovery: false, idleLockMinutes: 0, databaseEncrypted: false }),
-      unlock: unavailable, unlockWithRecovery: unavailable, setPassphrase: unavailable, resetWithRecovery: unavailable,
+      unlock: unavailable, setPassphrase: unavailable, resetWithRecovery: unavailable,
       removePassphrase: unavailable, newRecoveryKey: unavailable, setIdleLock: unavailable, markDatabaseEncrypted: unavailable,
       openSigningKey: unavailable,
       // Nothing to shred (the database is not encrypted here): a wipe
@@ -263,11 +272,12 @@ async function chooseScreen(request, callback) {
     if (!screens.length) return callback({});
     let pick = screens[0];
     if (screens.length > 1) {
+      const text = textsFor(app.getLocale());
       const { response } = await dialog.showMessageBox(BrowserWindow.getFocusedWindow(), {
         type: 'question',
-        title: 'Capture',
-        message: 'Which screen do you want to capture?',
-        buttons: [...screens.map((s, i) => s.name || ('Screen ' + (i + 1))), 'Cancel'],
+        title: text.capture,
+        message: text.whichScreen,
+        buttons: [...screens.map((s, i) => s.name || (text.screen + ' ' + (i + 1))), text.cancel],
         defaultId: 0,
         cancelId: screens.length,
         noLink: true,
@@ -282,26 +292,34 @@ async function chooseScreen(request, callback) {
   }
 }
 
+async function start() {
+  const ses = session.defaultSession;
+  ses.setPermissionRequestHandler((_contents, permission, callback, details) => callback(permissionAllowed(permission, details)));
+  ses.setPermissionCheckHandler((_contents, permission, _origin, details) => permissionAllowed(permission, details));
+  ses.setDisplayMediaRequestHandler(chooseScreen, { useSystemPicker: true });
+  watchDownloads(ses, end => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('downloads:ended', end); });
+  Menu.setApplicationMenu(buildMenu());
+  const fetcher = openFetcher();
+  links = openLinks(fetcher);
+  const vault = openVault(), signer = createSigner();
+  // Wiping the workspace (GDPR): one that stopped half way is finished
+  // before the window opens.
+  const fileBackups = createFileBackups({ userData: app.getPath('userData') });
+  const wiper = createWiper({ userData: app.getPath('userData'), vault, session: ses, signer, fileBackups });
+  try { if (await wiper.finishPending()) console.log('[wipe] finished an interrupted wipe'); } catch (err) { console.error('[wipe]', err); }
+  ipc = registerIpc({
+    mainWindow: () => mainWindow, vault, ai: openAiRelay(), fetcher, links, wiper, fileBackups,
+    signer, timestamper: openTimestamper(fetcher), lsReset, closing, userData: app.getPath('userData'),
+  });
+  createWindow();
+}
+
 if (isFirstInstance) {
-  app.whenReady().then(async () => {
-    const ses = session.defaultSession;
-    ses.setPermissionRequestHandler((_contents, permission, callback, details) => callback(permissionAllowed(permission, details)));
-    ses.setPermissionCheckHandler((_contents, permission, _origin, details) => permissionAllowed(permission, details));
-    ses.setDisplayMediaRequestHandler(chooseScreen, { useSystemPicker: true });
-    Menu.setApplicationMenu(buildMenu());
-    const fetcher = openFetcher();
-    links = openLinks(fetcher);
-    const vault = openVault(), signer = createSigner();
-    // Wiping the workspace (GDPR): one that stopped half way is finished
-    // before the window opens.
-    const fileBackups = createFileBackups({ userData: app.getPath('userData') });
-    const wiper = createWiper({ userData: app.getPath('userData'), vault, session: ses, signer, fileBackups });
-    try { if (await wiper.finishPending()) console.log('[wipe] finished an interrupted wipe'); } catch (err) { console.error('[wipe]', err); }
-    ipc = registerIpc({
-      mainWindow: () => mainWindow, vault, ai: openAiRelay(), fetcher, links, wiper, fileBackups,
-      signer, timestamper: openTimestamper(fetcher), lsReset, userData: app.getPath('userData'),
-    });
-    createWindow();
+  app.whenReady().then(start).catch(err => {
+    // Running on without a window would also keep every later start out.
+    console.error('[start]', err);
+    dialog.showErrorBox('Furgaris', textsFor(app.getLocale()).notStarted + '\n\n' + ((err && err.message) || err));
+    app.exit(1);
   });
 }
 

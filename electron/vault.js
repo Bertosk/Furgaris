@@ -2,8 +2,10 @@
 // The vault: the one place that holds the key which encrypts the case
 // database (the data key, DEK). Main process only.
 //
-// File: <userData>/furgaris-vault.json, always written atomically (a temp
-// file renamed over the old one). Fields:
+// File: <userData>/furgaris-vault.json, always written atomically
+// (atomic-write.js), with a second copy beside it (furgaris-vault.json.copy)
+// that takes its place when it is damaged or gone. The copy is never older:
+// that would open the cases with an earlier passphrase. Fields:
 //   windows     the DEK protected by the Windows account (DPAPI, through
 //               Electron's safeStorage). Present in Windows mode only.
 //   passphrase  passphrase mode: the DEK wrapped with AES-256-GCM under a key
@@ -30,6 +32,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { writeFileAtomic } = require('./atomic-write');
 
 const FORMAT = 'furgaris-vault';
 const VERSION = 1;
@@ -98,18 +101,39 @@ class VaultError extends Error {
 function createVault({ file, protect, unprotect, now = () => new Date().toISOString(), clock = () => Date.now() }) {
   if (!file || typeof protect !== 'function' || typeof unprotect !== 'function') throw new Error('createVault: file, protect and unprotect are required');
 
-  function read() {
-    if (!fs.existsSync(file)) return null;
+  const copy = file + '.copy';
+  function parse(text) {
     let v;
-    try { v = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { throw new VaultError('vault-damaged'); }
+    try { v = JSON.parse(text); } catch (_) { throw new VaultError('vault-damaged'); }
     if (!v || v.format !== FORMAT || v.version !== VERSION || typeof v.keyCheck !== 'string') throw new VaultError('vault-damaged');
     return v;
   }
+  const textOf = f => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null);
+  function read() {
+    const text = textOf(file);
+    let damaged = null;
+    try { if (text !== null) return parse(text); } catch (e) { damaged = e; }
+    const v = fromCopy();
+    if (!v && damaged) throw damaged;
+    return v;
+  }
+  // The copy, put back in place of the file; null when it is no help.
+  function fromCopy() {
+    const text = textOf(copy);
+    if (text === null) return null;
+    let v;
+    try { v = parse(text); } catch (_) { return null; }
+    writeFileAtomic(file, text);
+    return v;
+  }
   function write(v) {
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    const tmp = file + '.tmp-' + process.pid;
-    fs.writeFileSync(tmp, JSON.stringify(v, null, 2), { mode: 0o600 });
-    fs.renameSync(tmp, file);
+    const text = JSON.stringify(v, null, 2);
+    writeFileAtomic(file, text);
+    writeCopy(text);
+  }
+  function writeCopy(text) {
+    try { writeFileAtomic(copy, text); }
+    catch (e) { console.error('[vault] no second copy of the key file:', e.code || e); fs.rmSync(copy, { force: true }); }
   }
   // Changes made after an await start from the file as it is NOW, so two
   // operations in flight (unlock creating the signing key, a passphrase
@@ -150,7 +174,8 @@ function createVault({ file, protect, unprotect, now = () => new Date().toISOStr
   const waitAfter = fails => (fails < FREE_TRIES ? 0 : Math.min(MAX_WAIT_MS, FIRST_WAIT_MS * 2 ** (fails - FREE_TRIES)));
   async function guarded(fn) {
     const t = readTries();
-    const left = t.last + waitAfter(t.fails) - clock();
+    const wait = waitAfter(t.fails);
+    const left = Math.min(wait, t.last + wait - clock());   // the clock may have been set back
     if (left > 0) { const e = new VaultError('too-many-attempts'); e.retryAfter = Math.ceil(left / 1000); throw e; }
     try {
       const r = await fn();
@@ -200,8 +225,12 @@ function createVault({ file, protect, unprotect, now = () => new Date().toISOStr
     // Creates the vault (new random DEK, Windows mode) when there is none.
     // extra.wiped: { at, cases }, after a wipe (electron/wipe.js).
     init(extra) {
-      const existing = read();
-      if (existing) return this.status();
+      if (read()) {
+        // Stopped between the two writes, or a file from before the copy.
+        const text = textOf(file);
+        if (textOf(copy) !== text) writeCopy(text);
+        return this.status();
+      }
       const dek = crypto.randomBytes(32);
       const w = extra && extra.wiped;
       write({
@@ -223,13 +252,13 @@ function createVault({ file, protect, unprotect, now = () => new Date().toISOStr
       if (v && modeOf(v) === 'passphrase') await dekFrom(v, passphrase);
     },
     // Crypto-shredding: the file holding the wrapped database key (and the
-    // signing key) is overwritten and deleted, then a new vault with a new
-    // key is made, recording the wipe. Overwriting is best effort: on an SSD
-    // the drive decides where the bytes go; the key is also bound to the
-    // Windows account (DPAPI) or to the passphrase.
+    // signing key), and its copy, are overwritten and deleted, then a new
+    // vault with a new key is made, recording the wipe. Overwriting is best
+    // effort: on an SSD the drive decides where the bytes go; the key is also
+    // bound to the Windows account (DPAPI) or to the passphrase.
     shred(wiped) {
       const dir = path.dirname(file), base = path.basename(file);
-      const victims = fs.existsSync(dir) ? fs.readdirSync(dir).filter(n => n === base || n.startsWith(base + '.tmp-')).map(n => path.join(dir, n)) : [];
+      const victims = fs.existsSync(dir) ? fs.readdirSync(dir).filter(n => n === base || n.startsWith(base + '.')).map(n => path.join(dir, n)) : [];
       for (const f of victims) {
         try {
           const size = fs.statSync(f).size, fd = fs.openSync(f, 'r+');

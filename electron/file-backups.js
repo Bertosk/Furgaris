@@ -3,11 +3,12 @@
 //
 // A case file (.bsdata) is rewritten whole at every auto-save. A write cut
 // short, a disk error or a change the analyst regrets would otherwise leave
-// no earlier version. So the page sends, at the first write to a file and
-// then at most every ten minutes, the text it has just written, and it is
-// kept here:
+// no earlier version. So the page sends the text of a file it opens, and at
+// the first write to a file and then at most every ten minutes the text it
+// has just written, and it is kept here:
 //   <userData>/file-backups/<file name> (<file id>)/<UTC time>.bsdata
-// the newest KEEP per file. The file id is the first 8 hex digits of the
+// the newest KEEP per file, and the last one of each of the KEEP_DAYS most
+// recent days (UTC) that have one. The file id is the first 8 hex digits of the
 // SHA-256 of the file's own random salt (kdf.salt in the envelope), so two
 // different files with the same name get separate sets; the salt is not
 // secret. An envelope without a salt keeps the folder named after the file
@@ -19,8 +20,9 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { writeFileAtomic } = require('./atomic-write');
 
-const KEEP = 10;
+const KEEP = 10, KEEP_DAYS = 14;
 const MAX_CHARS = 1024 ** 3;                       // a string longer than this is refused
 const ENVELOPE = '{"format":"BS-ENCRYPTED-DATA",';  // compact JSON, as file-store.js writes it
 const BACKUP = /^\d{8}-\d{6}-\d{3}\.bsdata$/;
@@ -37,7 +39,6 @@ function folderFor(name) {
   return s;
 }
 
-// 2026-12-05T09:08:07.006Z → '20261205-090807-006'
 // The salt, read from the start of the compact envelope, where kdf is.
 const SALT = /"kdf":\{[^}]*"salt":"([A-Za-z0-9+/=_-]{8,128})"/;
 function fileId(text) {
@@ -45,9 +46,18 @@ function fileId(text) {
   return m ? crypto.createHash('sha256').update(m[1]).digest('hex').slice(0, 8) : '';
 }
 
+// 2026-12-05T09:08:07.006Z → '20261205-090807-006'
 function stamp(d) {
   const p = (n, w = 2) => String(n).padStart(w, '0');
   return d.getUTCFullYear() + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + '-' + p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + '-' + p(d.getUTCMilliseconds(), 3);
+}
+
+// Of these names, oldest first, the ones no longer kept.
+function outdated(names, keep) {
+  const stay = new Set(names.slice(-keep));
+  const lastOfDay = new Map(names.map(n => [n.slice(0, 8), n]));
+  for (const n of [...lastOfDay.values()].slice(-KEEP_DAYS)) stay.add(n);
+  return names.filter(n => !stay.has(n));
 }
 
 function createFileBackups({ userData, keep = KEEP, now = () => new Date() }) {
@@ -55,7 +65,8 @@ function createFileBackups({ userData, keep = KEEP, now = () => new Date() }) {
   const backupsIn = dir => (fs.existsSync(dir) ? fs.readdirSync(dir).filter(n => BACKUP.test(n)).sort() : []);
   return {
     root,
-    // name: the case file's name; text: what was just written to it.
+    // name: the case file's name; text: what is in it now. The same text as
+    // in the newest backup makes no second one.
     save(name, text) {
       if (typeof name !== 'string' || !name || name.length > 255) throw codeError('bad-argument');
       if (typeof text !== 'string' || text.length > MAX_CHARS) throw codeError('bad-argument');
@@ -63,16 +74,15 @@ function createFileBackups({ userData, keep = KEEP, now = () => new Date() }) {
       const id = fileId(text);
       const folder = id ? folderFor(name).slice(0, 69) + ' (' + id + ')' : folderFor(name);
       const dir = path.join(root, folder);
-      fs.mkdirSync(dir, { recursive: true });
+      const have = backupsIn(dir), newest = have[have.length - 1];
+      if (newest && fs.readFileSync(path.join(dir, newest), 'utf8') === text) return { folder, file: newest, kept: have.length };
       let base = stamp(now());
       if (fs.existsSync(path.join(dir, base + '.bsdata'))) base = stamp(new Date(now().getTime() + 1));
       const file = path.join(dir, base + '.bsdata');
-      const tmp = file + '.tmp-' + process.pid;
-      fs.writeFileSync(tmp, text, { mode: 0o600 });
-      fs.renameSync(tmp, file);
-      const all = backupsIn(dir);
-      for (const n of all.slice(0, Math.max(0, all.length - keep))) fs.rmSync(path.join(dir, n), { force: true });
-      return { folder, file: path.basename(file), kept: Math.min(all.length, keep) };
+      writeFileAtomic(file, text);
+      const all = backupsIn(dir), old = outdated(all, keep);
+      for (const n of old) fs.rmSync(path.join(dir, n), { force: true });
+      return { folder, file: path.basename(file), kept: all.length - old.length };
     },
     // [{ folder, count, newest }] of every file with backups, and the folder.
     list() {
@@ -84,7 +94,12 @@ function createFileBackups({ userData, keep = KEEP, now = () => new Date() }) {
       }
       return { files, dir: root };
     },
-    // Every backup (wiping the workspace). Returns how many files went.
+    // The path of every backup file.
+    files() {
+      const folders = fs.existsSync(root) ? fs.readdirSync(root, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => path.join(root, e.name)) : [];
+      return folders.flatMap(dir => fs.readdirSync(dir).map(n => path.join(dir, n)));
+    },
+    // Everything, with the folders. Returns how many files went.
     deleteAll() {
       if (!fs.existsSync(root)) return 0;
       let n = 0;

@@ -26,7 +26,7 @@ contextBridge.exposeInMainWorld('furgarisDesktop', Object.freeze({
   vault: Object.freeze({
     status: () => call('vault:status'),
     unlock: passphrase => call('vault:unlock', passphrase == null ? null : String(passphrase)),
-    unlockWithRecovery: recoveryKey => call('vault:unlockWithRecovery', String(recoveryKey)),
+    checkPassphrase: passphrase => call('vault:checkPassphrase', String(passphrase)),
     setPassphrase: (current, next) => call('vault:setPassphrase', current == null ? null : String(current), String(next)),
     resetWithRecovery: (recoveryKey, next) => call('vault:resetWithRecovery', String(recoveryKey), String(next)),
     removePassphrase: current => call('vault:removePassphrase', String(current)),
@@ -51,6 +51,12 @@ contextBridge.exposeInMainWorld('furgarisDesktop', Object.freeze({
     onNotice: cb => {
       if (typeof cb !== 'function') return;
       ipcRenderer.on('links:notice', (_e, n) => { const kind = n && typeof n.kind === 'string' ? n.kind.slice(0, 40) : ''; if (kind) cb({ kind }); });
+    },
+  }),
+  downloads: Object.freeze({
+    // How a download the page started ended (electron/downloads.js).
+    onEnded: cb => {
+      if (typeof cb === 'function') ipcRenderer.on('downloads:ended', (_e, d) => cb({ url: String(d && d.url), state: String(d && d.state) }));
     },
   }),
   fileBackups: Object.freeze({
@@ -81,11 +87,22 @@ contextBridge.exposeInMainWorld('furgarisDesktop', Object.freeze({
   net: Object.freeze({
     getProfile: () => call('net:getProfile'),
     setProfile: p => call('net:setProfile', { mode: String((p && p.mode) || ''), proxy: String((p && p.proxy) || '') }),
-    fetchPage: (url, opts) => call('net:fetchPage', String(url), { timeoutMs: Number(opts && opts.timeoutMs) || 0, binary: !!(opts && opts.binary) }),
+    fetchPage: (url, opts) => call('net:fetchPage', String(url), { timeoutMs: Number(opts && opts.timeoutMs) || 0, binary: !!(opts && opts.binary), accept: String((opts && opts.accept) || ''), bearer: String((opts && opts.bearer) || '') }),
     test: () => call('net:test'),
   }),
   workspace: Object.freeze({
+    deleteBackups: () => call('workspace:deleteBackups'),
     wipe: (passphrase, cases) => call('workspace:wipe', passphrase == null ? null : String(passphrase), Number.isInteger(cases) ? cases : 0),
+  }),
+  // The window is closing (electron/closing.js): the page finishes its writes
+  // and answers 'close', 'stay', 'question' or 'working'.
+  closing: Object.freeze({
+    onAsked: cb => {
+      if (typeof cb !== 'function') return;
+      ipcRenderer.on('closing:asked', () => cb());
+      call('closing:pageAnswers');
+    },
+    answer: word => call('closing:answer', String(word)),
   }),
   storage: Object.freeze({
     clearCaseDatabase: () => call('storage:clearCaseDatabase'),

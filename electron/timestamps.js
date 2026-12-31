@@ -15,9 +15,11 @@
 // 5 December 2026. FreeTSA is free and not an eIDAS qualified trust service;
 // for a timestamp with the legal presumption of eIDAS article 41(2), set the
 // URL of a qualified TSA (one on the EU trusted list) in Security.
-// File: <userData>/furgaris-timestamps.json, { enabled, url }.
+// File: <userData>/furgaris-timestamps.json, { enabled, url }. When it cannot
+// be read, nothing is sent until it is saved again (it may have said off, or
+// another authority), and the page says so instead of "off".
 const fs = require('fs');
-const path = require('path');
+const { writeFileAtomic } = require('./atomic-write');
 
 const DEFAULT_CONFIG = Object.freeze({ enabled: true, url: 'https://freetsa.org/tsr' });
 
@@ -37,23 +39,18 @@ function validateConfig(c, { allowLoopbackHttp = false } = {}) {
 function createTimestamper({ file, post, allowLoopbackHttp = false }) {
   let config = Object.assign({}, DEFAULT_CONFIG);
   if (file && fs.existsSync(file)) {
-    try { config = validateConfig(JSON.parse(fs.readFileSync(file, 'utf8')), { allowLoopbackHttp }); } catch (_) { config = Object.assign({}, DEFAULT_CONFIG); }
+    try { config = validateConfig(JSON.parse(fs.readFileSync(file, 'utf8')), { allowLoopbackHttp }); } catch (_) { config = { enabled: false, url: DEFAULT_CONFIG.url, unreadable: true }; }
   }
   return {
     getConfig() { return Object.assign({ defaultUrl: DEFAULT_CONFIG.url }, config); },
     setConfig(c) {
       config = validateConfig(c, { allowLoopbackHttp });
-      if (file) {
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        const tmp = file + '.tmp-' + process.pid;
-        fs.writeFileSync(tmp, JSON.stringify(config, null, 2));
-        fs.renameSync(tmp, file);
-      }
+      if (file) writeFileAtomic(file, JSON.stringify(config, null, 2));
       return this.getConfig();
     },
     // der: the TimeStampReq. Returns { bytes, tsa, via }.
     async stamp(der) {
-      if (!config.enabled) throw codeError('tsa-disabled');
+      if (!config.enabled) throw codeError(config.unreadable ? 'tsa-unreadable' : 'tsa-disabled');
       const r = await post(config.url, der, { timeoutMs: 30000 });
       return { bytes: r.bytes, tsa: config.url, via: r.via };
     },

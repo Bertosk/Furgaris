@@ -9,17 +9,19 @@
 //             permissions (camera, location, notifications…), no downloads,
 //             no bridge to the app; a plain browser user agent; and the
 //             network route of the page fetcher (direct, SOCKS5 / Tor, HTTP
-//             proxy). With the removed public-proxies route still saved,
+//             proxy; then nothing the page does goes past it, see
+//             NO_EARLY_LOOKUPS). With the removed public-proxies route still saved,
 //             the window connects DIRECTLY and the page is told to warn the
-//             analyst, every time (the analyst's choice);
+//             analyst, every time (the analyst's choice). When the saved
+//             route cannot be read, no window opens and the page says so;
 //   copy      nothing opens: the link is copied, to paste where the analyst
 //             chooses.
 // Electron objects are passed in, so the unit tests run without Electron.
 const fs = require('fs');
-const path = require('path');
+const { writeFileAtomic } = require('./atomic-write');
 
 const MODES = ['browser', 'isolated', 'copy'];
-const NOTICES = ['copied', 'direct-public-proxies', 'download-blocked', 'isolated-failed'];
+const NOTICES = ['copied', 'direct-public-proxies', 'route-unreadable', 'download-blocked', 'isolated-failed', 'browser-failed'];
 
 function codeError(code) { const e = new Error(code); e.code = code; return e; }
 const isWebLink = url => typeof url === 'string' && (url.startsWith('http://') || url.startsWith('https://'));
@@ -34,6 +36,12 @@ function routeFor(profile) {
   if (p.mode === 'public-proxies') return { proxy: { mode: 'direct' }, label: 'direct (no route chosen in Security)', direct: true, warn: 'direct-public-proxies' };
   return { proxy: { mode: 'direct' }, label: 'direct', direct: true };
 }
+// Two things a page can do that a proxy does not carry: open a call channel
+// (WebRTC, over UDP) and have a name looked up ahead of time (<link
+// rel="dns-prefetch">). Either tells the site who is behind the proxy. The
+// second is a setting of the page engine only: no Electron option, response
+// header or switch of the network stack turns it off for one window.
+const NO_EARLY_LOOKUPS = '--blink-settings=dnsPrefetchingEnabled=false';
 const titleFor = (route, pageTitle) => 'Isolated · ' + route.label + (pageTitle ? ' — ' + String(pageTitle).slice(0, 200) : '');
 
 function createLinks({ file, shell, clipboard, BrowserWindow, session, getProfile, notify, userAgent = '', devTools = false }) {
@@ -49,7 +57,9 @@ function createLinks({ file, shell, clipboard, BrowserWindow, session, getProfil
   const tell = kind => { if (NOTICES.includes(kind) && notify) { try { notify({ kind }); } catch (_) { /* window gone */ } } };
 
   async function openIsolated(url) {
-    const route = routeFor(getProfile ? getProfile() : null);
+    const profile = getProfile ? getProfile() : null;
+    if (profile && profile.mode === 'unreadable') { tell('route-unreadable'); return null; }
+    const route = routeFor(profile);
     // No "persist:" prefix: the session lives in memory. A new name for each
     // window, so two windows share nothing either.
     const ses = session.fromPartition('furgaris-isolated-' + (++seq) + '-' + Date.now(), { cache: false });
@@ -62,9 +72,11 @@ function createLinks({ file, shell, clipboard, BrowserWindow, session, getProfil
     const win = new BrowserWindow({
       width: 1200, height: 850, autoHideMenuBar: true, title: titleFor(route, ''),
       webPreferences: { session: ses, sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true,
-        devTools, spellcheck: false, webviewTag: false, safeDialogs: true, navigateOnDragDrop: false },
+        devTools, spellcheck: false, webviewTag: false, safeDialogs: true, navigateOnDragDrop: false,
+        additionalArguments: route.direct ? [] : [NO_EARLY_LOOKUPS] },
     });
     const wc = win.webContents;
+    if (!route.direct) wc.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
     isolated.add(wc);
     windows.add(win);
     // Links inside stay inside: a new window becomes a navigation of this one.
@@ -89,10 +101,7 @@ function createLinks({ file, shell, clipboard, BrowserWindow, session, getProfil
     setMode(next) {
       if (!MODES.includes(next)) throw codeError('bad-argument');
       mode = next;
-      fs.mkdirSync(path.dirname(file), { recursive: true });
-      const tmp = file + '.tmp-' + process.pid;
-      fs.writeFileSync(tmp, JSON.stringify({ mode }, null, 2));
-      fs.renameSync(tmp, file);
+      writeFileAtomic(file, JSON.stringify({ mode }, null, 2));
       return { mode };
     },
     // A web link from the app or a report window. Anything else is ignored.
@@ -103,7 +112,8 @@ function createLinks({ file, shell, clipboard, BrowserWindow, session, getProfil
         openIsolated(url).catch(err => { console.error('[links]', err); tell('isolated-failed'); });
         return;
       }
-      shell.openExternal(url);
+      // Windows refuses, for one, addresses of more than about 2,080 characters.
+      Promise.resolve(shell.openExternal(url)).catch(err => { console.error('[links]', err); clipboard.writeText(url); tell('browser-failed'); });
     },
     // main.js lets these windows navigate (the app's own windows may not).
     isIsolated(contents) { return isolated.has(contents); },

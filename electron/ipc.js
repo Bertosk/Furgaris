@@ -10,6 +10,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { ipcMain, shell } = require('electron');
+const { writeFileAtomic } = require('./atomic-write');
 
 function isAppPage(url) {
   try {
@@ -18,14 +19,15 @@ function isAppPage(url) {
   } catch (_) { return false; }
 }
 
-// Returns a reply for the page: { ok: true, ...value } or { ok: false, code }.
+// Returns a reply for the page: { ok: true, ...value } or { ok: false, code },
+// with retryAfter (seconds) when the code means "wait".
 // Error codes are short strings the page translates; details stay here.
 function reply(fn) {
   return Promise.resolve().then(fn).then(
     value => Object.assign({ ok: true }, value || {}),
     err => {
       if (!err || !err.code) console.error('[ipc]', err);
-      return { ok: false, code: (err && err.code) || 'internal-error' };
+      return { ok: false, code: (err && err.code) || 'internal-error', ...(err && err.retryAfter ? { retryAfter: err.retryAfter } : {}) };
     });
 }
 function codeError(code) { const e = new Error(code); e.code = code; return e; }
@@ -36,7 +38,7 @@ function optString(v, max) {
 }
 
 // mainWindow(): the current main BrowserWindow (or null).
-function registerIpc({ mainWindow, vault, ai, fetcher, links, wiper, fileBackups, signer, timestamper, lsReset, userData }) {
+function registerIpc({ mainWindow, vault, ai, fetcher, links, wiper, fileBackups, signer, timestamper, lsReset, closing, userData }) {
   const trusted = event => {
     const win = mainWindow();
     if (!win || win.isDestroyed() || event.sender !== win.webContents) return false;
@@ -72,7 +74,9 @@ function registerIpc({ mainWindow, vault, ai, fetcher, links, wiper, fileBackups
 
   handle('vault:status', () => vault.status());
   handle('vault:unlock', async (event, passphrase) => issueKey(event, await vault.unlock(optString(passphrase, 1024))));
-  handle('vault:unlockWithRecovery', async (event, key) => issueKey(event, await vault.unlockWithRecovery(optString(key, 200))));
+  // For a page that is covered, not reloaded (vault-client.js lockNow): right or
+  // wrong, no key.
+  handle('vault:checkPassphrase', async (_e, passphrase) => { await vault.unlock(optString(passphrase, 1024)); });
 
   // Signing (audit checkpoints, sealed exports): only for the page that
   // unlocked the cases in this load.
@@ -112,14 +116,14 @@ function registerIpc({ mainWindow, vault, ai, fetcher, links, wiper, fileBackups
   });
   handle('ai:abort', (_e, requestId) => ai.abort(optString(requestId, 64)));
 
-  // The page fetcher and network profile (electron/fetcher.js). GET only;
-  // the fetcher checks every URL and redirect hop itself.
   // Where web links open (electron/links.js): browser, isolated or copy.
   handle('links:getMode', () => links.getMode());
   handle('links:setMode', (_e, m) => links.setMode(optString(m, 20)));
+  // The page fetcher and network profile (electron/fetcher.js). GET only;
+  // the fetcher checks every URL and redirect hop itself.
   handle('net:getProfile', () => fetcher.getProfile());
   handle('net:setProfile', (_e, p) => fetcher.setProfile({ mode: optString(p && p.mode, 20), proxy: optString(p && p.proxy, 300) || '' }));
-  handle('net:fetchPage', (_e, url, opts) => fetcher.fetchPage(optString(url, 4096), { timeoutMs: Number(opts && opts.timeoutMs) || 0, binary: !!(opts && opts.binary) }));
+  handle('net:fetchPage', (_e, url, opts) => fetcher.fetchPage(optString(url, 4096), { timeoutMs: Number(opts && opts.timeoutMs) || 0, binary: !!(opts && opts.binary), accept: optString(opts && opts.accept, 500), bearer: optString(opts && opts.bearer, 8000) }));
   // "Test the connection": asks the Tor Project's check service, through the
   // current profile, which address it sees and whether it is a Tor exit.
   handle('net:test', async () => {
@@ -137,12 +141,8 @@ function registerIpc({ mainWindow, vault, ai, fetcher, links, wiper, fileBackups
   handle('backup:write', (event, name, bytes) => {
     if (typeof name !== 'string' || !BACKUP_NAME.test(name)) throw codeError('bad-argument');
     if (!(bytes instanceof Uint8Array) || bytes.length === 0 || bytes.length > 2 * 1024 ** 3) throw codeError('bad-argument');
-    const dir = path.join(userData, 'backups');
-    fs.mkdirSync(dir, { recursive: true });
-    const file = path.join(dir, name);
-    const tmp = file + '.tmp-' + process.pid;
-    fs.writeFileSync(tmp, bytes, { mode: 0o600 });
-    fs.renameSync(tmp, file);
+    const file = path.join(userData, 'backups', name);
+    writeFileAtomic(file, bytes);
     // The hash of what is now on disk, read back, so the page can compare it
     // with what it sent.
     const sha256 = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
@@ -179,7 +179,7 @@ function registerIpc({ mainWindow, vault, ai, fetcher, links, wiper, fileBackups
   });
 
   // Rotating backups of the open case file (electron/file-backups.js):
-  // encrypted files only, the newest ten per file. The folder opens in the
+  // encrypted files only. The folder opens in the
   // system's file manager.
   handle('fileBackups:save', (_e, name, text) => fileBackups.save(optString(name, 255), text));
   handle('fileBackups:list', () => fileBackups.list());
@@ -190,6 +190,8 @@ function registerIpc({ mainWindow, vault, ai, fetcher, links, wiper, fileBackups
     return {};
   });
 
+  handle('workspace:deleteBackups', () => ({ deleted: wiper.deleteBackups() }));
+
   // Wipe the workspace (electron/wipe.js): in passphrase mode only with the
   // passphrase. Then the page is reloaded: it starts empty, with a new key.
   handle('workspace:wipe', async (event, passphrase, cases) => {
@@ -199,6 +201,11 @@ function registerIpc({ mainWindow, vault, ai, fetcher, links, wiper, fileBackups
     setTimeout(() => { if (!wc.isDestroyed()) wc.reload(); }, 800);
     return r;
   });
+
+  // Closing the window (electron/closing.js): the page says once that it
+  // answers, and answers each time with one word.
+  handle('closing:pageAnswers', () => closing.pageAnswers());
+  handle('closing:answer', (_e, word) => closing.answer(optString(word, 20)));
 
   // localStorage rebuild (electron/local-storage-reset.js): the page hands
   // over the preferences to keep; at the next start the preload asks for

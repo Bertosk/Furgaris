@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XVdQXmtj8j4FO4QrtHwEo0pPCizw/TMrKJd5AbakYLI='; style-src 'sha256-ibArkm4U6q6+8qahPoDUjXtVYz92p9wUgiT+RzyBpzk='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Egqtsb7aZJuPUlbf30TOHvEUw5odldo4TOtrd5LvmaU='; style-src 'sha256-ibArkm4U6q6+8qahPoDUjXtVYz92p9wUgiT+RzyBpzk='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Furgaris Verifier</title>
@@ -71,6 +71,34 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
 <script>
 'use strict';
 (() => {
+  // src/core/bytes.js
+  var toHex = (bytes) => Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
+  function fromB64(str) {
+    const s = atob(str), u = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    return u;
+  }
+  function dataUrlBytes(dataUrl) {
+    const s = String(dataUrl || ""), comma = s.indexOf(",");
+    if (comma < 0 || !/;base64$/i.test(s.slice(0, comma))) return null;
+    try {
+      return fromB64(s.slice(comma + 1));
+    } catch (_) {
+      return null;
+    }
+  }
+  async function sha256Hex(data) {
+    return toHex(await crypto.subtle.digest("SHA-256", typeof data === "string" ? new TextEncoder().encode(data) : data));
+  }
+  async function sha256OfDataUrl(dataUrl) {
+    const bytes = dataUrlBytes(dataUrl);
+    try {
+      return bytes ? await sha256Hex(bytes) : "";
+    } catch (_) {
+      return "";
+    }
+  }
+
   // src/verifier/i18n.js
   var LANGS = ["en", "ca", "es"];
   var STRINGS = {
@@ -105,6 +133,7 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
       token_cmd: "Full check with OpenSSL, including the authority's certificate chain (needs the authority's CA certificate; for FreeTSA, cacert.pem from freetsa.org):",
       reading_error: "The file could not be read.",
       v_not_json: "The file is not JSON.",
+      v_damaged: "The file is damaged: its contents are not what Furgaris writes. Do not rely on it.",
       v_unknown_format: "This is not a Furgaris sealed export or audit log.",
       v_wrong_passphrase: "Wrong passphrase, or the encrypted file was changed.",
       v_decrypted: "Decrypted (encryption version {v}); the clear-text label is authenticated.",
@@ -118,13 +147,21 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
       v_manifest_ok: "Manifest matches the manifest SHA-256: {h}",
       v_manifest_bad: "Manifest does NOT match the manifest SHA-256 stated in the file.",
       v_case_id_bad: "The manifest names another case.",
+      v_case_names_bad: "The summary names “{shown}”, but the case in this file is “{real}”.",
       v_exported_at_bad: "The export date differs from the one in the manifest.",
       v_evidence_ok: "Evidence fingerprints in the manifest match the case ({n} items).",
       v_evidence_bad: "Evidence fingerprints in the manifest do NOT match the case.",
+      v_evidence_contents_ok: "Evidence contents match the SHA-256 recorded for them (attached files: {files}; text-only items: {texts}).",
+      v_evidence_replaced: "Attached files that do NOT match the SHA-256 recorded for them ({n}): {names}. They are not the files that were recorded.",
+      v_evidence_flagged: "Files that do not match the SHA-256 recorded when they were added, as the case record itself states ({n}): {names}.",
+      v_evidence_absent: "Files that are not in this export, so they could not be checked ({n}): {names}.",
+      v_evidence_unchecked: "Evidence whose contents could not be checked, because no usable SHA-256 was recorded or the contents cannot be read ({n}): {names}.",
+      v_evidence_edited: "Evidence without an attached file whose text is not the text its SHA-256 was taken from ({n}): {names}. Furgaris allows this text to be edited. In evidence from before version 5.19 the cause can also be spaces removed at the ends of the text, or a file missing from this export.",
       v_chain_empty: "The audit log is empty.",
       v_chain_ok: "Audit hash chain intact: {n} chained entries.",
       v_chain_bad: "Audit hash chain BROKEN at entry {n}: entries were changed, removed or reordered.",
       v_chain_legacy: "{n} early entries predate the hash chain and are not protected.",
+      v_chain_pruned: "The log no longer holds its {n} oldest entries: versions before 5.21.2 kept only the newest 500. What they said cannot be checked.",
       v_chain_claim_bad: "The manifest says the chain was valid, but it is not.",
       v_chain_head_bad: "The chain head differs from the one recorded in the manifest.",
       v_cp_ok: "The log is signed through entry {n} by key {fp}.",
@@ -154,6 +191,10 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
       v_closure_ts_bad: "A closure timestamp (entry {n}) does NOT check out: {problems}.",
       v_closure_ts_head_bad: "A closure timestamp names entry {n}, which is not in the log as timestamped.",
       v_custody_ok: "Chain of custody: all {n} events match their audit-chain records.",
+      v_custody_ok_intake: "Chain of custody: the {n} events agree with the audit chain, {ok} with a record of their own and {other} with the entry the app made at that moment.",
+      v_custody_intake: "For {intake} automatic custody events (“captured”, “hashed”) the audit chain holds the evidence item, its SHA-256 and the time (to within a minute), but not the name or the note in “captured”: those rest on the case record alone. Furgaris 5.22.0 to 5.23.1 recorded them this way.",
+      v_custody_corrected: "{corrected} automatic custody events (“hashed”) record a fingerprint added to evidence from before version 5.19. The audit chain holds when that was done and for how many items, but not which items or fingerprints: those rest on the case record alone.",
+      v_custody_deleted: "{deleted} recorded custody events belong to evidence that was later deleted from the case; the audit chain records the deletion.",
       v_custody_legacy: "Chain of custody: {ok} of {n} events match their audit-chain records; {legacy} predate that feature and rest on the case record alone.",
       v_custody_bad: "Chain of custody does NOT match the audit chain: {missing} events without a chained record, {changed} changed, {removed} removed from the case.",
       v_expected_ok: "The fingerprint you entered matches.",
@@ -191,6 +232,7 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
       token_cmd: "Comprovació completa amb OpenSSL, inclosa la cadena de certificats de l’autoritat (cal el certificat de la CA de l’autoritat; per a FreeTSA, cacert.pem de freetsa.org):",
       reading_error: "No s’ha pogut llegir el fitxer.",
       v_not_json: "El fitxer no és JSON.",
+      v_damaged: "El fitxer està malmès: el contingut no és el que escriu Furgaris. No te’n refiïs.",
       v_unknown_format: "No és una exportació segellada ni un registre d’auditoria de Furgaris.",
       v_wrong_passphrase: "Frase de pas incorrecta, o el fitxer xifrat s’ha modificat.",
       v_decrypted: "Desxifrat (versió de xifratge {v}); l’etiqueta en clar està autenticada.",
@@ -204,13 +246,21 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
       v_manifest_ok: "El manifest coincideix amb el SHA-256 del manifest: {h}",
       v_manifest_bad: "El manifest NO coincideix amb el SHA-256 del manifest indicat al fitxer.",
       v_case_id_bad: "El manifest esmenta un altre cas.",
+      v_case_names_bad: "El resum esmenta «{shown}», però el cas d’aquest fitxer és «{real}».",
       v_exported_at_bad: "La data d’exportació és diferent de la del manifest.",
       v_evidence_ok: "Les empremtes de les proves del manifest coincideixen amb el cas ({n} elements).",
       v_evidence_bad: "Les empremtes de les proves del manifest NO coincideixen amb el cas.",
+      v_evidence_contents_ok: "El contingut de les proves coincideix amb el SHA-256 registrat (fitxers adjunts: {files}; elements només de text: {texts}).",
+      v_evidence_replaced: "Fitxers adjunts que NO coincideixen amb el SHA-256 registrat ({n}): {names}. No són els fitxers que es van registrar.",
+      v_evidence_flagged: "Fitxers que no coincideixen amb el SHA-256 registrat quan es van afegir, tal com indica el mateix registre del cas ({n}): {names}.",
+      v_evidence_absent: "Fitxers que no són en aquesta exportació i que, per tant, no s’han pogut comprovar ({n}): {names}.",
+      v_evidence_unchecked: "Proves el contingut de les quals no s’ha pogut comprovar, perquè no es va registrar cap SHA-256 utilitzable o el contingut no es pot llegir ({n}): {names}.",
+      v_evidence_edited: "Proves sense fitxer adjunt el text de les quals no és el text amb què es va calcular el SHA-256 ({n}): {names}. Furgaris permet editar aquest text. En proves anteriors a la versió 5.19 la causa també poden ser espais suprimits als extrems del text, o un fitxer que falta en aquesta exportació.",
       v_chain_empty: "El registre d’auditoria és buit.",
       v_chain_ok: "Cadena de hash d’auditoria intacta: {n} entrades encadenades.",
       v_chain_bad: "Cadena de hash d’auditoria TRENCADA a l’entrada {n}: s’han canviat, suprimit o reordenat entrades.",
       v_chain_legacy: "{n} entrades inicials són anteriors a la cadena de hash i no estan protegides.",
+      v_chain_pruned: "El registre ja no conté les {n} entrades més antigues: les versions anteriors a la 5.21.2 només conservaven les 500 més recents. El que deien no es pot comprovar.",
       v_chain_claim_bad: "El manifest diu que la cadena era vàlida, però no ho és.",
       v_chain_head_bad: "El cap de la cadena és diferent del registrat al manifest.",
       v_cp_ok: "El registre està signat fins a l’entrada {n} amb la clau {fp}.",
@@ -240,6 +290,10 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
       v_closure_ts_bad: "Un segell de tancament (entrada {n}) NO és vàlid: {problems}.",
       v_closure_ts_head_bad: "Un segell de tancament esmenta l’entrada {n}, que no és al registre tal com es va segellar.",
       v_custody_ok: "Cadena de custòdia: els {n} esdeveniments coincideixen amb els seus registres a la cadena d’auditoria.",
+      v_custody_ok_intake: "Cadena de custòdia: els {n} esdeveniments concorden amb la cadena d’auditoria, {ok} amb un registre propi i {other} amb l’entrada que l’aplicació va fer en aquell moment.",
+      v_custody_intake: "De {intake} esdeveniments automàtics de custòdia («Capturat», «Resum calculat») la cadena d’auditoria conserva la prova, el seu SHA-256 i l’hora (amb un marge d’un minut), però no el nom ni la nota de «Capturat»: aquestes dades només consten al registre del cas. Les versions 5.22.0 a 5.23.1 de Furgaris els registraven així.",
+      v_custody_corrected: "{corrected} esdeveniments automàtics de custòdia («Resum calculat») registren una empremta afegida a proves anteriors a la versió 5.19. La cadena d’auditoria conserva quan es va fer i per a quantes proves, però no quines ni amb quina empremta: aquestes dades només consten al registre del cas.",
+      v_custody_deleted: "{deleted} esdeveniments de custòdia registrats pertanyen a proves que més tard es van suprimir del cas; la cadena d’auditoria en registra la supressió.",
       v_custody_legacy: "Cadena de custòdia: {ok} de {n} esdeveniments coincideixen amb la cadena d’auditoria; {legacy} són anteriors a aquesta funció i només consten al registre del cas.",
       v_custody_bad: "La cadena de custòdia NO coincideix amb la cadena d’auditoria: {missing} esdeveniments sense registre encadenat, {changed} modificats, {removed} suprimits del cas.",
       v_expected_ok: "L’empremta que has introduït coincideix.",
@@ -277,6 +331,7 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
       token_cmd: "Comprobación completa con OpenSSL, incluida la cadena de certificados de la autoridad (necesita el certificado de la CA de la autoridad; para FreeTSA, cacert.pem de freetsa.org):",
       reading_error: "No se ha podido leer el archivo.",
       v_not_json: "El archivo no es JSON.",
+      v_damaged: "El archivo está dañado: su contenido no es el que escribe Furgaris. No te fíes de él.",
       v_unknown_format: "No es una exportación sellada ni un registro de auditoría de Furgaris.",
       v_wrong_passphrase: "Frase de paso incorrecta, o el archivo cifrado se ha modificado.",
       v_decrypted: "Descifrado (versión de cifrado {v}); la etiqueta en claro está autenticada.",
@@ -290,13 +345,21 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
       v_manifest_ok: "El manifiesto coincide con el SHA-256 del manifiesto: {h}",
       v_manifest_bad: "El manifiesto NO coincide con el SHA-256 del manifiesto indicado en el archivo.",
       v_case_id_bad: "El manifiesto menciona otro caso.",
+      v_case_names_bad: "El resumen menciona «{shown}», pero el caso de este archivo es «{real}».",
       v_exported_at_bad: "La fecha de exportación es distinta de la del manifiesto.",
       v_evidence_ok: "Las huellas de las evidencias del manifiesto coinciden con el caso ({n} elementos).",
       v_evidence_bad: "Las huellas de las evidencias del manifiesto NO coinciden con el caso.",
+      v_evidence_contents_ok: "El contenido de las evidencias coincide con el SHA-256 registrado (archivos adjuntos: {files}; elementos solo de texto: {texts}).",
+      v_evidence_replaced: "Archivos adjuntos que NO coinciden con el SHA-256 registrado ({n}): {names}. No son los archivos que se registraron.",
+      v_evidence_flagged: "Archivos que no coinciden con el SHA-256 registrado cuando se añadieron, como indica el propio registro del caso ({n}): {names}.",
+      v_evidence_absent: "Archivos que no están en esta exportación y que, por tanto, no se han podido comprobar ({n}): {names}.",
+      v_evidence_unchecked: "Evidencias cuyo contenido no se ha podido comprobar, porque no se registró ningún SHA-256 utilizable o el contenido no se puede leer ({n}): {names}.",
+      v_evidence_edited: "Evidencias sin archivo adjunto cuyo texto no es el texto con el que se calculó el SHA-256 ({n}): {names}. Furgaris permite editar ese texto. En evidencias anteriores a la versión 5.19 la causa también pueden ser espacios eliminados en los extremos del texto, o un archivo que falta en esta exportación.",
       v_chain_empty: "El registro de auditoría está vacío.",
       v_chain_ok: "Cadena de hash de auditoría intacta: {n} entradas encadenadas.",
       v_chain_bad: "Cadena de hash de auditoría ROTA en la entrada {n}: se han cambiado, eliminado o reordenado entradas.",
       v_chain_legacy: "{n} entradas iniciales son anteriores a la cadena de hash y no están protegidas.",
+      v_chain_pruned: "El registro ya no contiene sus {n} entradas más antiguas: las versiones anteriores a la 5.21.2 solo conservaban las 500 más recientes. Lo que decían no se puede comprobar.",
       v_chain_claim_bad: "El manifiesto dice que la cadena era válida, pero no lo es.",
       v_chain_head_bad: "La cabeza de la cadena es distinta de la registrada en el manifiesto.",
       v_cp_ok: "El registro está firmado hasta la entrada {n} con la clave {fp}.",
@@ -326,6 +389,10 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
       v_closure_ts_bad: "Un sello de cierre (entrada {n}) NO es válido: {problems}.",
       v_closure_ts_head_bad: "Un sello de cierre menciona la entrada {n}, que no está en el registro tal como se selló.",
       v_custody_ok: "Cadena de custodia: los {n} eventos coinciden con sus registros en la cadena de auditoría.",
+      v_custody_ok_intake: "Cadena de custodia: los {n} eventos concuerdan con la cadena de auditoría, {ok} con un registro propio y {other} con la entrada que la aplicación hizo en ese momento.",
+      v_custody_intake: "De {intake} eventos automáticos de custodia («Capturado», «Hash calculado») la cadena de auditoría conserva la evidencia, su SHA-256 y la hora (con un margen de un minuto), pero no el nombre ni la nota de «Capturado»: esos datos solo constan en el registro del caso. Las versiones 5.22.0 a 5.23.1 de Furgaris los registraban así.",
+      v_custody_corrected: "{corrected} eventos automáticos de custodia («Hash calculado») registran una huella añadida a evidencias anteriores a la versión 5.19. La cadena de auditoría conserva cuándo se hizo y para cuántas evidencias, pero no cuáles ni con qué huella: esos datos solo constan en el registro del caso.",
+      v_custody_deleted: "{deleted} eventos de custodia registrados pertenecen a evidencias que más tarde se eliminaron del caso; la cadena de auditoría registra la eliminación.",
       v_custody_legacy: "Cadena de custodia: {ok} de {n} eventos coinciden con la cadena de auditoría; {legacy} son anteriores a esa función y solo constan en el registro del caso.",
       v_custody_bad: "La cadena de custodia NO coincide con la cadena de auditoría: {missing} eventos sin registro encadenado, {changed} modificados, {removed} eliminados del caso.",
       v_expected_ok: "La huella que has introducido coincide.",
@@ -451,19 +518,9 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
     }
     return H.map((x) => (x >>> 0).toString(16).padStart(8, "0")).join("");
   }
-  async function bsSha256HexAsync(str) {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-  }
   var BS_ENC_ITER_V1 = 25e4;
   var BS_ENC_MIN_ITER = 1e5;
   var BS_ENC_MAX_ITER = 1e7;
-  function _b64d(str) {
-    const s = atob(str);
-    const u = new Uint8Array(s.length);
-    for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
-    return u;
-  }
   async function _deriveKey(passphrase2, salt, iterations) {
     const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(passphrase2), "PBKDF2", false, ["deriveKey"]);
     return crypto.subtle.deriveKey(
@@ -491,12 +548,12 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
     if (!Number.isInteger(iterations) || iterations < BS_ENC_MIN_ITER || iterations > BS_ENC_MAX_ITER) {
       throw new Error("Unsupported key-derivation settings");
     }
-    const salt = _b64d(kdf.salt);
-    const iv = _b64d(cipher.iv);
+    const salt = fromB64(kdf.salt);
+    const iv = fromB64(cipher.iv);
     const key = await _deriveKey(passphrase2, salt, iterations);
     const params = { name: "AES-GCM", iv };
     if (version >= 2) params.additionalData = _sealAad(envelope);
-    const pt = await crypto.subtle.decrypt(params, key, _b64d(envelope.ciphertext));
+    const pt = await crypto.subtle.decrypt(params, key, fromB64(envelope.ciphertext));
     return new TextDecoder().decode(pt);
   }
   function _v2Body(en) {
@@ -534,7 +591,7 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
       if (!en.hash) return fail;
       if (en.v !== void 0 && en.v !== 2) return fail;
       if (en.v === 2) {
-        if (en.seq !== base + i + 1) return fail;
+        if (en.seq !== base + i + 1 || fromAnchor && i < BS_PRUNE_KEEP) return fail;
         v2 = true;
       } else if (v2) return fail;
       if (en.prev !== prevExpected) return fail;
@@ -562,15 +619,14 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
   }
   async function bsVerifySignature(publicKeyB64, message, sigB64) {
     try {
-      const key = await crypto.subtle.importKey("spki", _b64d(publicKeyB64), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
-      return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, _b64d(sigB64), new TextEncoder().encode(message));
+      const key = await crypto.subtle.importKey("spki", fromB64(publicKeyB64), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+      return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, fromB64(sigB64), new TextEncoder().encode(message));
     } catch (_) {
       return false;
     }
   }
   async function bsKeyFingerprint(publicKeyB64) {
-    const buf = await crypto.subtle.digest("SHA-256", _b64d(publicKeyB64));
-    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    return sha256Hex(fromB64(publicKeyB64));
   }
   function bsFormatFingerprint(hex) {
     return String(hex || "").toUpperCase().match(/.{1,4}/g)?.join(" ") || "";
@@ -596,31 +652,140 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
     }
     return { chain, signature };
   }
-  function bsCustodyCheck(caseObj, entries) {
-    const chained = /* @__PURE__ */ new Map();
-    let firstV2 = null;
-    for (const en of entries || []) {
-      if (!en || en.v !== 2) continue;
-      if (firstV2 == null) firstV2 = Date.parse(en.timestamp);
+  var INTAKE_WINDOW_MS = 60 * 1e3;
+  var FORM_EVENTS = ["captured", "hashed"];
+  var CAPTURE_EVENTS = ["captured"];
+  var CAPTURE_DETAIL = /^Captured \[.*\| SHA256: ([0-9a-f]{64})$/s;
+  var CORRECTION_DETAIL = /^Added byte-level SHA-256 to (\d+) evidence item\(s\) recorded before v5\.19/;
+  function custodyFacts(entries) {
+    const f = { firstV2: null, chained: /* @__PURE__ */ new Map(), kinds: /* @__PURE__ */ new Set(), intakes: /* @__PURE__ */ new Map(), captures: [], corrections: [], deletions: [] };
+    (entries || []).forEach((en, pos) => {
+      if (!en || en.v !== 2) return;
+      const at = Date.parse(en.timestamp);
+      if (f.firstV2 == null) f.firstV2 = at;
       const d = en.data;
-      if (en.action === "CUSTODY" && d && d.custody && typeof d.custody.id === "string") chained.set(d.custody.id, d);
-    }
-    const out = { events: 0, inChain: 0, legacy: 0, missing: [], changed: [], removed: [] };
-    const seen = /* @__PURE__ */ new Set();
-    for (const ev of caseObj && Array.isArray(caseObj.evidence) ? caseObj.evidence : []) {
-      for (const cu of ev && Array.isArray(ev.custody) ? ev.custody : []) {
-        out.events++;
-        const ref = { evidenceId: ev.id, custodyId: cu && cu.id };
-        const d = cu && chained.get(cu.id);
-        if (d) {
-          seen.add(cu.id);
-          if (d.evidenceId === ev.id && bsCanonical(d.custody) === bsCanonical(cu)) out.inChain++;
-          else out.changed.push(ref);
-        } else if (firstV2 == null || !(Date.parse(cu && cu.at) >= firstV2)) out.legacy++;
-        else out.missing.push(ref);
+      if (en.action === "CUSTODY" && d && d.custody && typeof d.custody.id === "string") {
+        f.chained.set(d.custody.id, { d, pos });
+        f.kinds.add(bsCanonical([d.evidenceId, d.custody.action]));
+      }
+      if (en.action !== "EVIDENCE") return;
+      const detail = String(en.detail || "");
+      if (d && d.deleted === true) f.deletions.push({ evidenceId: d.evidenceId, sha: d.sha256, pos });
+      else if (d && typeof d.evidenceId === "string" && HEX64.test(d.sha256 || "")) {
+        const events = detail.startsWith("Added [") ? FORM_EVENTS : detail.startsWith("Captured [") ? CAPTURE_EVENTS : null;
+        if (events && !f.intakes.has(d.evidenceId)) f.intakes.set(d.evidenceId, { sha: d.sha256, at, events, pos });
+      } else if (!d) {
+        const m = CAPTURE_DETAIL.exec(detail);
+        if (m) f.captures.push({ sha: m[1], at, events: CAPTURE_EVENTS, pos });
+        const n = CORRECTION_DETAIL.exec(detail);
+        if (n) f.corrections.push({ left: Number(n[1]), at, pos });
+      }
+    });
+    return f;
+  }
+  var nearIntake = (cu, intake) => Math.abs(Date.parse(cu && cu.at) - intake.at) <= INTAKE_WINDOW_MS;
+  function matchCaptures(evidence, facts) {
+    const pairs = [], byItem = /* @__PURE__ */ new Map(), used = /* @__PURE__ */ new Set();
+    for (const ev of evidence) {
+      const first = ev && !facts.intakes.has(ev.id) && Array.isArray(ev.custody) ? ev.custody[0] : null;
+      if (!first || first.action !== "captured" || first.who !== "") continue;
+      for (const c of facts.captures) {
+        const lead = c.at - Date.parse(first.at);
+        if (c.sha === ev.hash && nearIntake(first, c)) pairs.push({ ev, c, late: lead < 0 ? 1 : 0, gap: Math.abs(lead) });
       }
     }
-    for (const [id, d] of chained) if (!seen.has(id)) out.removed.push({ evidenceId: d.evidenceId, custodyId: id });
+    pairs.sort((x, y) => x.late - y.late || x.gap - y.gap);
+    for (const { ev, c } of pairs) if (!byItem.has(ev) && !used.has(c)) {
+      byItem.set(ev, c);
+      used.add(c);
+    }
+    return { byItem, used };
+  }
+  function takeCorrection(ev, cu, facts) {
+    if (!cu || cu.action !== "hashed" || cu.who !== "system" || ev.hashBasis !== "encoded" || !HEX64.test(ev.fileSha256 || "")) return false;
+    if (cu.note !== "SHA-256 of the file bytes " + ev.fileSha256.slice(0, 16) + "… added (v5.19 correction; intake value kept)") return false;
+    const hit = facts.corrections.find((c) => c.left > 0 && nearIntake(cu, c));
+    if (hit) hit.left--;
+    return !!hit;
+  }
+  function agreesWithIntake(ev, cu, kind, intake) {
+    if (!cu || cu.action !== kind || ev.hash !== intake.sha || !nearIntake(cu, intake)) return false;
+    return kind !== "hashed" || cu.who === "system" && cu.note === "SHA-256 " + intake.sha;
+  }
+  var sameFingerprint = (ev, d) => !d.evidenceSha256 || d.evidenceSha256 === ev.hash || d.evidenceSha256 === ev.fileSha256;
+  function bsCustodyCheck(caseObj, entries) {
+    const facts = custodyFacts(entries);
+    const out = { events: 0, inChain: 0, intake: 0, corrected: 0, legacy: 0, deleted: 0, missing: [], changed: [], removed: [] };
+    const seen = /* @__PURE__ */ new Set(), present = /* @__PURE__ */ new Set();
+    const evidence = caseObj && Array.isArray(caseObj.evidence) ? caseObj.evidence : [];
+    const captures = matchCaptures(evidence, facts);
+    for (const ev of evidence) {
+      if (!ev) continue;
+      const custody = Array.isArray(ev.custody) ? ev.custody : [];
+      const refOf = (cu) => ({ evidenceId: ev.id, custodyId: cu && cu.id });
+      out.events += custody.length;
+      if (typeof ev.id === "string" && present.has(ev.id)) {
+        out.changed.push({ evidenceId: ev.id, custodyId: null });
+        continue;
+      }
+      present.add(ev.id);
+      const open = [];
+      for (const cu of custody) {
+        const hit = cu && facts.chained.get(cu.id);
+        if (!hit) {
+          open.push(cu);
+          continue;
+        }
+        if (!seen.has(cu.id) && hit.d.evidenceId === ev.id && sameFingerprint(ev, hit.d) && bsCanonical(hit.d.custody) === bsCanonical(cu)) out.inChain++;
+        else out.changed.push(refOf(cu));
+        seen.add(cu.id);
+      }
+      const intake = facts.intakes.get(ev.id) || captures.byItem.get(ev) || null;
+      const expected = intake ? intake.events.filter((k) => !facts.kinds.has(bsCanonical([ev.id, k]))) : [];
+      if (intake && !expected.length && ev.hash !== intake.sha) out.changed.push({ evidenceId: ev.id, custodyId: null });
+      for (const kind of expected) {
+        const i = open.findIndex((cu2) => cu2 && cu2.action === kind);
+        if (i === -1 || custody.indexOf(open[i]) >= intake.events.length) {
+          out.removed.push({ evidenceId: ev.id, custodyId: null });
+          continue;
+        }
+        const [cu] = open.splice(i, 1);
+        if (agreesWithIntake(ev, cu, kind, intake)) out.intake++;
+        else out.changed.push(refOf(cu));
+      }
+      let corrected = false;
+      for (const cu of open) {
+        if (!intake && !corrected && takeCorrection(ev, cu, facts)) {
+          corrected = true;
+          out.corrected++;
+          continue;
+        }
+        const old = !intake && (facts.firstV2 == null || !(Date.parse(cu && cu.at) >= facts.firstV2));
+        if (old) out.legacy++;
+        else out.missing.push(refOf(cu));
+      }
+    }
+    const deletedAfter = (id, pos) => !present.has(id) && facts.deletions.some((x) => x.evidenceId === id && x.pos > pos);
+    for (const [id, { d, pos }] of facts.chained) {
+      if (seen.has(id)) continue;
+      if (deletedAfter(d.evidenceId, pos)) out.deleted++;
+      else out.removed.push({ evidenceId: d.evidenceId, custodyId: id });
+    }
+    for (const [id, intake] of facts.intakes) {
+      if (present.has(id) || deletedAfter(id, intake.pos)) continue;
+      for (const k of intake.events) if (!facts.kinds.has(bsCanonical([id, k]))) out.removed.push({ evidenceId: id, custodyId: null });
+    }
+    const spent = /* @__PURE__ */ new Set();
+    for (const c of facts.captures) {
+      if (captures.used.has(c)) continue;
+      const del = facts.deletions.find((x) => !spent.has(x) && x.sha === c.sha && x.pos > c.pos && !facts.intakes.has(x.evidenceId));
+      if (del) spent.add(del);
+      else out.removed.push({ evidenceId: null, custodyId: null });
+    }
+    for (const c of facts.corrections) {
+      const gone = new Set(facts.deletions.filter((x) => !spent.has(x) && x.pos > c.pos && !facts.intakes.has(x.evidenceId) && !present.has(x.evidenceId)).map((x) => x.evidenceId));
+      for (let n = c.left - gone.size; n > 0; n--) out.removed.push({ evidenceId: null, custodyId: null });
+    }
     return out;
   }
 
@@ -665,7 +830,6 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
   }
   var tlvBytes = (buf, n) => buf.subarray(n.start, n.end);
   var valBytes = (buf, n) => buf.subarray(n.valStart, n.end);
-  var toHex = (u) => Array.from(u, (b) => b.toString(16).padStart(2, "0")).join("");
   var sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
   function oidOf(buf, n) {
     expect(n, 6, "OID");
@@ -1006,15 +1170,35 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
   function tspOpensslCommand(file, imprintHex, caFile = "tsa-ca.pem") {
     return `openssl ts -verify -token_in -in "${file}" -digest ${imprintHex} -sha256 -CAfile "${caFile}"`;
   }
-  function tspFromB64(str) {
-    const s = atob(str);
-    const u = new Uint8Array(s.length);
-    for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
-    return u;
+
+  // src/verifier/evidence-contents.js
+  var HEX642 = /^[0-9a-f]{64}$/;
+  async function checkContents(ev) {
+    const hash = HEX642.test(ev.hash || "") ? ev.hash : null;
+    if (ev.data) {
+      if (!hash || typeof ev.data !== "string") return "unchecked";
+      const bytes = await sha256OfDataUrl(ev.data);
+      const intakeOk = hash === bytes || hash === await sha256Hex(ev.data);
+      if (intakeOk && (!ev.fileSha256 || ev.fileSha256 === bytes)) return "file";
+      if (!bytes) return "unchecked";
+      return ev.hashBasis === "mismatch" ? "flagged" : "replaced";
+    }
+    if (["file", "encoded", "mismatch"].includes(ev.hashBasis) || ev.fileSha256 || ev.mimeType) return "absent";
+    if (!hash) return "unchecked";
+    return await sha256Hex(String(ev.description || "")) === hash ? "text" : "edited";
+  }
+  async function checkEvidenceContents(evidence) {
+    const out = { file: [], text: [], replaced: [], flagged: [], edited: [], absent: [], unchecked: [] };
+    const items = (Array.isArray(evidence) ? evidence : []).filter((ev) => ev && typeof ev === "object");
+    const label = (ev) => String(ev.name || ev.filename || ev.id || "?");
+    const uses = /* @__PURE__ */ new Map();
+    for (const ev of items) uses.set(label(ev), (uses.get(label(ev)) || 0) + 1);
+    for (const ev of items) out[await checkContents(ev)].push(uses.get(label(ev)) > 1 ? label(ev) + " [" + ev.id + "]" : label(ev));
+    return out;
   }
 
   // src/verifier/verify.js
-  var HEX642 = /^[0-9a-f]{64}$/;
+  var HEX643 = /^[0-9a-f]{64}$/;
   var TS_SKEW_MS = 10 * 60 * 1e3;
   function report(kind) {
     const r = { kind, checks: [], facts: {}, tokens: [], verdict: "valid" };
@@ -1030,6 +1214,7 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
     return r;
   }
   var normHex2 = (s) => String(s || "").toLowerCase().replace(/[^0-9a-f]/g, "");
+  var isWholeFingerprint = (s) => HEX643.test(normHex2(s));
   async function verifyText(text2, opts = {}) {
     let obj;
     try {
@@ -1039,8 +1224,16 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
       r.add("bad", "v_not_json");
       return finish(r);
     }
-    return verifyObject(obj, opts);
+    try {
+      return await verifyObject(obj, opts);
+    } catch (_) {
+      const r = report("unknown");
+      r.add("bad", "v_damaged");
+      return finish(r);
+    }
   }
+  var isRecord = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  var isRecords = (v) => v == null || Array.isArray(v) && v.every(isRecord);
   async function verifyObject(obj, opts = {}) {
     if (obj && obj.format === "BS-ENCRYPTED-SEAL") {
       if (!opts.passphrase) {
@@ -1071,6 +1264,7 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
     return finish(r);
   }
   async function verifySeal(seal, opts) {
+    if (![seal.case, seal.logs, seal.manifest].every(isRecord) || ![seal.logs.entries, seal.logs.timestamps, seal.case.evidence, seal.manifest.evidence].every(isRecords) || !(seal.case.evidence || []).every((ev) => isRecords(ev.custody))) throw new Error("damaged");
     const r = report("sealed-case");
     const m = seal.manifest || {};
     const c = seal.case || {};
@@ -1091,13 +1285,15 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
       return r;
     }
     r.add("info", "v_seal_kind", { v: seal.sealVersion });
-    const payloadHash = await bsSha256HexAsync(bsCanonical(c));
-    const logsHash = await bsSha256HexAsync(bsCanonical(logs));
-    const manifestHash = await bsSha256HexAsync(bsCanonical(m));
+    const payloadHash = await sha256Hex(bsCanonical(c));
+    const logsHash = await sha256Hex(bsCanonical(logs));
+    const manifestHash = await sha256Hex(bsCanonical(m));
     r.add(payloadHash === m.payloadHash ? "ok" : "bad", payloadHash === m.payloadHash ? "v_payload_ok" : "v_payload_bad");
     r.add(logsHash === m.logsHash ? "ok" : "bad", logsHash === m.logsHash ? "v_logs_ok" : "v_logs_bad");
     r.add(manifestHash === seal.manifestHash ? "ok" : "bad", manifestHash === seal.manifestHash ? "v_manifest_ok" : "v_manifest_bad", { h: manifestHash });
     if (m.caseId !== c.id) r.add("bad", "v_case_id_bad");
+    const shown = [m.caseRef || "", m.title || ""], real = [c.ref || c.caseNumber || "", c.title || ""];
+    if (shown[0] !== real[0] || shown[1] !== real[1]) r.add("bad", "v_case_names_bad", { shown: shown.join(" · "), real: real.join(" · ") });
     if (seal.sealVersion === 2 && m.exportedAt !== seal.exportedAt) r.add("bad", "v_exported_at_bad");
     const evById = new Map((Array.isArray(c.evidence) ? c.evidence : []).map((ev) => [ev.id, ev]));
     const evList = Array.isArray(m.evidence) ? m.evidence : [];
@@ -1109,8 +1305,14 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
     const evCount = Array.isArray(c.evidence) ? c.evidence.length : 0;
     const evMismatch = evBad || evIds.size !== evList.length || evById.size !== evCount || evList.length !== evById.size;
     if (evList.length || evById.size) r.add(evMismatch ? "bad" : "ok", evMismatch ? "v_evidence_bad" : "v_evidence_ok", { n: evList.length });
+    const contents = await checkEvidenceContents(c.evidence);
+    if (contents.file.length + contents.text.length) r.add("ok", "v_evidence_contents_ok", { files: contents.file.length, texts: contents.text.length });
+    for (const [found, level] of [["replaced", "bad"], ["flagged", "warn"], ["absent", "warn"], ["unchecked", "warn"], ["edited", "warn"]]) {
+      if (contents[found].length) r.add(level, "v_evidence_" + found, { n: contents[found].length, names: contents[found].join("; ") });
+    }
     const audit = await bsVerifyAuditLog({ caseId: c.id, entries, anchor: logs.anchor || null, pruned: logs.pruned || 0, checkpoint: logs.checkpoint || null });
     chainChecks(r, audit, entries.length);
+    if (logs.anchor || logs.pruned) r.add("warn", "v_chain_pruned", { n: logs.pruned || "?" });
     const claimed = m.auditChain || {};
     if (claimed.valid === true && !audit.chain.ok) r.add("bad", "v_chain_claim_bad");
     if (audit.chain.ok && claimed.head !== void 0 && claimed.head !== audit.chain.head) r.add("bad", "v_chain_head_bad");
@@ -1145,18 +1347,31 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
       await tokenChecks(r, t2.token, t2.head, { tsa: t2.tsa, kind: "closure", n: t2.seq, name: (m.caseRef || "case").replace(/[^a-zA-Z0-9_-]+/g, "-") + "_closure_" + (i + 1) + ".tst" });
     }
     const cu = bsCustodyCheck(c, entries);
-    if (cu.events) {
-      const bad = cu.missing.length + cu.changed.length + cu.removed.length;
-      r.add(
-        bad ? "bad" : cu.legacy ? "warn" : "ok",
-        bad ? "v_custody_bad" : cu.legacy ? "v_custody_legacy" : "v_custody_ok",
-        { n: cu.events, ok: cu.inChain, legacy: cu.legacy, missing: cu.missing.length, changed: cu.changed.length, removed: cu.removed.length }
-      );
-    } else if (cu.removed.length) r.add("bad", "v_custody_bad", { n: 0, ok: 0, legacy: 0, missing: 0, changed: 0, removed: cu.removed.length });
+    const bad = cu.missing.length + cu.changed.length + cu.removed.length;
+    const counts = {
+      n: cu.events,
+      ok: cu.inChain,
+      intake: cu.intake,
+      corrected: cu.corrected,
+      other: cu.intake + cu.corrected,
+      legacy: cu.legacy,
+      deleted: cu.deleted,
+      missing: cu.missing.length,
+      changed: cu.changed.length,
+      removed: cu.removed.length
+    };
+    if (bad) r.add("bad", "v_custody_bad", counts);
+    else if (cu.events) {
+      r.add(cu.legacy ? "warn" : "ok", cu.legacy ? "v_custody_legacy" : counts.other ? "v_custody_ok_intake" : "v_custody_ok", counts);
+      if (cu.intake) r.add("info", "v_custody_intake", counts);
+      if (cu.corrected) r.add("info", "v_custody_corrected", counts);
+    }
+    if (cu.deleted) r.add("info", "v_custody_deleted", counts);
     expectedCheck(r, opts.expected, [seal.manifestHash, sealKey, cpKey]);
     return r;
   }
   async function verifyAuditLogFile(log, opts) {
+    if (!isRecords(log.entries)) throw new Error("damaged");
     const r = report("audit-log");
     const entries = Array.isArray(log.entries) ? log.entries : [];
     r.facts = { scope: log.scope || "", exportedAt: log.exportedAt || "", appVersion: log.appVersion || "", entries: entries.length };
@@ -1186,7 +1401,7 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
   async function tokenChecks(r, tokenB64, imprintHex, info) {
     let bytes;
     try {
-      bytes = tspFromB64(tokenB64);
+      bytes = fromB64(tokenB64);
     } catch (_) {
       r.add("bad", "v_ts_malformed", info);
       return;
@@ -1212,7 +1427,7 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
   function expectedCheck(r, expected, candidates) {
     const want = normHex2(expected);
     if (!want) return;
-    if (!HEX642.test(want)) {
+    if (!isWholeFingerprint(want)) {
       r.add("bad", "v_expected_format");
       return;
     }
@@ -1228,6 +1443,7 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
   })();
   var text = null;
   var passphrase = "";
+  var runs = 0;
   var t = (k) => STRINGS[lang] && STRINGS[lang][k] || STRINGS.en[k] || k;
   var show = (v) => /^[0-9a-f]{64}$/.test(String(v)) ? bsFormatFingerprint(v) : String(v == null ? "" : v);
   var fill = (k, params) => t(k).replace(/\{(\w+)\}/g, (_, p) => show(params && params[p]));
@@ -1253,9 +1469,11 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
     ]) $(id).textContent = t(key);
     $("vExpected").placeholder = t("expected_ph");
   }
-  async function run() {
+  async function run(expected = $("vExpected").value) {
     if (text == null) return;
-    const r = await verifyText(text, { passphrase, expected: $("vExpected").value });
+    const id = ++runs;
+    const r = await verifyText(text, { passphrase, expected });
+    if (id !== runs) return;
     $("vPassForm").classList.toggle("hide", !r.needsPassphrase);
     render(r);
   }
@@ -1307,7 +1525,7 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
         b.type = "button";
         b.addEventListener("click", () => {
           const a = document.createElement("a");
-          a.href = URL.createObjectURL(new Blob([tspFromB64(tk.b64)], { type: "application/timestamp-reply" }));
+          a.href = URL.createObjectURL(new Blob([fromB64(tk.b64)], { type: "application/timestamp-reply" }));
           a.download = tk.name;
           a.click();
           setTimeout(() => URL.revokeObjectURL(a.href), 4e3);
@@ -1320,15 +1538,24 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
     }
   }
   async function load(file) {
+    const id = ++runs;
+    text = null;
     passphrase = "";
     $("vPass").value = "";
+    $("vPassForm").classList.add("hide");
+    $("vResult").classList.add("hide");
+    let read = null;
     try {
-      text = await file.text();
+      read = await file.text();
     } catch (_) {
-      text = null;
+    }
+    if (id !== runs) return;
+    if (read === null) {
       $("vResult").textContent = t("reading_error");
+      $("vResult").classList.remove("hide");
       return;
     }
+    text = read;
     await run();
   }
   function setup() {
@@ -1342,7 +1569,11 @@ main { max-width: 900px; margin: 0 auto; padding: 20px 24px 60px; }
       const f = e.target.files && e.target.files[0];
       if (f) load(f);
     });
-    $("vExpected").addEventListener("input", () => run());
+    $("vExpected").addEventListener("input", () => {
+      const v = $("vExpected").value;
+      run(isWholeFingerprint(v) ? v : "");
+    });
+    $("vExpected").addEventListener("change", () => run());
     $("vPassForm").addEventListener("submit", (e) => {
       e.preventDefault();
       passphrase = $("vPass").value;

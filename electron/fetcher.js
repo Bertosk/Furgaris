@@ -14,7 +14,9 @@
 //     the analyst's address). A profile still saved as 'public-proxies'
 //     (LEGACY_MODE) is kept, never turned into direct: its owner chose not
 //     to show their address. Pages are not fetched until a route is chosen;
-//     timestamp requests go direct, as they did with that profile;
+//     timestamp requests go direct, as they did with that profile. A saved
+//     profile that cannot be read (UNREADABLE) may have said Tor: nothing at
+//     all is sent, timestamp requests included, until a route is chosen;
 //   · every URL and every redirect hop is checked (net-guard.js): http(s)
 //     only, no credentials, no private, loopback or link-local address. In
 //     direct mode the host name is resolved first and every answer checked,
@@ -31,11 +33,12 @@
 // request (Electron's net.request), session and lookup (DNS) are injected.
 const crypto = require('crypto');
 const fs = require('fs');
-const path = require('path');
+const { writeFileAtomic } = require('./atomic-write');
 const { addressAllowed, checkTargetUrl } = require('./net-guard');
 
 const MODES = ['direct', 'socks5', 'http'];
 const LEGACY_MODE = 'public-proxies';
+const UNREADABLE = 'unreadable';
 const DEFAULT_PROFILE = Object.freeze({ mode: 'direct', proxy: '' });
 const MAX_REDIRECTS = 5;
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -70,9 +73,28 @@ function pickHeaders(h) {
   }
   return out;
 }
+// The encoding the answer names, or else the one the page names in its first
+// 1,024 bytes, as browsers do. A page that can be read that far is not UTF-16.
+function charsetOf(buf, contentType) {
+  const header = /charset=["']?([\w.:-]+)/i.exec(contentType || '');
+  if (header) return header[1];
+  const page = /<meta\b[^>]*?charset\s*=\s*["']?\s*([\w.:-]+)/i.exec(buf.toString('latin1', 0, 1024));
+  return page && !/^utf-?16/i.test(page[1]) ? page[1] : 'utf-8';
+}
 function decode(buf, contentType) {
-  const m = /charset=["']?([\w.:-]+)/i.exec(contentType || '');
-  try { return new TextDecoder(m ? m[1] : 'utf-8').decode(buf); } catch (_) { return new TextDecoder('utf-8').decode(buf); }
+  try { return new TextDecoder(charsetOf(buf, contentType)).decode(buf); } catch (_) { return new TextDecoder('utf-8').decode(buf); }
+}
+// A lookup service may need the kind of answer (accept) and a token it gave
+// for this one question (bearer). Returns the headers for a URL: the token
+// goes, encrypted, to the host it is for and to no other.
+function extraHeaders(rawUrl, { accept, bearer } = {}) {
+  if (accept && !/^[\w.+*/;=, -]{1,500}$/.test(accept)) throw codeError('bad-argument');
+  if (bearer && !(/^[\w.~+/=-]{1,8000}$/.test(bearer) && /^https:/i.test(rawUrl))) throw codeError('bad-argument');
+  return url => ({ ...(accept && { Accept: accept }), ...(bearer && new URL(url).origin === new URL(rawUrl).origin && { Authorization: 'Bearer ' + bearer }) });
+}
+function within(promise, ms) {
+  let timer;
+  return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(codeError('timeout')), ms); })]).finally(() => clearTimeout(timer));
 }
 
 function createFetcher({ file, session, request, lookup, userAgent, allowLoopback = false, now = () => new Date().toISOString() }) {
@@ -82,7 +104,7 @@ function createFetcher({ file, session, request, lookup, userAgent, allowLoopbac
       const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
       // The removed public-proxies route stays as it was saved (see above).
       profile = saved && saved.mode === LEGACY_MODE ? { mode: LEGACY_MODE, proxy: '' } : validateProfile(saved);
-    } catch (_) { profile = Object.assign({}, DEFAULT_PROFILE); }
+    } catch (_) { profile = { mode: UNREADABLE, proxy: '' }; }
   }
 
   // '<-loopback>': Chromium sends loopback addresses past any proxy unless
@@ -93,7 +115,16 @@ function createFetcher({ file, session, request, lookup, userAgent, allowLoopbac
     await session.setProxy(rules ? { proxyRules: rules, proxyBypassRules: '<-loopback>' } : { mode: 'direct' });
     if (typeof session.closeAllConnections === 'function') await session.closeAllConnections();
   }
-  const ready = apply().catch(e => console.error('[fetcher] applying the network profile failed', e));
+  // Whether the session goes the way the profile says. While it could not be
+  // set, nothing is read: it would leave this computer another way than the
+  // record says. Each request tries it again.
+  const use = () => apply().then(() => true, e => { console.error('[fetcher] applying the network profile failed', e); return false; });
+  let applied = use();
+  async function routeSet() {
+    if (await applied) return;
+    applied = use();
+    if (!(await applied)) throw codeError('route-not-set');
+  }
 
   // DNS rebinding. checkHop() resolves the host name and checks every
   // address, but the request then makes its own lookup: a name with a short
@@ -125,7 +156,8 @@ function createFetcher({ file, session, request, lookup, userAgent, allowLoopbac
 
   // One request, no redirects followed. Resolves { status, headers, body }
   // or { status, headers, redirectUrl }. post: { contentType, accept, body }.
-  function once(url, timeoutMs, post, maxBytes = MAX_BYTES) {
+  // headers: what a GET sends besides (extraHeaders).
+  function once(url, timeoutMs, post, maxBytes = MAX_BYTES, headers = {}) {
     return new Promise((resolve, reject) => {
       const req = request({ method: post ? 'POST' : 'GET', url, session, redirect: 'manual', useSessionCookies: false, credentials: 'omit', cache: 'no-store' });
       let done = false;
@@ -139,6 +171,7 @@ function createFetcher({ file, session, request, lookup, userAgent, allowLoopbac
       } else {
         req.setHeader('Accept', 'text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8');
         req.setHeader('Accept-Language', 'en-US,en;q=0.9');
+        for (const [k, v] of Object.entries(headers)) req.setHeader(k, v);
       }
       req.on('redirect', (status, _method, redirectUrl, headers) => { stop(); finish(resolve, { status, headers, redirectUrl }); });
       req.on('response', res => {
@@ -158,7 +191,8 @@ function createFetcher({ file, session, request, lookup, userAgent, allowLoopbac
     });
   }
 
-  async function checkHop(url) {
+  async function checkHop(url, timeoutMs) {
+    if (profile.mode === UNREADABLE) throw codeError('route-unreadable');
     const chk = checkTargetUrl(url, { allowLoopback });
     if (!chk.ok) throw codeError(chk.code);
     // Direct: resolve here and check every address. Through a proxy the
@@ -168,41 +202,49 @@ function createFetcher({ file, session, request, lookup, userAgent, allowLoopbac
     // timestamp request is sent then), so it counts as direct.
     if (!proxyRules(profile) && !chk.ip) {
       let addrs;
-      try { addrs = await lookup(chk.hostname, { all: true, verbatim: true }); } catch (_) { throw codeError('dns-error'); }
+      try { addrs = await within(lookup(chk.hostname, { all: true, verbatim: true }), timeoutMs); } catch (e) { throw e.code === 'timeout' ? e : codeError('dns-error'); }
       if (!addrs.length || addrs.some(a => !addressAllowed(a.address, { allowLoopback }))) throw codeError('blocked-address');
     }
     return chk.url;
   }
 
+  // One request on the route as it is now: { url (as checked), route (for the
+  // record), r }. A route changed before the answer is there ends it.
+  async function step(url, deadline, send) {
+    const route = profile;
+    const checked = await checkHop(url, Math.max(1, deadline - Date.now()));
+    const left = deadline - Date.now();
+    if (left <= 0) throw codeError('timeout');
+    const same = () => { if (profile !== route) throw codeError('route-changed'); };
+    same();
+    const r = await send(checked, left).catch(e => { same(); throw e; });
+    same();
+    return { url: checked, route: viaLabel(route), r };
+  }
+  const deadlineOf = opts => Date.now() + Math.min(Math.max(Number(opts && opts.timeoutMs) || DEFAULT_TIMEOUT, 1000), MAX_TIMEOUT);
+
   return {
-    ready,
+    ready: applied,
     getProfile() { return Object.assign({}, profile); },
 
     async setProfile(p) {
       const next = validateProfile(p);
+      if (file) writeFileAtomic(file, JSON.stringify(next, null, 2));
       profile = next;
-      if (file) {
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        const tmp = file + '.tmp-' + process.pid;
-        fs.writeFileSync(tmp, JSON.stringify(next, null, 2));
-        fs.renameSync(tmp, file);
-      }
-      await apply();
+      applied = use();
+      await routeSet();
       return Object.assign({}, profile);
     },
 
     async fetchPage(rawUrl, opts) {
-      await ready;
+      await routeSet();
       if (profile.mode === LEGACY_MODE) throw codeError('public-proxies-removed');
-      const timeoutMs = Math.min(Math.max(Number(opts && opts.timeoutMs) || DEFAULT_TIMEOUT, 1000), MAX_TIMEOUT);
-      const deadline = Date.now() + timeoutMs;
-      const redirects = [];
+      const deadline = deadlineOf(opts), redirects = [], headersFor = extraHeaders(rawUrl, opts);
+      let first = null;                             // the route of the first request
       let url = rawUrl;
       for (let hop = 0; ; hop++) {
-        const checked = await checkHop(url);
-        const left = deadline - Date.now();
-        if (left <= 0) throw codeError('timeout');
-        const r = await once(checked, left);
+        const { url: checked, route, r } = await step(url, deadline, (u, ms) => once(u, ms, null, MAX_BYTES, headersFor(u)));
+        if ((first = first || route) !== route) throw codeError('route-changed');
         if (r.redirectUrl) {
           if (hop >= MAX_REDIRECTS) throw codeError('too-many-redirects');
           redirects.push(checked);
@@ -217,7 +259,7 @@ function createFetcher({ file, session, request, lookup, userAgent, allowLoopbac
           base64: binary ? r.body.toString('base64') : undefined,
           bytes: r.body.length,
           sha256: crypto.createHash('sha256').update(r.body).digest('hex'),
-          fetchedAt: now(), via: viaLabel(profile),
+          fetchedAt: now(), via: route,
         };
       }
     },
@@ -226,14 +268,12 @@ function createFetcher({ file, session, request, lookup, userAgent, allowLoopbac
     // The reply is checked by the page (src/cases/tsp.js), which built the
     // request and knows its nonce and imprint.
     async postTimestampQuery(rawUrl, der, opts) {
-      await ready;
+      await routeSet();
       if (!(der instanceof Uint8Array) || der.length < 2 || der.length > 1024 || der[0] !== 0x30) throw codeError('bad-argument');
-      const timeoutMs = Math.min(Math.max(Number(opts && opts.timeoutMs) || DEFAULT_TIMEOUT, 1000), MAX_TIMEOUT);
-      const checked = await checkHop(rawUrl);
-      const r = await once(checked, timeoutMs, { contentType: 'application/timestamp-query', accept: 'application/timestamp-reply', body: der }, MAX_TSA_REPLY);
+      const { route, r } = await step(rawUrl, deadlineOf(opts), (url, ms) => once(url, ms, { contentType: 'application/timestamp-query', accept: 'application/timestamp-reply', body: der }, MAX_TSA_REPLY));
       if (r.redirectUrl) throw codeError('tsa-redirect');
       if (r.status !== 200) { const e = codeError('tsa-http-error'); e.status = r.status; throw e; }
-      return { bytes: new Uint8Array(r.body), via: viaLabel(profile) };
+      return { bytes: new Uint8Array(r.body), via: route };
     },
   };
 }
