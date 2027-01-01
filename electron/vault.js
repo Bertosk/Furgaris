@@ -4,8 +4,10 @@
 //
 // File: <userData>/furgaris-vault.json, always written atomically
 // (atomic-write.js), with a second copy beside it (furgaris-vault.json.copy)
-// that takes its place when it is damaged or gone. The copy is never older:
-// that would open the cases with an earlier passphrase. Fields:
+// that takes its place when it is damaged or gone. An older copy would
+// open the cases with an earlier passphrase: when a new one cannot be written,
+// the old one is deleted, or, if another program holds it, replaced at the next
+// change or start. Fields:
 //   windows     the DEK protected by the Windows account (DPAPI, through
 //               Electron's safeStorage). Present in Windows mode only.
 //   passphrase  passphrase mode: the DEK wrapped with AES-256-GCM under a key
@@ -131,9 +133,15 @@ function createVault({ file, protect, unprotect, now = () => new Date().toISOStr
     writeFileAtomic(file, text);
     writeCopy(text);
   }
+  // By now the key file itself is written: whatever happens to the copy, the
+  // change is done and must not be reported as failed. An older copy is taken
+  // away; one that another program holds stays until the next change or start
+  // (init).
   function writeCopy(text) {
-    try { writeFileAtomic(copy, text); }
-    catch (e) { console.error('[vault] no second copy of the key file:', e.code || e); fs.rmSync(copy, { force: true }); }
+    try { writeFileAtomic(copy, text); return; }
+    catch (e) { console.error('[vault] no second copy of the key file:', e.code || e); }
+    try { fs.rmSync(copy, { force: true }); }
+    catch (e) { console.error('[vault] an older copy of the key file is still there:', e.code || e); }
   }
   // Changes made after an await start from the file as it is NOW, so two
   // operations in flight (unlock creating the signing key, a passphrase

@@ -1,12 +1,12 @@
-# Furgaris 5.23.2 — Tester's guide
+# Furgaris 5.23.3 — Tester's guide
 
-*Updated 31 December 2026*
+*Updated 1 January 2027*
 
 Follow the seven test sessions below in order, type exactly the inputs given, and report anything that differs from "What should happen". It takes about an hour, and each session can be done on its own.
 
 ## Before you start
 
-- **The link:** [bertosk.github.io/Furgaris/Furgaris.html](https://bertosk.github.io/Furgaris/Furgaris.html) opens Furgaris 5.23.2 in your web browser. Check that the top-left corner says **Furgaris v5.23.2**. If it shows an older version, reload the page with Ctrl+F5.
+- **The link:** [bertosk.github.io/Furgaris/Furgaris.html](https://bertosk.github.io/Furgaris/Furgaris.html) opens Furgaris 5.23.3 in your web browser. Check that the top-left corner says **Furgaris v5.23.3**. If it shows an older version, reload the page with Ctrl+F5.
 - **Browser:** a current Chrome, Edge or Firefox on a computer. Phones and tablets are not part of this test.
 - **Made-up data only.** Use the test inputs in this guide or invent your own. Never enter real names, cases, addresses or anything confidential: the web copy does not encrypt what you type.
 - **What the web copy is:** a trial version. It keeps your test cases in this browser only. It has no Security settings, no encryption, no network route and no file saving, and it cannot read other websites. The desktop app has all of these; see the next section.
@@ -20,11 +20,11 @@ Follow the seven test sessions below in order, type exactly the inputs given, an
 
 The desktop app is Furgaris built with Electron: the same tools, plus page reading, encryption and the Security settings. Everything is downloaded from the Furgaris repository on GitHub.
 
-1. Open the [Furgaris releases page](https://github.com/Bertosk/Furgaris/releases) and find **Furgaris 5.23.2** (marked **Latest**).
-2. Under **Assets**, click `Furgaris-5.23.2-Setup.exe` (149 MB) and `SHA256SUMS.txt` to download them.
-3. Check the download. Open PowerShell in your Downloads folder and run `Get-FileHash .\Furgaris-5.23.2-Setup.exe`.
-    - The hash must be `DE3891066BB08AEE7B1FED9E1D76048A58B17D922DCE9809348344907DE99044` (PowerShell shows it in capitals; `SHA256SUMS.txt` has it in lower case). If it differs, do not run the file: report it.
-4. Double-click `Furgaris-5.23.2-Setup.exe`. The installer is not code-signed, so Windows may show "Windows protected your PC": click **More info**, then **Run anyway**.
+1. Open the [Furgaris releases page](https://github.com/Bertosk/Furgaris/releases) and find **Furgaris 5.23.3** (marked **Latest**).
+2. Under **Assets**, click `Furgaris-5.23.3-Setup.exe` (149 MB) and `SHA256SUMS.txt` to download them.
+3. Check the download. Open PowerShell in your Downloads folder and run `Get-FileHash .\Furgaris-5.23.3-Setup.exe`.
+    - The hash must be `541A5623742B3168283185710797FB55191D33E092C39DFCE2AD39E146F00CCD` (PowerShell shows it in capitals; `SHA256SUMS.txt` has it in lower case). If it differs, do not run the file: report it.
+4. Double-click `Furgaris-5.23.3-Setup.exe`. The installer is not code-signed, so Windows may show "Windows protected your PC": click **More info**, then **Run anyway**.
     - Furgaris installs for your Windows user only and opens. Later, start it from the Start menu: **Furgaris**.
 5. Follow the first screens and click **I Understand** on the privacy notice.
     - The top bar has a **Security** button with a route badge, **Direct** by default.

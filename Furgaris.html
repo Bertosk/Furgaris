@@ -79,7 +79,7 @@
   -->
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'none';
-             script-src 'self' 'sha256-yrqnY0c3UPCZC3RMgI1mTnp2oeWjA6RIYqkFtddraNo=';
+             script-src 'self' 'sha256-NxuTyuFFw65sxlt7wFpjmhm/1YoiauBZWu2Dv+Mxcww=';
              style-src 'self' 'sha256-8oGwOidQTqLTSvc3pqWpRpVb+gb0W2TtUlLOOWW6S/Y=' 'sha256-NO7/OJ08TTlFfeZl5lJ3gHo4xsJ+UB92K/MjqXLJSRw=' 'sha256-tep0IYiTPvuTfmBEhlL4xKcVV3LGQnoTT9NIKzrhYDg=';
              font-src data:;
              img-src 'self' data: blob:;
@@ -6588,7 +6588,7 @@
   }).observe(document.documentElement, { childList: true, subtree: true });
 
   // src/core/version.js
-  var BS_VERSION = "5.23.2";
+  var BS_VERSION = "5.23.3";
   function setup() {
     document.title = "Furgaris // Albert Planas v" + BS_VERSION;
     {
@@ -7044,6 +7044,7 @@
     save_failed_quota: "{n} change(s) could not be saved: the disk or the storage space is full ({error}). Free some space, then try again. Do not close Furgaris until they are saved.",
     save_readonly: "Nothing is being saved to the case database: {n} record(s) cannot be read and must not be overwritten. Affected: {cases}. Changes only on screen: {m}. To go on normally, choose Save As… and then open that file with Open File.",
     save_readonly_restore: "Nothing is being saved to the case database: your cases could not be restored from the encrypted backup yet. Changes only on screen: {m}. Keep them with Save As…; the restore is tried again at the next start.",
+    save_readonly_unread: "Nothing is being saved in this browser: its case database could not be opened or read. Cases already in it are not shown and have not been changed. Changes not saved in it: {m}. Keep them in a file with Save As…, then reload this page.",
     save_retry: "Try again",
     save_ok_after_retry: "All changes are saved.",
     close_saving: "Saving the last changes before closing…",
@@ -11205,6 +11206,7 @@
     save_failed_quota: "{n} canvi(s) no s’han pogut desar: el disc o l’espai d’emmagatzematge és ple ({error}). Allibera espai i torna-ho a provar. No tanquis Furgaris fins que estiguin desats.",
     save_readonly: "No es desa res a la base de dades de casos: {n} registre(s) no es poden llegir i no s’han de sobreescriure. Afectats: {cases}. Canvis que només són a la pantalla: {m}. Per continuar amb normalitat, tria Anomena i desa… i després obre aquell fitxer amb Obre Fitxer.",
     save_readonly_restore: "No es desa res a la base de dades de casos: els teus casos encara no s’han pogut restaurar des de la còpia xifrada. Canvis que només són a la pantalla: {m}. Conserva’ls amb Anomena i desa…; la restauració es tornarà a provar en el proper inici.",
+    save_readonly_unread: "No es desa res en aquest navegador: la seva base de dades de casos no s’ha pogut obrir o llegir. Els casos que ja conté no es mostren i no s’han modificat. Canvis que no s’hi han desat: {m}. Conserva’ls en un fitxer amb Anomena i desa… i després torna a carregar aquesta pàgina.",
     save_retry: "Torna-ho a provar",
     save_ok_after_retry: "Tots els canvis estan desats.",
     close_saving: "S’estan desant els últims canvis abans de tancar…",
@@ -15095,6 +15097,7 @@
     save_failed_quota: "{n} cambio(s) no se han podido guardar: el disco o el espacio de almacenamiento está lleno ({error}). Libera espacio y vuelve a intentarlo. No cierres Furgaris hasta que estén guardados.",
     save_readonly: "No se guarda nada en la base de datos de casos: {n} registro(s) no se pueden leer y no deben sobrescribirse. Afectados: {cases}. Cambios que solo están en pantalla: {m}. Para continuar con normalidad, elige Guardar como… y después abre ese archivo con Abrir Archivo.",
     save_readonly_restore: "No se guarda nada en la base de datos de casos: tus casos aún no se han podido restaurar desde la copia cifrada. Cambios que solo están en pantalla: {m}. Consérvalos con Guardar como…; la restauración se volverá a intentar en el próximo inicio.",
+    save_readonly_unread: "No se guarda nada en este navegador: su base de datos de casos no se ha podido abrir o leer. Los casos que ya contiene no se muestran y no se han modificado. Cambios no guardados en ella: {m}. Consérvalos en un archivo con Guardar como… y después vuelve a cargar esta página.",
     save_retry: "Volver a intentarlo",
     save_ok_after_retry: "Todos los cambios están guardados.",
     close_saving: "Guardando los últimos cambios antes de cerrar…",
@@ -19674,7 +19677,8 @@
     readOnly: false,
     // or why nothing may be written: 'loading', 'damaged' (a record
     // could not be read), 'restore' (a backup must be put back
-    // first, vault-client.js) or 'wipe'
+    // first, vault-client.js), 'unread' (a browser copy whose
+    // database does not open or cannot be read) or 'wipe'
     cases: [],
     // case index array
     caseMap: {},
@@ -19903,10 +19907,11 @@
         throw e;
       });
     },
-    // Read-only: the change stays on screen, and counts as not saved. While the
-    // database is loading or being wiped there is nothing to tell.
+    // Read-only: the change stays on screen, and counts as not saved, whatever
+    // the reason. Only while the database is loading or being wiped there is
+    // nothing to tell.
     _refuse(store, key2) {
-      if (this.readOnly !== "damaged" && this.readOnly !== "restore") return;
+      if (this.readOnly === "loading" || this.readOnly === "wipe") return;
       this.unsaved.set(store + "|" + key2, { store, key: key2, message: "read-only", quota: false });
       this._notifyWrites();
     },
@@ -19995,10 +20000,12 @@
     // exports). Import uses it without clear to add cases.
     // A database with damaged records takes only such a replacement (asked
     // first, file-store.js): nothing of it is left then, nor its damage.
+    // One that was not read at all ('unread') is left alone: the cases of a file
+    // are then on screen only, and in that file.
     // Every record is sealed BEFORE the transaction opens: an IndexedDB
     // transaction closes itself while the code waits on anything else.
     commit({ clear = false, cases = null, caseMap = {}, logsMap = {}, logMeta = {} }) {
-      if (!this.db) return Promise.resolve();
+      if (!this.db || this.readOnly === "unread") return Promise.resolve();
       const repairs = clear && this.readOnly === "damaged";
       if (this.readOnly && !repairs) return Promise.reject(new Error("The case database is open read-only"));
       const dropKv = repairs ? this.loadReport.unreadable.filter((r) => r.startsWith("kv:")).map((r) => r.slice(3)) : [];
@@ -20064,39 +20071,40 @@
       return logRecordOf(caseId, this.logsMap[caseId], this.logMeta[caseId]);
     },
     // ── Fire-and-forget write helpers ─────────────────────────────
-    // Without IndexedDB the cases live in memory only (as in commit() above),
-    // so there is nothing to write. The value is copied when the write is
-    // asked for (as IndexedDB's own put() does), so later changes to the
-    // object do not leak into a write still waiting in the queue.
+    // Without IndexedDB the cases live in memory only (as in commit() above):
+    // there is nothing to write, but it is counted (readOnly 'unread'). The
+    // value is copied when the write is asked for (as IndexedDB's own put()
+    // does), so later changes to the object do not leak into a write still
+    // waiting in the queue.
     // A failure is remembered and shown (see "Writes that failed" above).
     write(store, v) {
-      if (!this.db) return;
       if (this.readOnly) return this._refuse(store, v && v[KEY_FIELD[store]]);
+      if (!this.db) return;
       if (store === "cm_data") return this._writeCase(v);
       const copy = structuredClone(v);
       this._tracked(store, copy && copy[KEY_FIELD[store]], async () => this._put(store, await this._seal(store, copy))).catch(() => {
       });
     },
     writeOOL(store, v, k) {
-      if (!this.db) return;
       if (this.readOnly) return this._refuse(store, k);
+      if (!this.db) return;
       const copy = structuredClone(v);
       this._tracked(store, k, async () => this._putOOL(store, await this._seal(store, copy, k), k)).catch(() => {
       });
     },
     // A case and its log in one transaction: neither is stored without the other.
     writeWithLog(c, log) {
-      if (!this.db) return;
       if (this.readOnly) {
         this._refuse("cm_data", c.id);
         this._refuse("cm_logs", c.id);
         return;
       }
+      if (!this.db) return;
       this._writeCase(c, log);
     },
     remove(store, k) {
-      if (!this.db) return;
       if (this.readOnly) return this._refuse(store, k);
+      if (!this.db) return;
       this._tracked(store, k, async () => {
         await this._delete(store, k);
         if (store === "cm_data") {
@@ -20299,7 +20307,7 @@
     }
     await scheduleLocalStorageRebuild();
     ready = true;
-    if (!_idb.readOnly && ssGet(OLD_BOARD, null) !== null) ssRemove(OLD_BOARD);
+    if ((local() || !_idb.readOnly) && ssGet(OLD_BOARD, null) !== null) ssRemove(OLD_BOARD);
     for (const fn of waiting.splice(0)) {
       try {
         fn();
@@ -23089,6 +23097,14 @@ CRITICAL — UNTRUSTED INPUT HANDLING: The prompt below embeds content obtained 
     if (from) entry(from, others.length ? " · with data of " + others.map(numberOf).join(", ") : "");
     others.forEach((c) => entry(c, " · with data of this case" + (from ? ", sent from " + numberOf(from) : "")));
     return hash;
+  }
+  var AFTER_NAMES = / · \d+ characters · SHA-256 [0-9a-f]{64}(?: · \S+ \d+ bytes SHA-256 [0-9a-f]{64})*$/;
+  function withoutOtherCases(detail) {
+    const WITH = " · with data of ", at = detail.indexOf(WITH);
+    if (at < 0) return detail;
+    const rest = detail.slice(at + WITH.length), end = (rest.match(AFTER_NAMES) || [""])[0];
+    const whose = !rest.startsWith("this case") ? "other cases" : "this case" + (rest.startsWith("this case, sent from ") ? ", sent from another case" : "");
+    return detail.slice(0, at) + WITH + whose + end;
   }
 
   // src/cases/ai-usage.js
@@ -29010,7 +29026,8 @@ CRITICAL — UNTRUSTED INPUT HANDLING: The prompt below embeds content obtained 
     if (chain2.legacy) add(tf("af_log_chain_legacy", { n: chain2.legacy }));
     const recent = entries2.slice(-AF_LOG_MAX);
     if (entries2.length > recent.length) add(tf("af_log_omitted", { n: entries2.length - recent.length }));
-    recent.forEach((x) => add(utc(x.timestamp) + " — " + (x.action || "") + (x.v === 2 && x.actor ? " (" + x.actor + ")" : "") + ": " + (x.detail || "")));
+    const said = (x) => x.action === "AI_EGRESS" ? withoutOtherCases(x.detail || "") : x.detail || "";
+    recent.forEach((x) => add(utc(x.timestamp) + " — " + (x.action || "") + (x.v === 2 && x.actor ? " (" + x.actor + ")" : "") + ": " + said(x)));
     return entries2.length;
   }
   function summaryText({ c, d, tasks, open: open2, lines: lines2, totals, cur, money, operator, status: status3, priority, finding }) {
@@ -48562,7 +48579,8 @@ Respond ONLY with valid JSON (no markdown, no preamble):
       buttons: [SAVE_AS, OPEN],
       text: (st2) => tf("save_readonly", { n: _idb.loadReport.unreadable.length, m: st2.count, cases: affected() })
     },
-    restore: { buttons: [SAVE_AS], text: (st2) => tf("save_readonly_restore", { m: st2.count }) }
+    restore: { buttons: [SAVE_AS], text: (st2) => tf("save_readonly_restore", { m: st2.count }) },
+    unread: { buttons: [SAVE_AS], text: (st2) => tf("save_readonly_unread", { m: st2.count }) }
   };
   function affected() {
     const names2 = _idb.damagedCases().map((id) => (_idb.cases.find((c) => c.id === id) || {}).title || id);
@@ -48653,8 +48671,10 @@ Respond ONLY with valid JSON (no markdown, no preamble):
         { setting: "blobStore", value: moved }
       );
     } catch (e) {
-      if (desktop() && (!report || !_idb.db)) await blockOnDatabaseError(e);
+      const unread = !report || !_idb.db;
+      if (unread && desktop()) await blockOnDatabaseError(e);
       console.error("[CM] IndexedDB unavailable — running with empty case state:", e);
+      if (unread) _idb.setReadOnly("unread");
     }
   }
   function logWipe() {

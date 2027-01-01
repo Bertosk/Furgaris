@@ -6,6 +6,18 @@ This file is the only changelog. It is not part of the application file that is 
 
 Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older entries keep the names used at the time.
 
+## v5.23.3 — Three fixes: recovery key, browser copy, TLP:RED
+
+*1 January 2027*
+
+A review of the code of 5.23.2 found three faults that came with that version. There is no database conversion, and the Verifier is unchanged.
+
+**If changing your passphrase or making a new recovery key ended with an error in 5.23.2**, the change may have been made all the same, and the recovery key you wrote down may no longer work. Make a new one under **Security → Create a new recovery key**.
+
+- **Fixed:** Changing the passphrase or making a new recovery key could be reported as failed after it was done, when another program (an antivirus, a backup) held the second copy of the key file. The new recovery key was then never shown. A problem with the copy no longer stops the change; the copy is replaced at the next change or start.
+- **Fixed:** In a web browser that could not open or read the case database, Furgaris went on without saving anything and without saying so. A red bar now says it from the start, counts the changes that are not saved, and offers **Save As…**. A case file can still be opened. The cases already in the database are not touched.
+- **Security:** The number or title of a case marked TLP:RED could reach Claude with another case. When data of several cases is sent to an AI, the log of each names the others, and an AI report includes the log. If one of them was marked TLP:RED afterwards, its name went along without a question. The text for the AI now says only "other cases", also for entries already written. The log itself is unchanged.
+
 ## v5.23.2 — Evidence no longer lost at a start; imported lists, network analysis, reading images with AI
 
 *31 December 2026*
