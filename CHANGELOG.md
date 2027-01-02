@@ -6,6 +6,16 @@ This file is the only changelog. It is not part of the application file that is 
 
 Earlier releases were published as **BrowserSentinel** and **Cancerbero**. Older entries keep the names used at the time.
 
+## v5.23.4 — The Entity Canvas as a picture in exported reports
+
+*2 January 2027*
+
+There is no database conversion, and the Verifier is unchanged.
+
+- **New:** Reports exported from **AI Reports** as HTML or ODT show a picture of the case's Entity Canvas board, in the "Entity canvas" section of the fact sheet. The preview shows it too; the text export says that there is a picture. It is the whole board, in light colours for paper: thick blue lines are confirmed relationships of the case, thin grey lines were drawn by hand and have no source. Relationships that are only proposed, or no longer in the case, are left out, as they are in the fact sheet, and the caption says how many.
+- **Privacy:** The picture is drawn on your computer and only goes into the file you export. The AI still gets only the text of the fact sheet.
+- **A report keeps the board it was written with.** If the board changes afterwards, a note under the export buttons says so; moving things around does not count as a change. AI reports from earlier versions show the picture once they are generated again.
+
 ## v5.23.3 — Three fixes: recovery key, browser copy, TLP:RED
 
 *1 January 2027*
